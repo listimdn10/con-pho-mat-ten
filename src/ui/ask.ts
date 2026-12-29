@@ -1,7 +1,8 @@
 import { CODE, shuffle } from "../systems/content";
 import type { Lang, Learn } from "../systems/types";
+import type { Verdict } from "../systems/grade";
 import type { Store } from "../systems/store";
-import { chime } from "../systems/voice";
+import { canListen, chime } from "../systems/voice";
 import { $, button, el, header, note, say, soundButton, t } from "./dom";
 import { micButton, micReady } from "./mic";
 
@@ -32,12 +33,19 @@ export function ask(o: AskOptions): Promise<number | null> {
     const head = () => header(o.question, o.canClose ? () => finish(null) : undefined);
     const msg = () => Object.assign(el("p", "", "vmsg"), { ariaLive: "polite" });
 
+    const heardRight = (v: Verdict) => success(v.missingArticle ? t("article", { w: o.model.text }) : t("right"));
+
     const learnFirst = () => {
+      const status = el("p", "", "result");
+      status.setAttribute("role", "status");
       const p = el("p", o.model.text, "model", l), row = el("div", "", "row");
       row.append(soundButton(o.model.text, l, t("listen")), soundButton(o.model.text, l, t("slow"), 0.7));
+      // nói ngay từ đây cũng được; đang tập nên nói sai không tính
+      if (micReady(o.store)) row.append(micButton({ store: o.store, learn: l, wants: o.wants, status, good: heardRight, bad: () => void say(o.model.text, l, 0.7) }));
+      else if (!canListen) status.textContent = t("micNone");
       const go = button(t("readyName"), choose, "big");
       box.replaceChildren(header(t("hearFirst"), o.canClose ? () => finish(null) : undefined), p,
-        ...(o.model.read ? [el("small", o.model.read)] : []), el("p", o.meaning.text, "mean", o.meaning.lang), row, go, msg());
+        ...(o.model.read ? [el("small", o.model.read)] : []), el("p", o.meaning.text, "mean", o.meaning.lang), row, status, go, msg());
       void say(o.model.text, l);
       go.focus({ preventScroll: true });
     };
@@ -74,7 +82,7 @@ export function ask(o: AskOptions): Promise<number | null> {
       if (micReady(o.store)) {
         row.append(micButton({
           store: o.store, learn: l, wants: o.wants, status,
-          good: (v) => success(v.missingArticle ? t("article", { w: o.model.text }) : t("right")),
+          good: heardRight,
           bad: () => { wrong++; void say(o.model.text, l, 0.7); },
         }));
       }
