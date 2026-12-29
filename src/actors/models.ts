@@ -238,116 +238,87 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
   return a;
 }
 
-/** Một lọn lông: gốc ở y = 0, ngọn tròn mềm ở y = 1, cong úp vào thân như lông gợn sóng. */
-const strand = (() => {
-  const g = lathe([[0.4, -0.08], [0.85, 0.12], [1, 0.36], [0.94, 0.6], [0.7, 0.82], [0.36, 0.95], [0.01, 1]], 8);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * 0.7 + Math.sin(Math.max(0, p.getY(i)) * 3.6) * 0.55);
+/** Một chùm lông liền khối chạy theo đường cong: có rãnh dọc, thuôn ở ngọn. `rad` là bán kính dọc đường. */
+function plume(pts: V3[], rad: number[], n: number, amp: number, flat = 1) {
+  const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), S = 18, U = 32, P: number[] = [], I: number[] = [], f = c.computeFrenetFrames(S);
+  for (let j = 0; j <= S; j++) {
+    const t = j / S, o = c.getPoint(t), k = t * (rad.length - 1), q = Math.min(rad.length - 2, Math.floor(k)), R = rad[q] + (rad[q + 1] - rad[q]) * (k - q);
+    for (let i = 0; i <= U; i++) {
+      const a = (i / U) * Math.PI * 2, w = R * (1 + amp * (Math.abs(Math.cos((a * n) / 2 + t * 2)) - 0.6));
+      const v = o.clone().addScaledVector(f.normals[j], Math.cos(a) * w).addScaledVector(f.binormals[j], Math.sin(a) * w * flat);
+      P.push(v.x, v.y, v.z);
+      if (i < U && j < S) { const m = j * (U + 1) + i, b = m + U + 1; I.push(m, m + 1, b, b, m + 1, b + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+  g.setIndex(I);
   g.computeVertexNormals();
   return g;
-})();
-
-/**
- * Phủ lông dài lên một khối bầu dục, lọn nọ gối lên lọn kia và rủ theo hướng `flow`.
- * `lift` là độ xù (0 là nằm sát da); `keep` nhận pháp tuyến, trả về hệ số dài, 0 là để trống.
- */
-function fur(p: Part[], c: V3, r: V3, n: number, len: number, wide: number, cols: string[], flow: V3, lift: number, keep: (x: number, y: number, z: number) => number = () => 1) {
-  const N = new THREE.Vector3(), Y = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), m = new THREE.Matrix4(), e = new THREE.Euler();
-  for (let i = 0; i < n; i++) {
-    const y = 1 - ((i + 0.5) / n) * 2, q = Math.sqrt(1 - y * y), t = i * 2.39996, x = Math.cos(t) * q, z = Math.sin(t) * q, k = keep(x, y, z);
-    if (!k) continue;
-    N.set(x / r[0], y / r[1], z / r[2]).normalize();
-    const j = Math.sin(i * 12.9898) * 0.5; // lệch nhẹ cho tự nhiên, lần nào mở cũng giống nhau
-    Y.set(flow[0] + x * 0.35 + j * 0.3, flow[1], flow[2] + j * 0.2);
-    Y.addScaledVector(N, -Y.dot(N)).normalize().addScaledVector(N, lift + j * 0.12).normalize();
-    X.crossVectors(Y, N).normalize();
-    Z.crossVectors(X, Y);
-    e.setFromRotationMatrix(m.makeBasis(X, Y, Z));
-    const w = wide * (1 + j * 0.25);
-    p.push([strand, cols[(i * 7 + (i >> 2)) % cols.length], [c[0] + x * r[0], c[1] + y * r[1], c[2] + z * r[2]], [e.x, e.y, e.z], [w, len * k * (1 + j * 0.35), w]]);
-  }
 }
 
+/** Hông sau, điểm tựa khi cún ngồi. Dog.update dùng để tính chỗ đặt đầu. */
+export const HIP = [0.3, -0.34], HEAD = [0.89, 0.43];
+
+/** Golden con mập ú: thân phình ngang, bụng xệ, chân ngắn, má phính, tai và đuôi dài. */
 export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
-  const g = grp(root),
-    b = grp(g),
-    bd = grp(b, 0, 0.4, -0.1),
-    hd = grp(b, 0, 0.76, 0.33),
-    A = "#f3b544",
-    A2 = "#f1b03c",
-    Lt = "#f9c868",
-    K = "#fff3d8",
-    D = "#df9830",
-    D2 = "#e8a637",
-    a = { g, b, bd, hd, sit: 0 } as DogBody;
-  let p: Part[] = [[ball(0.36, 22, 16), A, [0, 0, 0], [0, 0, 0], [1.02, 0.9, 1.22]]];
-  // lưng và hông: lông rủ xuống, xuôi về đuôi; dưới bụng để ngắn cho khỏi quét đất
-  fur(p, [0, 0, 0], [0.35, 0.3, 0.42], 180, 0.32, 0.06, [A, A2, Lt, A, D2], [0, -1, -0.3], 0.1, (_, y) => (y < -0.72 ? 0 : y < -0.3 ? 0.6 : 1));
-  p.push([ball(0.25, 18, 14), "#fbd68c", [0, 0.0, 0.33], [0, 0, 0], [0.95, 1.1, 0.62]]);
-  // yếm trước ngực
-  fur(p, [0, 0.03, 0.34], [0.2, 0.2, 0.14], 54, 0.25, 0.056, ["#fbd68c", "#fbdc9d", "#f9cd74"], [0, -1, 0.1], 0.12, (_, y, z) => (z < -0.1 || y < -0.6 ? 0 : 1));
-  put(bd, "dog", p, [0, 0, 0], 3, mat);
-  p = [[ball(0.31, 24, 18), A, [0, 0, 0], [0, 0, 0], [1.06, 0.98, 0.98]]];
-  // đầu: lông rẽ từ đỉnh xuống hai má, chừa khuôn mặt
-  fur(p, [0, 0, 0], [0.31, 0.285, 0.285], 130, 0.19, 0.06, [A, A2, Lt, A], [0, -1, -0.2], 0.1, (x, y, z) => (z > 0.42 && y < 0.72 ? 0 : z > 0.1 && Math.abs(x) < 0.8 && y < 0.72 ? 0.55 : y < -0.7 ? 0.5 : 1));
-  for (const s of [-1, 1])
-    p.push(
-      [ball(0.098, 18, 12), K, [s * 0.125, 0.03, 0.262], [0, s * 0.38, 0], [1, 1.08, 0.45]],
-      [ball(0.05, 14, 10), "#38222b", [s * 0.12, 0.035, 0.307], [0, s * 0.3, 0], [0.9, 1.12, 0.5]],
-      [ball(0.017, 8, 6), "#ffffff", [s * 0.12 + 0.014, 0.062, 0.333]],
-      [ball(0.095), K, [s * 0.055, -0.1, 0.3], [0, 0, 0], [1, 0.8, 0.85]],
-    );
-  p.push(
-    [ball(0.052), "#4a2d38", [0, -0.045, 0.385], [0, 0, 0], [1.2, 0.85, 0.8]],
-    [ball(0.05), "#ff8d9a", [0, -0.185, 0.325], [0.3, 0, 0], [0.8, 1, 0.5]],
+  const g = grp(root), b = grp(g), bd = grp(b, 0, HIP[0], HIP[1]), hd = grp(b, 0, HEAD[0], HEAD[1]);
+  const A = "#f3b544", Lt = "#f9c868", Lt2 = "#fbd98f", D = "#d98f2b", K = "#fff3d8", eye = "#3b2530";
+  const a = { g, b, bd, hd, sit: 0 } as DogBody, body: V3 = [0, -HIP[0], -HIP[1]];
+  let p: Part[] = [
+    [ball(0.3, 40, 28), A, [0, 0.415, -0.08], [0, 0, 0], [1.53, 1.21, 1.51]],
+    [ball(0.27, 34, 24), Lt2, [0, 0.32, -0.04], [0, 0, 0], [1.5, 1.05, 1.3]], // bụng xệ màu sáng
+    [ball(0.22, 28, 20), A, [0, 0.575, 0.22], [0.5, 0, 0], [1.4, 1.22, 1.14]],
+  ];
+  // yếm lông trước ngực
+  for (const [x, y, r] of [[-0.18, 0.575, 0.112], [0.18, 0.575, 0.112], [0, 0.595, 0.134], [-0.112, 0.475, 0.127], [0.112, 0.475, 0.127]])
+    p.push([plume([[x * 0.8, y + 0.08, 0.424], [x, y - 0.04, 0.519], [x * 0.7, y - 0.2, 0.454]], [r * 0.6, r, r * 0.8, 0.004], 5, 0.18), Lt2]);
+  for (const s of [-1, 1]) p.push(
+    [ball(0.195, 24, 18), A, [s * 0.25, 0.315, -0.32], [0, 0, 0], [0.85, 1.15, 1.05]],
+    [plume([[s * 0.25, 0.315, -0.45], [s * 0.26, 0.185, -0.51], [s * 0.25, 0.113, -0.45]], [0.05, 0.08, 0.055, 0.004], 5, 0.18), Lt],
   );
-  // mái lòa xòa trước trán
-  for (let i = 0; i < 9; i++) {
-    const k = (i - 4) / 4;
-    p.push([strand, i % 2 ? Lt : A, [k * 0.13, 0.285 - k * k * 0.03, 0.11 + (i % 2) * 0.03], [1.95 + (i % 3) * 0.12, 0, -k * 0.75], [0.045, 0.19, 0.045]]);
-  }
+  put(bd, "dog", p, body, 3, mat);
+  put(bd, "dog", [
+    [ring(0.31, 0.04, 40), "#2f9aa0", [0, 0.575, 0.27], [1.15, 0, 0]],
+    [cyl(0.07, 0.07, 0.03, 22), "#ffe9a0", [0, 0.425, 0.657], [1.4, 0, 0]],
+  ], body);
+
+  p = [[ball(0.32, 36, 26), A, [0, 0, 0], [0, 0, 0], [1.17, 0.96, 0.98]], [ball(0.105, 18, 14), K, [0, -0.06, 0.36], [0, 0, 0], [1, 0.8, 1.38]]];
+  for (const s of [-1, 1]) p.push(
+    [ball(0.15, 24, 18), A, [s * 0.217, -0.115, 0.13], [0, 0, 0], [1.14, 0.85, 1]], // má phính
+    [ball(0.105, 20, 14), K, [s * 0.145, 0.055, 0.25], [0, s * 0.45, 0], [1, 1.12, 0.5]],
+    [ball(0.062, 18, 14), eye, [s * 0.138, 0.055, 0.295], [0, s * 0.4, 0], [0.95, 1.12, 0.55]],
+    [ball(0.021, 10, 8), "#ffffff", [s * 0.138 + 0.02, 0.088, 0.329]],
+    [ball(0.1, 18, 14), K, [s * 0.062, -0.105, 0.377], [0, 0, 0], [1, 0.82, 1.32]],
+    // mái ngắn nằm sát trán, dựng lên là thành mào gà
+    [plume([[0, 0.285, 0], [s * 0.05, 0.315, 0.11], [s * 0.12, 0.25, 0.21], [s * 0.17, 0.17, 0.25]], [0.03, 0.055, 0.045, 0.004], 5, 0.15), Lt],
+  );
+  p.push(
+    [ball(0.062, 18, 14), eye, [0, -0.03, 0.497], [0, 0, 0], [1.25, 0.88, 0.8]],
+    [ball(0.018, 8, 6), "#8a6a76", [0.02, -0.004, 0.54]],
+    [ball(0.058, 14, 10), "#ff8d9a", [0, -0.205, 0.423], [0.5, 0, 0], [0.85, 1.1, 0.4]],
+  );
   put(hd, "dog", p, [0, 0, 0], 3, mat);
   const ear = (s: number) => {
-    const e = grp(hd, s * 0.27, 0.15, 0.02),
-      q: Part[] = [[ball(0.13, 14, 10), D, [s * 0.05, -0.2, 0], [0, 0, s * 0.12], [0.62, 1.75, 1]]];
-    fur(q, [s * 0.055, -0.17, 0], [0.075, 0.21, 0.12], 46, 0.2, 0.05, [D, "#e39e36", "#dc942c"], [0, -1, 0], 0.06);
-    put(e, "ear", q, [0, 0, 0], 3, mat);
+    const e = grp(hd, s * 0.2, 0.24, -0.06);
+    put(e, "ear", [[plume([[0, 0, 0], [s * 0.189, -0.09, 0.02], [s * 0.243, -0.3, 0.06], [s * 0.203, -0.51, 0.11]], [0.05, 0.1, 0.13, 0.105, 0.005], 7, 0.13), D]], [0, 0, 0], 3, mat);
     return e;
   };
   a.e1 = ear(-1);
   a.e2 = ear(1);
-  a.tail = grp(b, 0, 0.54, -0.5);
-  p = [];
-  for (let i = 0; i < 6; i++)
-    p.push([ball(0.13 - Math.abs(i - 3) * 0.015, 10, 8), i % 2 ? Lt : A, [0, i * 0.075, -0.05 - Math.sin(i * 0.45) * 0.1]]);
-  // đuôi bông, lông rủ ra sau
-  fur(p, [0, 0.2, -0.12], [0.11, 0.22, 0.12], 56, 0.24, 0.058, [Lt, A, "#fbd68c"], [0, -0.5, -1], 0.16);
-  put(a.tail, "tail", p, [0, 0, 0], 3, mat);
-  a.legs = [
-    [-1, 0.2],
-    [1, 0.2],
-    [-1, -0.36],
-    [1, -0.36],
-  ].map(([s, z]) => {
-    const l = grp(b, s * 0.18, 0.24, z);
-    put(
-      l,
-      "dog",
-      [
-        [caps(0.085, 0.1), A, [0, -0.08, 0]],
-        [ball(0.1), K, [0, -0.17, 0.03], [0, 0, 0], [1, 0.65, 1.2]],
-      ],
-      [0, 0, 0],
-      3,
-      mat,
-    );
+  a.tail = grp(b, 0, 0.573, -0.48);
+  put(a.tail, "tail", [[plume([[0, -0.03, 0.05], [0, 0.03, -0.14], [0, 0.14, -0.3], [0, 0.32, -0.38]], [0.05, 0.09, 0.135, 0.12, 0.005], 8, 0.2, 0.8), Lt]], [0, 0, 0], 3, mat);
+  // chân trước dài lên tận trong thân, để lúc ngồi ngực nhổm lên vẫn liền
+  a.legs = [[-1, 0.24, 0.2], [1, 0.24, 0.2], [-1, -0.34, 0.08], [1, -0.34, 0.08]].map(([s, z, h]) => {
+    const l = grp(b, s * 0.25, 0.24, z), r = 0.128;
+    put(l, "dog", [
+      [caps(r, h), A, [0, h / 2 - 0.12, 0]],
+      [ball(r * 1.22, 18, 12), K, [0, -0.165, 0.035], [0, 0, 0], [1, 0.62, 1.25]],
+      ...[-1, 0, 1].map((k): Part => [ball(r * 0.42, 10, 8), K, [k * r * 0.62, -0.185, 0.03 + r * 1.2], [0, 0, 0], [1, 0.9, 1]]),
+    ], [0, 0, 0], 3, mat);
     return l;
   });
-  put(b, "dog", [
-    [ring(0.21, 0.035, 24), "#2f9aa0", [0, 0.6, 0.2], [1.15, 0, 0]],
-    [cyl(0.07, 0.07, 0.025, 18), "#ffe9a0", [0, 0.49, 0.41], [1.4, 0, 0]],
-  ]);
-  g.scale.setScalar(1.05);
+  g.scale.setScalar(0.98);
   return a;
 }
 

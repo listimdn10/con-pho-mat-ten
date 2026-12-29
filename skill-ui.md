@@ -125,19 +125,20 @@ Tỉ lệ chibi: cao khoảng 1,5 m, đầu gần bằng một nửa chiều cao
 
 ### Bé cún
 
-- Lông vàng dài và xù, thân mập tròn, chân ngắn, bàn chân màu kem.
+- Golden con mập ú: thân phình ngang, bụng xệ gần chạm đất, chân ngắn, má phính, bàn chân màu kem. Lông dài ở ngực, tai và đuôi.
+- Đừng phủ lông bằng nhiều lọn nhọn xếp lớp, đừng để chỏm lông dựng trên đầu hay đuôi dựng đứng: nhìn thành con gà.
 - Tai cụp dài quá má, màu vàng đậm hơn thân.
 - **Hai vòng màu kem quanh mắt**. Mũi nâu to, lưỡi hồng.
 - Vòng cổ xanh ngọc `#2f9aa0`, thẻ tròn. Thẻ trống đến chương 8.
 
 | Phần | Màu |
 | --- | --- |
-| Thân | `#f3b544`, `#f1b03c` |
-| Lông sáng | `#f9c868`, `#fbd68c` |
-| Tai | `#df9830` |
+| Thân | `#f3b544` |
+| Lông sáng | `#f9c868`, `#fbd98f` |
+| Tai | `#d98f2b` |
 | Vòng mắt, mõm, bàn chân | `#fff3d8` |
 
-Màu theo tiến độ: chương 1 lông phai gần xám, mỗi chương đậm thêm 1/8, chương 8 vàng óng. Lông dựng bằng nhiều chùm bầu dục xếp lớp, các màu gần nhau để không bị giống vảy.
+Màu theo tiến độ: chương 1 lông phai gần xám, mỗi chương đậm thêm 1/8, chương 8 vàng óng. Thân là khối mịn; lông dài là vài chùm lớn liền khối có rãnh dọc (`plume` trong `models.ts`).
 
 ### Động tác
 

@@ -21,7 +21,7 @@
 | Nhân vật | Ngoại hình | Tính cách và vai trò |
 | --- | --- | --- |
 | Cô ấy | Người chơi tự chọn tóc, quần áo và nhập tên | Người duy nhất còn gọi được tên đồ vật |
-| Cún | Lông vàng dài xù, mập ú, tai cụp, hai vòng màu kem quanh mắt | Hiền, tham ăn, nhát sấm; biết đánh hơi dẫn đường |
+| Cún | Golden con lông vàng, mập ú, chân ngắn, tai cụp dài, hai vòng màu kem quanh mắt | Hiền, tham ăn, nhát sấm; biết đánh hơi dẫn đường |
 | Mèo Đậu | Mèo mướp, đuôi cong | Chuyên tha giày của người khác |
 | Dì Hoa | Tạp dề hoa, thước dây trên cổ | Chủ tiệm quần áo, nói nhiều, khen ai cũng đẹp |
 | Chú Bo | To con, ria mép | Chủ quán ăn, mặt dữ nhưng hay cho thêm đồ ăn |

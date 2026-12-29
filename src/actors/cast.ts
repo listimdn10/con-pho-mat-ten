@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ball, cyl, fadeMat, grp, put } from "../world/kit";
 import { oneShoe } from "../world/props";
-import { catMake, dogMake, person, type Person, type PersonLook } from "./models";
+import { catMake, dogMake, HEAD, HIP, person, type Person, type PersonLook } from "./models";
 
 export const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
@@ -104,7 +104,7 @@ export class Dog {
     this.leaf = put(this.body.hd, "", [
       [ball(0.13, 12, 8), "#e0892f", [0, 0, 0], [0, 0.4, 0.12], [1, 0.14, 0.62]],
       [cyl(0.01, 0.01, 0.12, 5), "#a9714b", [0.16, 0.02, -0.05], [0, 0.4, 1.4]],
-    ], [0.02, 0.4, 0.05]);
+    ], [0.02, 0.385, 0.05]);
     this.leaf.visible = false;
   }
   /** chiếc lá rơi trên đầu lúc ngồi đợi */
@@ -165,16 +165,21 @@ export class Dog {
     b.sit += ((this.idle > 1 ? 1 : 0) - b.sit) * Math.min(1, dt * 6);
     const z = b.sit;
     this.hop = Math.max(0, this.hop - dt * 1.6);
-    b.legs.forEach((l, i) => (l.rotation.x = (i === 0 || i === 3 ? s : -s) * 0.8 - (i > 1 ? z * 0.9 : 0)));
+    b.legs.forEach((l, i) => {
+      l.rotation.x = (i === 0 || i === 3 ? s : -s) * 0.8;
+      if (i > 1) l.position.set((i === 2 ? -1 : 1) * (0.25 + z * 0.07), 0.24, HIP[1] + z * 0.2); // ngồi thì chân sau duỗi ra trước
+    });
     b.b.position.y = (moving ? Math.abs(Math.cos(this.phase)) * 0.05 : 0) + (this.still ? 0 : Math.abs(Math.sin(this.hop * Math.PI * 2)) * 0.3);
     const roll = this.tumble * Math.PI * 2;
     b.b.rotation.z = s * 0.07 + roll;
     b.b.position.x = Math.sin(roll) * 0.5; // lăn quanh giữa thân chứ không quanh bàn chân
     b.b.position.y += 0.5 - Math.cos(roll) * 0.5;
-    b.bd.rotation.x = -z * 0.5;
-    b.bd.position.y = 0.4 - z * 0.03;
-    b.hd.position.set(0, 0.76 + z * 0.09, 0.33 - z * 0.06);
-    b.tail.position.y = 0.54 - z * 0.16;
+    // ngồi: mông hạ sát đất, thân nhổm lên quanh hông, đầu đi theo cổ
+    const up = z * 0.36, low = HIP[0] - z * 0.1, hy = HEAD[0] - HIP[0], hz = HEAD[1] - HIP[1];
+    b.bd.rotation.x = -up;
+    b.bd.position.y = low;
+    b.hd.position.set(0, low + hy * Math.cos(up) + hz * Math.sin(up), HIP[1] - hy * Math.sin(up) + hz * Math.cos(up));
+    b.tail.position.y = 0.573 - z * 0.2;
     if (this.still) return;
     const flap = moving ? Math.abs(Math.sin(this.phase)) * 0.55 : 0.04;
     b.tail.rotation.z = Math.sin(t * (moving ? 17 : 9)) * 0.55;
