@@ -672,7 +672,11 @@ const bowl = (parent: O, pos: V3) => put(parent, "", [
   [lathe([[0.02, 0], [0.12, 0.01], [0.22, 0.13], [0.2, 0.13], [0.1, 0.03], [0.02, 0.03]], 22), "#ffffff"],
   [cyl(0.18, 0.17, 0.02, 20), "#c9c3bb", [0, 0.1, 0]], // súp chưa có tên nên vẫn xám
 ], pos);
-const FOOD = { onion, carrot, salt, bread: loaf, bowl };
+const water = (parent: O, pos: V3) => put(parent, "", [
+  [lathe([[0.02, 0], [0.17, 0.01], [0.2, 0.1], [0.18, 0.1], [0.15, 0.03], [0.02, 0.03]], 22), "#f2607d"],
+  [cyl(0.17, 0.16, 0.02, 20), "#8fdcec", [0, 0.075, 0]],
+], pos);
+const FOOD = { onion, carrot, salt, bread: loaf, bowl, water };
 export type Food = "onion" | "carrot" | "salt";
 export const food = (parent: O, id: keyof typeof FOOD, pos: V3, s = 1) => FOOD[id](parent, pos, s);
 
@@ -684,4 +688,72 @@ export function basket(parent: O, items: Food[]) {
     [ring(0.19, 0.016, 20, Math.PI), "#b97f42", [0, 0.17, 0]],
   ]);
   items.forEach((id, i) => food(parent, id, [[-0.08, 0.08, 0][i], 0.08, [0.03, 0.02, -0.09][i]], 0.62));
+}
+
+/* ---------- đi học ---------- */
+
+export const pencils = (parent: O, pos: V3, mat?: THREE.Material) =>
+  put(parent, "pencil", [0, 1].flatMap((i): Part[] => {
+    const z = i * 0.09, c = i ? "#5aa9d6" : "#ffc83d";
+    return [
+      [cyl(0.026, 0.026, 0.4, 6), c, [0, 0.03, z], [0, 0, Math.PI / 2]],
+      [new THREE.ConeGeometry(0.026, 0.08, 6), "#f3d7ad", [-0.24, 0.03, z], [0, 0, Math.PI / 2]],
+      [ball(0.012, 6, 5), "#38222b", [-0.275, 0.03, z]],
+      [cyl(0.028, 0.028, 0.05, 8), "#ff8d9a", [0.21, 0.03, z], [0, 0, Math.PI / 2]],
+    ];
+  }), pos, 3, mat);
+
+export const backpack = (parent: O, pos: V3, mat?: THREE.Material) =>
+  put(parent, "backpack", [
+    [rbox(0.44, 0.52, 0.24, 0.12), "#f2b13e", [0, 0.27, 0]],
+    [rbox(0.34, 0.24, 0.1, 0.06), "#e0892f", [0, 0.17, 0.14]],
+    [rbox(0.45, 0.16, 0.26, 0.07), "#e0892f", [0, 0.48, 0.01]],
+    [ball(0.028, 8, 6), "#fff6e8", [0, 0.4, 0.15]],
+    [ring(0.07, 0.018, 14, Math.PI), "#a9714b", [0, 0.54, 0]],
+    ...[-0.13, 0.13].map((x): Part => [ring(0.17, 0.028, 16, Math.PI), "#a9714b", [x, 0.28, -0.1], [0, Math.PI / 2, Math.PI / 2]]),
+  ], pos, 3, mat);
+
+export const bigBook = (parent: O, pos: V3, mat?: THREE.Material) => {
+  const m = put(parent, "book", [
+    [rbox(0.5, 0.05, 0.64, 0.02), "#7b6fd0", [0, 0.03, 0]],
+    [box(0.45, 0.1, 0.59), "#fff8ee", [0.01, 0.1, 0]],
+    [rbox(0.5, 0.05, 0.64, 0.02), "#7b6fd0", [0, 0.17, 0]],
+    [rbox(0.07, 0.19, 0.64, 0.03), "#5f54b5", [-0.24, 0.1, 0]],
+    [rbox(0.26, 0.02, 0.14, 0.01), "#ffe08a", [0.02, 0.2, -0.1]],
+  ], pos, 3, mat);
+  return m;
+};
+
+/** Đồng hồ đứng ngoài phố, chỉ tám giờ kém năm. */
+export const streetClock = (parent: O, pos: V3, mat?: THREE.Material) =>
+  put(parent, "clock", [
+    [cyl(0.26, 0.32, 0.16, 20), "#3f6f8f", [0, 0.08, 0]],
+    [cyl(0.07, 0.09, 2.3, 12), "#3f6f8f", [0, 1.2, 0]],
+    [cyl(0.5, 0.5, 0.24, 36), "#3f6f8f", [0, 2.7, 0], [Math.PI / 2, 0, 0]],
+    ...[1, -1].flatMap((s): Part[] => [
+      [cyl(0.42, 0.42, 0.02, 36), "#fffaf0", [0, 2.7, s * 0.125], [Math.PI / 2, 0, 0]],
+      ...Array.from({ length: 12 }, (_, i): Part => [ball(i % 3 ? 0.018 : 0.032, 8, 6), "#a32f3c", [Math.sin((i * Math.PI) / 6) * 0.35, 2.7 + Math.cos((i * Math.PI) / 6) * 0.35, s * 0.14]]),
+      [rbox(0.045, 0.24, 0.02, 0.01), "#38222b", [s * -0.09, 2.655, s * 0.145], [0, 0, s * 2.05]],
+      [rbox(0.03, 0.33, 0.02, 0.01), "#38222b", [s * -0.07, 2.84, s * 0.15], [0, 0, s * 0.52]],
+      [ball(0.035, 10, 8), "#ffd257", [0, 2.7, s * 0.15]],
+    ]),
+    [ball(0.1), "#ffd257", [0, 3.28, 0]],
+  ], pos, 3, mat);
+
+/** Cổng trường dọc theo trục z, lối vào ở giữa. `sign` là vật liệu của tấm biển. */
+export function schoolGate(parent: O, sign: THREE.Material, half: number, end: number) {
+  const p: Part[] = [];
+  for (const s of [-1, 1]) {
+    p.push([rbox(0.46, 2.9, 0.46, 0.08), "#e9836a", [0, 1.45, s * half]], [rbox(0.6, 0.16, 0.6, 0.05), "#fff6e8", [0, 2.95, s * half]]);
+    p.push([rbox(0.3, 0.5, end - half, 0.05), "#e9836a", [0, 0.25, (s * (half + end)) / 2]]);
+    for (let z = half + 0.4; z < end; z += 0.36) p.push([cyl(0.035, 0.035, 0.95, 8), "#5b72c0", [0, 0.95, s * z]]);
+    p.push([box(0.06, 0.07, end - half), "#5b72c0", [0, 1.35, (s * (half + end)) / 2]]);
+  }
+  p.push([rbox(0.2, 0.74, half * 2 + 0.7, 0.08), "#5b72c0", [0, 3.35, 0]]);
+  put(parent, "", p);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(half * 2 + 0.3, 0.56), sign);
+  m.position.set(0.12, 3.35, 0);
+  m.rotation.y = Math.PI / 2;
+  m.userData.keep = true;
+  parent.add(m);
 }

@@ -55,5 +55,28 @@
       {"type": "event", "area": "cafe_bo", "event": "corner"},
       {"type": "say", "area": "cafe_bo", "lines": ["c3_08"]}
     ]
+  },
+  {
+    "id": "ch4",
+    "chapter": 4,
+    "steps": [
+      {"type": "event", "event": "clock"},
+      {"type": "name", "object": "clock"},
+      {"type": "name", "object": "backpack"},
+      {"type": "name", "object": "book"},
+      {"type": "speak", "line": "c4_01", "near": [-12, -25.9], "face": [-12, -24.4], "goal": "goalWait"},
+      {"type": "event", "event": "signs"},
+      {"type": "talk", "area": "school", "npc": "teacher", "lines": ["c4_02"]},
+      {"type": "speak", "area": "school", "line": "c4_03", "near": [0.6, -2.4], "face": [0.6, 3], "goal": "goalIntro"},
+      {"type": "speak", "area": "school", "line": "c4_04", "near": [3.65, 1.7], "face": [2.8, 0.6], "goal": "goalSeat"},
+      {"type": "talk", "area": "school", "npc": "linh", "lines": ["c4_05"]},
+      {"type": "event", "area": "school", "event": "lesson"},
+      {"type": "name", "area": "school", "object": "pencil"},
+      {"type": "say", "area": "school", "lines": ["c4_08"]},
+      {"type": "name", "area": "school", "object": "window"},
+      {"type": "event", "area": "school", "event": "window"},
+      {"type": "talk", "area": "school", "npc": "linh", "lines": ["c4_07"]},
+      {"type": "event", "event": "reunite"}
+    ]
   }
 ]

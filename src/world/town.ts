@@ -6,12 +6,13 @@ import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } f
 import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part } from "./kit";
 import * as P from "./props";
 
-type Sign = "hoa" | "son" | "bo";
+type Sign = "hoa" | "son" | "bo" | "school";
 
 const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
   hoa: { front: "#4fa79a", text: { pt: "Loja da Tia Hoa", zh: "花阿姨服装店" } },
   son: { front: "#a77bd0", text: { pt: "Cosméticos", zh: "口红店" } },
   bo: { front: "#e98a4b", text: { pt: "Bar do Tio Bo", zh: "阿波小吃店" } },
+  school: { front: "#7b8fd6", text: { pt: "Escola", zh: "学校" } },
 };
 
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
@@ -30,7 +31,7 @@ export class Town implements Area {
   id = "town" as const;
   root = new THREE.Group();
   npcs: Npc[];
-  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as AreaId, from: d.from, x: d.x, z: d.z, r: 0 }));
+  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as AreaId, from: d.from, yaw: d.yaw, x: d.x, z: d.z, r: 0 }));
   entry: [number, number] = [-13.2, -3.1];
   gateOpen = false;
   private gate: THREE.Group[] = [];
@@ -80,6 +81,7 @@ export class Town implements Area {
     this.makeThings();
     this.palms = this.makePalms();
     this.stalls = this.makeMarket();
+    this.makeItems();
     this.drops = this.makeDrops();
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
@@ -90,7 +92,7 @@ export class Town implements Area {
     }
     this.pawsMesh = P.paws(this.root, map.paws);
     this.pawsMesh.visible = false;
-    this.npcs = map.npcs.map((n) => new Npc(this.root, LOOKS[n.id as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, still));
+    this.npcs = map.npcs.map((n) => new Npc(this.root, LOOKS[(n.id === "linh" ? "linh_out" : n.id) as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, still));
     for (const s of map.market.stalls) this.npcs.push(new Npc(this.root, LOOKS[`seller_${s.id as "onion"}`], `seller_${s.id}`, s.x + 0.85, s.z, -Math.PI / 2, 1.95, "idle_market", still));
     this.market(false);
   }
@@ -181,17 +183,22 @@ export class Town implements Area {
     ]);
     // trường học ở phía tây công viên
     const school = P.house(root, 12, "#fff6e8", "#d9705c", "#5b72c0");
-    school.position.set(-22, 0, -25);
-    school.rotation.y = 1.2;
-    root.traverse((o) => (o.castShadow = false));
-    merge(root, this.far);
+    school.position.set(-18.1, 0, map.school.gate[1]);
+    school.rotation.y = Math.PI / 2;
+    const sign = fadeMat(1, { vertexColors: false }), gate = this.schoolGate = grp(this.root, map.school.gate[0], 0, map.school.gate[1]);
+    this.signs.push({ key: "school", mat: sign });
+    P.schoolGate(gate, sign, map.school.half, map.school.end);
+    for (const g of [root, gate]) {
+      g.traverse((o) => (o.castShadow = false));
+      merge(g, this.far);
+    }
     const trees = this.parkTrees, [cx, cz] = map.catTree;
     for (const [x, z, s] of map.parkTrees) P.tree(grp(trees, x, 0.1, z), s).rotation.y = rnd() * 6;
     P.tree(grp(trees, cx, 0.1, cz), 1.15);
     put(trees, "tree", [[cyl(0.09, 0.14, 1.9, 10), "#a9714b", [cx + 0.95, 2.05, cz + 0.55], [0, -0.5, -1.45]]]); // cành cho Mèo Đậu ngồi
     trees.traverse((o) => (o.receiveShadow = true));
     merge(trees, this.far);
-    this.parkSolids = [...map.parkTrees.map(([x, z]) => [x, z, 0.5]), [cx, cz, 0.5], [15, -28, 4.2]] as [number, number, number][];
+    this.parkSolids = [...map.parkTrees.map(([x, z]) => [x, z, 0.5]), [cx, cz, 0.5], [15, -28, 4.2], ...this.schoolFence()] as [number, number, number][];
     this.shade(false);
   }
 
@@ -223,6 +230,35 @@ export class Town implements Area {
       g.traverse((o) => { o.userData.thing = t.id; });
       this.things.push({ id: t.id, word: t.id, zone: (t.zone ?? "square") as Zone, x: t.x, z: t.z, r: t.r, h: t.h, mats: [mat], on: false, t: 0 });
       this.solids.push([t.x, t.z, t.r]);
+    }
+  }
+
+  /** Cổng trường để riêng một khối: cảnh nhìn từ cửa sổ lớp phải cất nó đi kẻo chắn ống kính. */
+  schoolGate!: THREE.Group;
+  private schoolFence() {
+    const { gate: [x, z], half, end } = map.school, out: [number, number, number][] = [];
+    for (let d = half; d <= end + 0.5; d += 0.5) out.push([x, z - d, 0.28], [x, z + d, 0.28]);
+    return out;
+  }
+
+  /** Đồng hồ, cặp và sách trên đường đi học, chỉ có từ chương 4. */
+  private makeItems() {
+    const make = { clock: P.streetClock, backpack: P.backpack, book: P.bigBook };
+    for (const s of map.school.items) {
+      const zone = (s.zone ?? "square") as Zone, y = zone === "park" ? 0.2 : 0, g = grp(this.root, s.x, y, s.z), mat = fadeMat(0);
+      g.rotation.y = s.ry;
+      make[s.id as "clock"](g, [0, 0, 0], mat).userData.thing = s.id;
+      this.things.push({ id: s.id, word: s.id, zone, x: s.x, z: s.z, r: s.r, h: s.h, mats: [mat], on: false, t: 0, locked: true });
+      this.items[s.id] = g;
+    }
+    this.schoolDay(false, []);
+  }
+  private items: Record<string, THREE.Group> = {};
+  /** `taken`: những món cô ấy đã cầm theo */
+  schoolDay(open: boolean, taken: string[]) {
+    for (const [id, g] of Object.entries(this.items)) {
+      g.visible = open && !taken.includes(id);
+      this.thing(id)!.locked = !open;
     }
   }
 
@@ -330,9 +366,10 @@ export class Town implements Area {
 
   free(x: number, z: number, pad = 0.38) {
     const inside = (b: { x0: number; x1: number; z0: number; z1: number }) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
-    if (!inside(map.bounds) && !(this.gateOpen && (inside(map.gate) || inside(map.park)))) return false;
+    if (!inside(map.bounds) && !(this.gateOpen && (inside(map.gate) || inside(map.park) || inside(map.school.yard)))) return false;
     const clear = (c: [number, number, number]) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad;
     if (this.palms.visible && !map.palms.every(([px, pz]) => clear([px, pz, 0.25]))) return false; // cây cọ chỉ có khi học tiếng Bồ
+    if (this.items.clock.visible && !clear([map.school.items[0].x, map.school.items[0].z, 0.35])) return false;
     return this.solids.every(clear) && (!this.stalls.visible || this.stallSolids.every(clear)) && this.parkSolids.every(clear) && this.npcs.every((n) => !n.shown || clear([n.x, n.z, n.r]));
   }
   private parkSolids: [number, number, number][] = [];

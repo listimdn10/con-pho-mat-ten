@@ -153,3 +153,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #fade { position: fixed; inset: 0; background: #3d2a2e; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 5; }
 #fade.on { opacity: 1; }
 .food { font-size: 24px; margin-right: 10px; vertical-align: -3px; }
+
+/* khung cửa sổ khi nhìn từ lớp xuống sân */
+#pane { position: fixed; inset: 0; pointer-events: none; border: clamp(18px, 5vmin, 44px) solid #fff8ea; box-shadow: inset 0 0 0 4px #d9b98c; background: linear-gradient(90deg, transparent 10%, #fff8ea 10% calc(10% + 12px), transparent calc(10% + 12px) calc(90% - 12px), #fff8ea calc(90% - 12px) 90%, transparent 90%), linear-gradient(transparent 16%, #fff8ea 16% calc(16% + 12px), transparent calc(16% + 12px)); }
+#pane[hidden] { display: none; }
+body:has(#pane:not([hidden])) #hud { visibility: hidden; }

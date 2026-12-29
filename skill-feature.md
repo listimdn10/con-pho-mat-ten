@@ -25,16 +25,16 @@ Bản xem hình chỉ để tham khảo phần nhìn và cách điều khiển. 
 | Tính năng | Hiện có | Việc còn lại |
 | --- | --- | --- |
 | Đi lại, camera, cún đi theo và đánh hơi dẫn đường | Có | Cún nghe lệnh "Ngồi xuống!" |
-| Bảng từ, 53 từ trong `words.json` | Có | 15 từ của các chương sau, ví dụ cái đèn, cửa sổ |
+| Bảng từ, 57 từ trong `words.json` | Có | 12 từ của các chương sau, ví dụ cái đèn |
 | Gọi tên và câu nói bằng chọn đáp án | Có | |
 | Mic | Nút "Nói" hiện sẵn, hỏi đồng ý ở lần đầu, tắt được trong Cài đặt. Đã chạy trên iPhone 14 | Thử trên iPhone 12 |
 | Kho từ, giới hạn 10 từ | Có | |
-| Nhiệm vụ | Chương 1 đến 3, có loại bước `buy` | Chương 4 đến 8; loại bước `place` |
+| Nhiệm vụ | Chương 1 đến 4, có loại bước `buy` | Chương 5 đến 8; loại bước `place` |
 | Lưu, tải, nạp tiến độ | Có | |
 | Lịch ôn | Đã ghi hộp và ngày | Trộn từ đến hạn vào phố, mục 8 |
 | Giọng đọc | Giọng của trình duyệt | mp3 thu sẵn |
 | Xu | Có cộng xu | Mua sắm, trang trí phòng, mục 9 |
-| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo | Các khu còn lại |
+| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo, lớp học | Các khu còn lại |
 | Tự chọn tóc và quần áo | Chọn màu và cỡ áo ở chương 2 | Mục 9 |
 
 ## 3. Công nghệ và thư mục
@@ -190,7 +190,8 @@ Mỗi chương là danh sách bước chạy lần lượt.
 | `follow` | Tới cuối đường cún dẫn |
 | `choose` | Chọn xong; mọi lựa chọn đều đi tiếp được |
 | `event` | Cảnh dựng sẵn chạy xong |
-| `buy`, `place` | Chưa làm: mua đúng món, đặt đồ vào phòng |
+| `buy` | Mua đúng món và đúng giá |
+| `place` | Chưa làm: đặt đồ vào phòng |
 
 Nhiệm vụ không bao giờ được kẹt: bước nào cũng có cách qua mà không cần mic.
 

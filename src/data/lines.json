@@ -67,5 +67,9 @@
   {"id": "idle_bo", "speaker": "bo", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, menina!", "zh": "你好!", "py": "Nǐ hǎo!"},
   {"id": "idle_market", "speaker": "seller", "mode": "say", "vi": "Mời cháu xem hàng!", "pt": "Pode olhar!", "zh": "来看看吧!", "py": "Lái kànkan ba!"},
   {"id": "idle_guest", "speaker": "guest", "mode": "say", "vi": "Món súp này nhạt quá.", "pt": "Esta sopa está sem sal.", "zh": "这个汤太淡了。", "py": "Zhège tāng tài dàn le."},
-  {"id": "idle_guest_ok", "speaker": "guest", "mode": "say", "vi": "Ngon tuyệt!", "pt": "Está uma delícia!", "zh": "太好吃了!", "py": "Tài hǎochī le!"}
+  {"id": "idle_guest_ok", "speaker": "guest", "mode": "say", "vi": "Ngon tuyệt!", "pt": "Está uma delícia!", "zh": "太好吃了!", "py": "Tài hǎochī le!"},
+  {"id": "idle_teacher", "speaker": "teacher", "mode": "say", "vi": "Chào em!", "pt": "Olá!", "zh": "你好!", "py": "Nǐ hǎo!"},
+  {"id": "idle_linh_class", "speaker": "linh", "mode": "say", "vi": "Chào bạn!", "pt": "Oi!", "zh": "你好!", "py": "Nǐ hǎo!"},
+  {"id": "idle_linh", "speaker": "linh", "mode": "say", "vi": "Hẹn mai gặp nhé!", "pt": "Até amanhã!", "zh": "明天见!", "py": "Míngtiān jiàn!"},
+  {"id": "idle_pupil", "speaker": "pupil", "mode": "say", "vi": "Có bạn mới kìa!", "pt": "Olha, uma colega nova!", "zh": "来新同学了!", "py": "Lái xīn tóngxué le!"}
 ]

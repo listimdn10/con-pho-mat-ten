@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { fadeMat, grp } from "../world/kit";
+import { ball, cyl, fadeMat, grp, put } from "../world/kit";
 import { oneShoe } from "../world/props";
 import { catMake, dogMake, person, type Person, type PersonLook } from "./models";
 
@@ -9,6 +9,8 @@ export const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin
 export class Walker {
   body: Person;
   heading = Math.PI;
+  /** đang ngồi ghế */
+  seated = false;
   private phase = 0;
   constructor(private scene: THREE.Object3D, look: PersonLook, private still: boolean) { this.body = person(scene, look); }
   /** Thay đồ: dựng lại thân với trang phục mới, giữ nguyên chỗ đứng. */
@@ -31,7 +33,8 @@ export class Walker {
     b.l2.rotation.x = -s * 0.75;
     b.a1.rotation.x = -s * 0.7;
     b.a2.rotation.x = s * 0.7;
-    b.b.position.y = moving ? Math.abs(Math.cos(this.phase)) * 0.045 : 0;
+    b.b.position.y = this.seated ? 0.2 : moving ? Math.abs(Math.cos(this.phase)) * 0.045 : 0;
+    if (this.seated) b.l1.rotation.x = b.l2.rotation.x = -1.35;
     b.b.scale.y = moving || this.still ? 1 : 1 + Math.sin(t * 2.2) * 0.008;
   }
 }
@@ -90,11 +93,24 @@ export class Dog {
   mode: "follow" | "stay" | "come" | "lead" | "run" = "follow";
   private path: [number, number][] = [];
   runTo: [number, number] = [0, 0];
+  /** lăn một vòng: 0 tới 1 */
+  tumble = 0;
   private spot: [number, number] | null = null;
   private idle = 0;
   private phase = 0;
   private hop = 0;
-  constructor(scene: THREE.Object3D, private still: boolean) { this.body = dogMake(scene, this.mat); }
+  constructor(scene: THREE.Object3D, private still: boolean) {
+    this.body = dogMake(scene, this.mat);
+    this.leaf = put(this.body.hd, "", [
+      [ball(0.13, 12, 8), "#e0892f", [0, 0, 0], [0, 0.4, 0.12], [1, 0.14, 0.62]],
+      [cyl(0.01, 0.01, 0.12, 5), "#a9714b", [0.16, 0.02, -0.05], [0, 0.4, 1.4]],
+    ], [0.02, 0.4, 0.05]);
+    this.leaf.visible = false;
+  }
+  /** chiếc lá rơi trên đầu lúc ngồi đợi */
+  leaf: THREE.Mesh;
+  get shown() { return this.body.g.visible; }
+  set shown(on: boolean) { this.body.g.visible = on; }
   get pos() { return this.body.g.position; }
 
   /** Lông vàng dần theo chương: chương 1 gần xám, chương 8 vàng óng. */
@@ -151,7 +167,10 @@ export class Dog {
     this.hop = Math.max(0, this.hop - dt * 1.6);
     b.legs.forEach((l, i) => (l.rotation.x = (i === 0 || i === 3 ? s : -s) * 0.8 - (i > 1 ? z * 0.9 : 0)));
     b.b.position.y = (moving ? Math.abs(Math.cos(this.phase)) * 0.05 : 0) + (this.still ? 0 : Math.abs(Math.sin(this.hop * Math.PI * 2)) * 0.3);
-    b.b.rotation.z = s * 0.07;
+    const roll = this.tumble * Math.PI * 2;
+    b.b.rotation.z = s * 0.07 + roll;
+    b.b.position.x = Math.sin(roll) * 0.5; // lăn quanh giữa thân chứ không quanh bàn chân
+    b.b.position.y += 0.5 - Math.cos(roll) * 0.5;
     b.bd.rotation.x = -z * 0.5;
     b.bd.position.y = 0.4 - z * 0.03;
     b.hd.position.set(0, 0.76 + z * 0.09, 0.33 - z * 0.06);
@@ -198,6 +217,12 @@ export const LOOKS = {
   guest_a: { w: "student", hair: "#5a3a2e", style: "short", top: "#9b7fc4", pants: "#4a4a6a", shoe: "#5b3a48", glass: true },
   guest_b: { w: "girl", hair: "#b5713c", style: "braid", top: "#fff4e8", collar: "#4f9b8f", skirt: "#4f9b8f", shoe: "#e8453c" },
   guest_c: { w: "", hair: "#c9c3c9", style: "bun", top: "#d9705c", pants: "#6b5a7a", shoe: "#5b3a48" },
+  teacher: { w: "", hair: "#4a342c", style: "bun", top: "#5b72c0", collar: "#fff6e8", skirt: "#4a4a6a", shoe: "#5b3a48", glass: true, scale: 1.06 },
+  linh: { w: "student", hair: "#2f2430", style: "braid", top: "#fffaf4", collar: "#7b6fd0", skirt: "#7b6fd0", shoe: "#4a4a6a" },
+  linh_out: { w: "student", hair: "#2f2430", style: "braid", top: "#fffaf4", collar: "#7b6fd0", skirt: "#7b6fd0", shoe: "#4a4a6a", book: true },
+  pupil_a: { w: "student", hair: "#8a5a3c", style: "short", top: "#8fcf9b", pants: "#4a6272", shoe: "#5b3a48" },
+  pupil_b: { w: "student", hair: "#3b2a2a", style: "long", top: "#ff9db0", collar: "#fff6e8", skirt: "#e8a95c", shoe: "#e8453c" },
+  pupil_c: { w: "student", hair: "#d9a05c", style: "short", top: "#8fc3e8", pants: "#6b5a7a", shoe: "#4a4a6a", glass: true },
   sender: { w: "", hair: "#2b2430", style: "short", top: "#dcc3a1", coat: "#dcc3a1", scarf: "#d8343f", pants: "#4a3f4a", shoe: "#5b3a48" },
 } satisfies Record<string, PersonLook>;
 

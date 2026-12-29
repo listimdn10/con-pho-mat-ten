@@ -4,8 +4,8 @@ import type { AreaId } from "../systems/types";
 import type { FadeMaterial } from "./kit";
 
 export interface Thing { id: string; word: string; zone: Zone; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number; /** chưa tới lúc gọi tên */ locked?: boolean }
-export type Zone = "square" | "park" | "market" | "shop_hoa" | "cafe_bo";
-export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; x: number; z: number; r: number }
+export type Zone = "square" | "park" | "market" | "shop_hoa" | "cafe_bo" | "school";
+export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; /** hướng camera khi vừa bước ra */ yaw?: number; x: number; z: number; r: number }
 
 /** Một nơi đi lại được: phố, hoặc một cảnh bên trong tải khi mở cửa. */
 export interface Area {

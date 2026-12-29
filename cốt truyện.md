@@ -130,14 +130,15 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 
 **Đường đi:** phòng → công viên → cổng trường → lớp học.
 
-1. Đồng hồ báo sắp tám giờ. Cô ấy đi tới trường, dọc đường nhặt cặp, sách và bút.
+1. Đồng hồ báo sắp tám giờ. Cô ấy đi tới trường, dọc đường gọi tên đồng hồ rồi nhặt cặp và sách. Không có bút, nên vào lớp mới biết quên.
 2. Cún không được vào lớp. Cô ấy bảo nó đợi ở cổng.
 3. Cô ấy đọc biển tên để tìm đúng lớp, tự giới thiệu, rồi xin ngồi cạnh Linh.
-4. Quên bút chì, cô ấy hỏi mượn. Linh đưa cả hộp bút.
-5. Tan học, cún vẫn ngồi đúng chỗ cũ, trên đầu có một chiếc lá rơi.
+4. Quên bút chì, cô ấy hỏi mượn. Linh đưa cả hộp bút, trong hộp có lá thư kẹp sẵn.
+5. Đọc thư xong, cô ấy gọi tên cửa sổ rồi nhìn xuống sân.
+6. Tan học, cún vẫn ngồi đúng chỗ cũ, trên đầu có một chiếc lá rơi.
 
 **Khoảnh khắc chính:** cún thấy cô ấy thì chạy tới, trượt chân và lăn một vòng.\
-**Bóng người gửi thư:** nhìn qua cửa sổ thấy ai đó đang cho cún uống nước dưới sân.
+**Bóng người gửi thư:** nhìn qua cửa sổ thấy ai đó đang cho cún uống nước dưới sân, rồi vẫy tay đi mất, chỉ thấy lưng.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |
@@ -279,6 +280,7 @@ Tiếng Bồ luôn học kèm mạo từ (o/a), tiếng Trung học kèm lượn
 | Đồ ăn | muối | o sal | 盐 (yán) | 勺 (sháo) |
 | Trường học | quyển sách | o livro | 书 (shū) | 本 (běn) |
 | Trường học | bút chì | o lápis | 铅笔 (qiānbǐ) | 支 (zhī) |
+| Trường học | cái đồng hồ | o relógio | 钟 (zhōng) | 个 (gè) |
 | Trường học | cặp sách | a mochila | 书包 (shūbāo) | 个 (gè) |
 | Trường học | cái bàn | a mesa | 桌子 (zhuōzi) | 张 (zhāng) |
 | Trường học | cửa sổ | a janela | 窗户 (chuānghu) | 扇 (shàn) |

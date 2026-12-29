@@ -46,9 +46,11 @@ export abstract class Room implements Area {
   }
 
   zone() { return this.id; }
+  /** có quầy chắn ngang phía sau không */
+  protected counter = true;
   /** quầy chắn ngang phía sau, chủ quán đứng sau quầy */
   free(x: number, z: number, pad = 0.38) {
-    return Math.abs(x) < this.W - 0.45 && z > -this.D + 0.5 && z < this.D - 0.4 && !(z < -1.4 && Math.abs(x) < 2.5) && this.solids.every((c) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad);
+    return Math.abs(x) < this.W - 0.45 && z > -this.D + 0.5 && z < this.D - 0.4 && !(this.counter && z < -1.4 && Math.abs(x) < 2.5) && this.solids.every((c) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad);
   }
   clamp(cam: THREE.Vector3) { cam.y = Math.min(cam.y, 5.5); }
   color(id: string, instant = false) { colorThing(this.things.find((t) => t.id === id), instant); }
