@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import map from "../src/data/map.json";
 import { CHAPTERS, LINES, WORDS, line, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
 import { grade } from "../src/systems/grade";
-import { MAX_KHO, fresh, khoAdd, khoAnswer, parse, review, today } from "../src/systems/store";
+import { MAX_KHO, RAIN, fresh, khoAdd, khoAnswer, parse, pickRain, review, today } from "../src/systems/store";
 
 const known = (id: string) => WORDS.has(id);
 const ids = [...WORDS.keys()];
@@ -80,6 +80,32 @@ it("sai rồi mới đúng thì vẫn ở hộp 1", () => {
   expect(l.words.tree).toMatchObject({ box: 1, ok: 2, wrong: 2 });
 });
 
+describe("đêm mưa", () => {
+  it("ưu tiên từ hay sai, đủ 12 và không trùng", () => {
+    const s = fresh(), l = s.learn.pt;
+    ids.slice(0, 20).forEach((k) => review(l, k, true));
+    review(l, ids[15], true, new Date(), 3);
+    review(l, ids[7], true, new Date(), 1);
+    const got = pickRain(l, ids.slice(5, 30));
+    expect(got.slice(0, 2)).toEqual([ids[15], ids[7]]);
+    expect(new Set(got).size).toBe(RAIN);
+    s.rain = got;
+    expect(parse(JSON.stringify(s), known).rain).toEqual(got);
+  });
+  it("vừa đổi tiếng, chưa học từ nào, thì lấy từ đã gặp trong truyện", () => {
+    expect(pickRain(fresh().learn.zh, ids.slice(0, 20))).toEqual(ids.slice(0, RAIN));
+  });
+  it("bản lưu cũ chưa có 12 từ vẫn đọc được", () => {
+    const { rain: _, ...old } = fresh();
+    expect(parse(JSON.stringify(old), known).rain).toEqual([]);
+  });
+  it("mỗi ngọn đèn có đúng một bước", () => {
+    const n = CHAPTERS.find((c) => c.chapter === 7)!.steps.flatMap((s) => (s.type === "lamp" ? [s.n] : []));
+    expect(n).toEqual(map.rain.lamps.map((_, i) => i));
+    expect(n).toHaveLength(RAIN);
+  });
+});
+
 describe("chấm giọng nói", () => {
   it("tiếng Bồ: gần đúng thì nhận, thiếu mạo từ thì nhắc", () => {
     expect(grade(["A Árvore."], ["a árvore"], "pt")).toEqual({ good: true, missingArticle: false });
@@ -99,7 +125,7 @@ describe("chấm giọng nói", () => {
 
 describe("nội dung", () => {
   it("mọi mã trong nhiệm vụ đều tồn tại", () => {
-    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", "lipstick", "earring", "bow", "lights", "lamp", "rug", "blanket", "dog_bed", "bed", "wardrobe", "photo", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher", "seller_home"];
+    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", "lipstick", "earring", "bow", "lights", "lamp", "rug", "blanket", "dog_bed", "bed", "wardrobe", "photo", "umbrella", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher", "seller_home"];
     for (const c of CHAPTERS) for (const s of c.steps) {
       if (s.type === "say" || s.type === "talk") s.lines.forEach(line);
       if (s.type === "speak") line(s.line);

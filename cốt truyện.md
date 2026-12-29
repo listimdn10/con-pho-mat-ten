@@ -220,12 +220,15 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 **Đường đi:** phòng → tất cả các khu.
 
 1. Sấm nổ, cún hoảng sợ chạy mất. Trên sàn chỉ còn chiếc nơ.
-2. Phố tối, các món đồ mờ đi. Cô ấy cầm ô đi từng khu, gọi lại những từ đã học để thắp sáng đường.
-3. Ở mỗi khu, cô ấy tả cún cho một người quen nghe. Ai nghe xong cũng cầm đèn đi theo.
-4. Linh tìm thấy dấu chân nhỏ dẫn về phía công viên.
+2. Dì Hoa đợi trước cửa, đưa cho cô ấy chiếc ô. Gọi tên: cái ô.
+3. Gió thổi tắt hết đèn, các món đồ mờ đi. Mười hai ngọn đèn đứng dọc quảng trường, chợ và công viên. Mỗi ngọn cần một từ đã học để sáng lại. Càng nhiều đèn sáng, phố càng có lại màu.
+4. Dọc đường, cô ấy tả cún cho dì Hoa, chú Bo và Linh. Ai nghe xong cũng cầm đèn đi cùng. Đêm mưa nên các tiệm và chợ đều nghỉ.
+5. Linh tìm thấy dấu chân nhỏ trước cổng trường, dẫn tới ghế đá trong công viên.
 
 **Khoảnh khắc chính:** nhìn từ trên cao, cả phố là một chuỗi đèn nhỏ nối nhau.\
-**Bóng người gửi thư:** lá thư buộc vào một chiếc ô để sẵn ở ghế đá.
+**Bóng người gửi thư:** lá thư buộc vào một chiếc ô đỏ để sẵn ở ghế đá.
+
+Cún vắng mặt từ lúc bỏ chạy tới chương 8.
 
 Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơi hay sai nhất.
 
@@ -233,11 +236,17 @@ Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơ
 | --- | --- | --- | --- | --- |
 | c7_01 | Cô ấy | Cún ơi, bạn ở đâu? | Cachorrinho, cadê você? | 小狗,你在哪儿?(Xiǎo gǒu, nǐ zài nǎr?) |
 | c7_02 | Cô ấy (nói) | Mọi người có thấy cún của cháu không? | Vocês viram o meu cachorro? | 你们看见我的狗了吗?(Nǐmen kànjiàn wǒ de gǒu le ma?) |
-| c7_03 | Cô ấy (nói) | Nó màu vàng, mập và lông xù. | Ele é caramelo, gordinho e peludo. | 它是黄色的,胖乎乎,毛茸茸。(Tā shì huángsè de, pànghūhū, máoróngróng.) |
+| c7_03 | Cô ấy (nói) | Nó màu vàng, mập và tai dài. | Ele é caramelo, gordinho e tem orelhas compridas. | 它是黄色的,胖乎乎,耳朵很长。(Tā shì huángsè de, pànghūhū, ěrduo hěn cháng.) |
 | c7_04 | Chú Bo | Chưa thấy. Cả phố sẽ cùng đi tìm! | Não. A rua toda vai procurar! | 没看见。整条街一起找!(Méi kànjiàn. Zhěng tiáo jiē yìqǐ zhǎo!) |
 | c7_05 | Dì Hoa | Cầm ô đi, trời đang mưa. | Leve o guarda-chuva, está chovendo. | 带上雨伞,在下雨呢。(Dài shàng yǔsǎn, zài xià yǔ ne.) |
 | c7_06 | Linh | Mình thấy dấu chân! | Vi umas pegadas! | 我看见脚印了!(Wǒ kànjiàn jiǎoyìn le!) |
 | c7_07 | Lá thư | Đừng sợ. Cún đang an toàn. | Não tenha medo. Ele está seguro. | 别怕,它很安全。(Bié pà, tā hěn ānquán.) |
+| c7_08 | Dì Hoa | Cún của cháu trông thế nào? | Como é o seu cachorro? | 你的狗长什么样?(Nǐ de gǒu zhǎng shénme yàng?) |
+| c7_09 | Dì Hoa | Dì đi tìm cùng cháu! | Eu vou procurar com você! | 我跟你一起去找!(Wǒ gēn nǐ yìqǐ qù zhǎo!) |
+| c7_10 | Cô ấy (nói) | Nó sợ sấm lắm. | Ele tem muito medo de trovão. | 它很怕打雷。(Tā hěn pà dǎléi.) |
+| c7_11 | Linh | Mình cũng đi tìm! | Eu também vou procurar! | 我也去找!(Wǒ yě qù zhǎo!) |
+| c7_12 | Chú Bo | Nó to cỡ nào? | De que tamanho ele é? | 它有多大?(Tā yǒu duō dà?) |
+| c7_13 | Cô ấy (nói) | Nó nhỏ, nhưng rất mập. | Ele é pequeno, mas bem gordinho. | 它很小,但是很胖。(Tā hěn xiǎo, dànshì hěn pàng.) |
 
 ### Chương 8. Tên của cún
 

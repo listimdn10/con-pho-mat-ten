@@ -129,3 +129,24 @@ export function song() {
   return at;
 }
 export const whistle = () => tone([[0, 1100], [0.35, 1700], [0.6, 1300], [0.95, 1900], [1.3, 1450]], 0.09);
+/** Tiếng sấm: tiếng ồn trầm, nổ to rồi rền nhỏ dần. */
+export function thunder() {
+  try {
+    ctx ??= new AudioContext();
+    void ctx.resume();
+    const t = ctx.currentTime, len = 2.6, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = buf;
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(900, t);
+    f.frequency.exponentialRampToValueAtTime(70, t + len);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.4, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.5);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    s.connect(f).connect(g).connect(ctx.destination);
+    s.start(t);
+  } catch { /* không có âm thanh thì thôi */ }
+}

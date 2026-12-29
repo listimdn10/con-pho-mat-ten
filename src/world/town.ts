@@ -6,6 +6,7 @@ import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
 import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
 import { homeGoods } from "./furniture";
+import { Rain } from "./rain";
 import * as P from "./props";
 
 type Sign = "home" | "hoa" | "son" | "bo" | "school";
@@ -58,6 +59,7 @@ export class Town implements Area {
   private palms: THREE.Group;
   private clouds: THREE.Mesh[] = [];
   private drops: THREE.InstancedMesh;
+  rain: Rain;
   private squareSat = { now: 1, goal: 1 };
   private hemi = new THREE.HemisphereLight("#e6f3ff", "#c9a68f", 0.72 * Math.PI);
   private skies: THREE.Texture[] = [];
@@ -92,6 +94,9 @@ export class Town implements Area {
     this.makeItems();
     this.makeFest();
     this.drops = this.makeDrops();
+    this.rain = new Rain(this.root, (x, z) => this.floor(x, z), still);
+    const [ux, uz] = map.rain.umbrella;
+    this.things.push({ id: "umbrella", word: "umbrella", zone: "square", x: ux, z: uz, r: 0.35, h: 2.3, mats: [this.rain.brollyMat], on: false, t: 0, locked: true });
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
       const m = P.cloud(this.root, [x, y, z]);
@@ -114,7 +119,7 @@ export class Town implements Area {
       g.fillStyle = a;
       g.fillRect(0, 0, 8, 256);
     });
-    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"])];
+    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"]), sky(["#161c42", "#2b3468", "#4d5088"])];
     s.background = this.skies[0];
     s.fog = new THREE.Fog("#d5ecef", 38, 95);
     // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
@@ -370,6 +375,31 @@ export class Town implements Area {
     this.sun.intensity = (on ? 0.5 : 0.92) * Math.PI;
   }
 
+  /** Đêm mưa: trời xanh thẫm, đất ướt. `k` từ 0 đến 1: bao nhiêu phần đèn đã sáng lại. */
+  storm(k: number) {
+    this.scene.background = this.skies[2];
+    this.scene.fog!.color.set("#333b70");
+    this.hemi.color.set("#93a0e6");
+    this.hemi.groundColor.set("#5c5684");
+    this.hemi.intensity = (0.5 + 0.12 * k) * Math.PI;
+    this.sun.color.set("#a9b6f2");
+    this.sun.intensity = 0.2 * Math.PI;
+  }
+  /** Đất ướt thì bóng hơn. */
+  wet(on: boolean) { this.paveMat.roughness = on ? 0.45 : 0.95; }
+  /** Nhìn cả phố từ trên cao thì sương mù phải lùi ra xa. */
+  aerial(on: boolean) {
+    Object.assign(this.scene.fog!, on ? { near: 120, far: 220 } : { near: 38, far: 95 });
+    this.rain.aerial(on);
+    this.sun.shadow.autoUpdate = !on; // nhìn từ xa thì giữ bóng cũ, đỡ một nửa số lần vẽ
+  }
+  /** Chớp: cả cảnh sáng lóa lên, `k` từ 0 đến 1. */
+  flash(k: number) { this.hemi.intensity = (0.8 + 1.5 * k) * Math.PI; }
+  /** Đêm mưa làm cả những món đã có màu cũng nhạt đi. */
+  dim(k: number) {
+    for (const h of this.things) if (h.on && h.t >= 1 && h.id !== "umbrella") h.mats.forEach((m) => (m.userData.sat.value = k));
+  }
+
   /** Khán giả đêm hội: gộp thành hai khối nhún so le, chỉ dựng khi cần. */
   crowd(on: boolean) {
     if (on && !this.crowds.length) {
@@ -501,7 +531,7 @@ export class Town implements Area {
     const clear = (c: [number, number, number]) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad;
     if (this.palms.visible && !map.palms.every(([px, pz]) => clear([px, pz, 0.25]))) return false; // cây cọ chỉ có khi học tiếng Bồ
     if (this.items.clock.visible && !clear([map.school.items[0].x, map.school.items[0].z, 0.35])) return false;
-    return this.solids.every(clear) && (!this.stalls.visible || this.stallSolids.every(clear)) && this.parkSolids.every(clear) && this.npcs.every((n) => !n.shown || clear([n.x, n.z, n.r]));
+    return this.solids.every(clear) && (!this.stalls.visible || this.stallSolids.every(clear)) && this.parkSolids.every(clear) && (!this.rain.root.visible || this.rain.solids.every(clear)) && this.npcs.every((n) => !n.shown || n.follow || clear([n.x, n.z, n.r]));
   }
   private parkSolids: [number, number, number][] = [];
 
@@ -548,6 +578,7 @@ export class Town implements Area {
   private covers: [number, number, number, number, boolean?][] = [
     ...[...map.trees, ...map.parkTrees, [map.things[0].x, map.things[0].z, 1], [...map.catTree, 1.15]].map(([x, z, s]): [number, number, number, number] => [x, 3.4 * s, z, 1.95 * s]),
     [map.cafe[0], 3.05, map.cafe[1], 1.6],
+    ...[-1.7, 0, 1.7].map((d): [number, number, number, number] => [map.school.gate[0], 2.8, map.school.gate[1] + d, 1]), // cổng trường
     ...map.market.stalls.flatMap((s) => [-0.75, 0.75].map((d): [number, number, number, number, boolean] => [s.x - 0.1, 2.6, s.z + d, 0.95, true])),
   ];
 

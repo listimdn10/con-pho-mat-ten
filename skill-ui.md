@@ -193,6 +193,7 @@ Món chưa gọi tên hiện màu xám ấm. Gọi đúng thì chuyển dần v�
 | Sương xa | `#d5ecef`, từ 38 đến 95 m |
 | Đêm hội (chương 5) | Trời và nắng dịu xuống nhưng vẫn phải thấy rõ mặt nhân vật; đèn dây và đèn sân khấu bật khi Linh hát. Đèn chiếu chỉ có trên sân khấu; dưới khán đài tối, chỉ có quầng sáng dưới chân người gửi thư |
 | Phòng (chương 6) | Trước khi bật đèn: tối, ngả xanh tím, vẫn thấy rõ hình các món đồ. Bật đèn: sáng ấm dần trong 1,6 giây |
+| Đêm mưa (chương 7) | Trời xanh thẫm, đất ướt hơi bóng, vẫn thấy rõ nhân vật. Đèn đường và đèn xách tay có quầng ấm vẽ cộng màu, không thêm đèn thật. Sấm chỉ chớp dịu một lần, tắt hẳn khi bật giảm chuyển động. Ô của cô ấy màu vàng, ô của người gửi thư màu đỏ |
 
 Các cường độ trên dành cho Three.js r128. Bản mới hơn tính ánh sáng khác nên phải chỉnh lại bằng mắt.
 

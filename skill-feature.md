@@ -25,11 +25,11 @@ Bản xem hình chỉ để tham khảo phần nhìn và cách điều khiển. 
 | Tính năng | Hiện có | Việc còn lại |
 | --- | --- | --- |
 | Đi lại, camera, cún đi theo và đánh hơi dẫn đường | Có | Cún nghe lệnh "Ngồi xuống!" |
-| Bảng từ, 68 từ trong `words.json` | Có | Cái ô của chương 7 |
+| Bảng từ, 69 từ trong `words.json` | Có | |
 | Gọi tên và câu nói bằng chọn đáp án | Có | |
 | Mic | Nút "Nói" hiện sẵn, hỏi đồng ý ở lần đầu, tắt được trong Cài đặt. Đã chạy trên iPhone 14 | Thử trên iPhone 12 |
 | Kho từ, giới hạn 10 từ | Có | |
-| Nhiệm vụ | Chương 1 đến 6, có loại bước `buy` và `place` | Chương 7 và 8 |
+| Nhiệm vụ | Chương 1 đến 7, có loại bước `buy`, `place` và `lamp` | Chương 8 |
 | Lưu, tải, nạp tiến độ | Có | |
 | Lịch ôn | Đã ghi hộp và ngày | Trộn từ đến hạn vào phố, mục 8 |
 | Giọng đọc | Giọng của trình duyệt | mp3 thu sẵn |
@@ -193,6 +193,7 @@ Mỗi chương là danh sách bước chạy lần lượt.
 | `event` | Cảnh dựng sẵn chạy xong |
 | `buy` | Mua đúng món và đúng giá |
 | `place` | Đặt món đồ vào phòng và nói đúng nó đang ở đâu |
+| `lamp` | Nhớ lại đúng từ của ngọn đèn thứ `n` trong đêm mưa |
 
 Nhiệm vụ không bao giờ được kẹt: bước nào cũng có cách qua mà không cần mic.
 
@@ -278,7 +279,7 @@ Khóa `localStorage`: `conpho.save`.
 - Đúng thì lên một hộp, ở hộp 3 thì giữ nguyên. Sai thì về hộp 1.
 - Ngày tính theo giờ trên máy, không dùng `toISOString()` vì có thể lệch một ngày.
 - Từ đến hạn được trộn vào phố: món đó phai màu nhẹ và cún kéo tới xem. Mỗi ngày tối đa 10 từ.
-- Chương 7 lấy 12 từ, ưu tiên từ sai nhiều nhất.
+- Chương 7 lấy 12 từ, ưu tiên từ sai nhiều nhất, rồi tới từ ở hộp thấp. Chọn một lần, lưu vào `rain`, nên tải lại hay đổi tiếng vẫn giữ nguyên. Tiếng nào chưa học đủ thì lấy từ đã gặp trong truyện và cho nghe trước.
 
 ## 9. Mua sắm, phòng và khu mới
 

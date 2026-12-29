@@ -11,6 +11,8 @@ export class Walker {
   heading = Math.PI;
   /** đang ngồi ghế */
   seated = false;
+  /** đang giơ tay cầm ô */
+  hold = false;
   private phase = 0;
   constructor(private scene: THREE.Object3D, look: PersonLook, private still: boolean) { this.body = person(scene, look); }
   /** Thay đồ: dựng lại thân với trang phục mới, giữ nguyên chỗ đứng. */
@@ -32,7 +34,7 @@ export class Walker {
     b.l1.rotation.x = s * 0.75;
     b.l2.rotation.x = -s * 0.75;
     b.a1.rotation.x = -s * 0.7;
-    b.a2.rotation.x = s * 0.7;
+    b.a2.rotation.x = this.hold ? -1.75 : s * 0.7;
     b.b.position.y = this.seated ? 0.2 : moving ? Math.abs(Math.cos(this.phase)) * 0.045 : 0;
     if (this.seated) b.l1.rotation.x = b.l2.rotation.x = -1.35;
     b.b.scale.y = moving || this.still ? 1 : 1 + Math.sin(t * 2.2) * 0.008;
@@ -52,6 +54,8 @@ export class Npc {
   face: number | null = null;
   /** đang chạy tới đâu */
   goTo: [number, number] | null = null;
+  /** cầm đèn đi theo cô ấy trong đêm mưa: không chặn đường, không bắt chuyện */
+  follow = false;
   act: "" | "shy" | "laugh" | "sing" = "";
   place(x: number, z: number, ry: number, y = 0) {
     this.x = this.home = x;
@@ -91,7 +95,7 @@ export class Npc {
   set shown(on: boolean) { this.body.g.visible = on; }
   update(dt: number, t: number, p: THREE.Vector3) {
     const far = Math.hypot(p.x - this.x, p.z - this.z), near = far < 3.2, b = this.body;
-    this.shadow(far < 11);
+    this.shadow(far < 11 && !this.follow);
     if (this.seated) {
       b.b.position.y = 0.2;
       b.l1.rotation.x = b.l2.rotation.x = -1.35;
@@ -102,7 +106,7 @@ export class Npc {
       return;
     }
     if (this.goTo) {
-      const dx = this.goTo[0] - this.x, dz = this.goTo[1] - this.z, d = Math.hypot(dx, dz), k = Math.min(1, (3.6 * dt) / (d || 1));
+      const dx = this.goTo[0] - this.x, dz = this.goTo[1] - this.z, d = Math.hypot(dx, dz), k = Math.min(1, ((this.follow ? Math.max(3.9, d * 2.2) : 3.6) * dt) / (d || 1));
       this.x += dx * k;
       this.z += dz * k;
       b.g.position.set(this.x, b.g.position.y, this.z);
@@ -143,6 +147,7 @@ export class Npc {
     b.l2.rotation.x = -s;
     if (this.still) return;
     b.hd.rotation.z = Math.sin(t * 1.3 + this.x) * 0.05;
+    if (this.follow) { b.a2.rotation.z = turn(b.a2.rotation.z, 0, dt * 6); return; }
     b.a2.rotation.z = near ? 2.3 + Math.sin(t * 9) * 0.35 : turn(b.a2.rotation.z, 0, dt * 6);
   }
 }

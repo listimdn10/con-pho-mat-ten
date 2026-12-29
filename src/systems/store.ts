@@ -3,6 +3,8 @@ import type { Lang, Learn } from "./types";
 export const KEY = "conpho.save";
 export const MAX_KHO = 10;
 export const NEED = 3;
+/** số ngọn đèn, cũng là số từ ôn trong đêm mưa */
+export const RAIN = 12;
 
 export interface Review { box: number; ok: number; wrong: number; next: string }
 export interface LearnState {
@@ -20,6 +22,8 @@ export interface Save {
   story: { chapter: number; step: number; colored: string[] };
   learn: Record<Learn, LearnState>;
   room: { item: string; x: number; z: number; ry: number }[];
+  /** 12 từ của đêm mưa (chương 7), chọn một lần rồi giữ nguyên */
+  rain: string[];
 }
 
 const emptyLearn = (): LearnState => ({ words: {}, kho: { items: [], done: [] } });
@@ -34,6 +38,7 @@ export const fresh = (): Save => ({
   story: { chapter: 1, step: 0, colored: [] },
   learn: { pt: emptyLearn(), zh: emptyLearn() },
   room: [],
+  rain: [],
 });
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -63,6 +68,7 @@ export function parse(text: string, knownWord: (id: string) => boolean): Save {
         isObj(r) && typeof r.item === "string" && [r.x, r.z, r.ry].every((n) => typeof n === "number"),
     );
   }
+  s.rain = strings(o.rain).filter(knownWord).slice(0, RAIN);
   for (const l of ["pt", "zh"] as const) {
     const src = o.learn[l] as Record<string, unknown>;
     const out = s.learn[l];
@@ -105,6 +111,14 @@ export function review(s: LearnState, id: string, good: boolean, now = new Date(
     wrong: (w?.wrong ?? 0) + misses,
     next: today(WAIT[box - 1], now),
   };
+}
+
+/** Từ ôn trong đêm mưa: hay sai nhất trước, rồi tới từ ở hộp thấp. `met` là những từ đã gặp trong truyện, dùng cả khi vừa đổi tiếng. */
+export function pickRain(s: LearnState, met: string[]): string[] {
+  const at = (id: string) => s.words[id] ?? { wrong: 0, box: 0, ok: 0, next: "" };
+  return [...new Set([...Object.keys(s.words), ...met])]
+    .sort((a, b) => at(b).wrong - at(a).wrong || at(a).box - at(b).box || at(a).ok - at(b).ok)
+    .slice(0, RAIN);
 }
 
 export function khoAdd(s: LearnState, k: string): "ok" | "full" | "dup" {

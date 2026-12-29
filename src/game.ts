@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
-import { CHAPTERS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
-import { review, type Store } from "./systems/store";
+import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
+import { RAIN, pickRain, review, type Store } from "./systems/store";
 import type { AreaId, Chapter, Lang, Learn, Line, Step } from "./systems/types";
-import { bell, chime, plop, song, whistle } from "./systems/voice";
+import { bell, chime, plop, song, thunder, whistle } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
 import { chooseOne, chooseShirt } from "./ui/choose";
 import { pickOne } from "./ui/pick";
@@ -18,10 +18,11 @@ import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
 import { ITEMS, type Item } from "./world/furniture";
 import { HomeShop } from "./world/homeshop";
 import { ball, box, fadeMat, MAT, grp, put, type Part } from "./world/kit";
-import { backpack, basket, food, oneShoe, type Food } from "./world/props";
+import { backpack, basket, bowParts, food, oneShoe, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
 import { LINH, SonShop } from "./world/cosmetics";
 import { HoaShop } from "./world/shop";
+import { LAMPS, handLamp, umbrella } from "./world/rain";
 import { DARK, Town } from "./world/town";
 import { View } from "./world/view";
 
@@ -114,13 +115,14 @@ export class Game {
     const at = (name: string) => steps.findIndex((s) => s.type === "event" && s.event === name);
     const chase = at("chase"), down = at("cat_down"), big = at("try_big");
     const hoa = this.town.npcs.find((n) => n.id === "hoa")!;
-    hoa.shown = st.chapter === 1; // từ chương 2, dì Hoa ở trong tiệm
-    this.town.npcs.find((n) => n.id === "bo")!.shown = st.chapter < 3;
+    hoa.shown = st.chapter === 1 || st.chapter === 7; // từ chương 2, dì Hoa ở trong tiệm
+    this.town.npcs.find((n) => n.id === "bo")!.shown = st.chapter < 3 || st.chapter === 7;
     this.town.market(st.chapter >= 3);
     this.syncCook();
     this.syncSchool();
     this.syncFest();
     this.syncRoom();
+    this.syncRain();
     const prints = two && st.step >= 2 && st.step <= chase;
     this.town.paws(prints);
     this.town.openGate(st.chapter > 2 || (two && st.step > chase), st.step !== chase + 1);
@@ -190,8 +192,8 @@ export class Game {
       out.shown = !past("ahead") || night;
       if (night) out.place(F.foot[0], F.foot[1], 0.9);
       else out.place(F.hide[0], F.hide[1], 1.2);
-    } else out.place(home.x, home.z, home.ry);
-    this.dressLinh(out, st.chapter < 5 ? [] : look, !night);
+    } else if (st.chapter !== 7) out.place(home.x, home.z, home.ry);
+    this.dressLinh(out, st.chapter < 5 ? [] : look, !night && st.chapter !== 7);
     if (this.area instanceof SonShop) {
       this.area.linh.shown = five && !night;
       this.dressLinh(this.area.linh, look, false);
@@ -218,6 +220,100 @@ export class Game {
     r.light(seen("light") ? 1 : 0);
     this.town.indoor(r.lit);
   }
+  /** Chương 7: đêm mưa, đèn đã thắp tới đâu, ai đang đi cùng, cún đã chạy mất chưa. */
+  private syncRain() {
+    const st = this.store.data.story, seven = st.chapter === 7, steps = CHAPTERS.find((c) => c.chapter === 7)!.steps, town = this.town, R = map.rain;
+    const past = (test: (s: Step) => boolean) => seven && st.step >= steps.length - [...steps].reverse().findIndex(test); // đã qua bước cuối cùng khớp
+    const seen = (name: string) => past((s) => s.type === "event" && s.event === name);
+    this.lost = seen("storm") || st.chapter === 8; // chương 8 mới gặp lại cún
+    if (this.lost) this.dog.shown = false;
+    const named = steps.findIndex((s) => s.type === "name"), lit = seven ? steps.slice(0, st.step).filter((s) => s.type === "lamp").length : 0;
+    const k = !seven ? 1 : seen("dark") ? 0.3 + (0.7 * lit) / RAIN : 0.6;
+    town.rain.show(seven, past((s) => s.type === "talk" && s.npc === "linh"), seen("chain"));
+    town.rain.brolly.visible = seven && st.step <= named;
+    town.thing("umbrella")!.locked = !(seven && st.step === named);
+    town.rain.set(lit);
+    town.dim(k);
+    town.wet(seven);
+    if (seven) {
+      town.npcs.forEach((n) => { if (n.id.startsWith("seller_")) n.shown = false; }); // đêm mưa chợ nghỉ
+      town.mood(k, k);
+      if (this.area === town) town.storm(lit / RAIN);
+    }
+    this.floorBow(seven && st.step === 1 && this.area instanceof Bedroom);
+
+    // cái ô trên tay
+    const hold = seven && st.step > named && this.area === town; // vào phòng thì cụp ô
+    if (hold !== !!this.brolly?.parent) {
+      this.brolly?.removeFromParent();
+      this.brolly = null;
+      if (hold) {
+        this.brolly = grp(this.me.body.b, 0.3, 0.92, 0.3);
+        this.brolly.rotation.set(-0.16, 0, 0.1);
+        umbrella(this.brolly, "#ffcf4a");
+      }
+    }
+    this.me.hold = hold;
+
+    // người đi cùng
+    this.helpers = [];
+    for (const id of ["hoa", "bo", "linh"] as const) {
+      const n = town.npcs.find((x) => x.id === id)!, joined = past((s) => s.type === "talk" && s.npc === id), [x, z] = R[id];
+      const lamp = this.handLamps.get(n);
+      if (joined && lamp?.parent !== n.body.b) { lamp?.removeFromParent(); this.handLamps.set(n, handLamp(n.body.b)); }
+      if (!joined && lamp) { lamp.removeFromParent(); this.handLamps.delete(n); }
+      n.follow = joined;
+      if (joined) {
+        const i = this.helpers.push(n) - 1;
+        if (this.dist(n.x, n.z) > 7) n.place(this.me.pos.x + [-1.1, 1.1, 0][i], this.me.pos.z + [0.6, 0.6, 1.2][i], Math.PI);
+      } else if (seven && (n.x !== x || n.z !== z)) n.place(x, z, id === "bo" ? -Math.PI / 2 : id === "linh" ? 1.2 : 0.4);
+    }
+  }
+  /** cún đã chạy mất */
+  private lost = false;
+  private brolly: THREE.Group | null = null;
+  private handLamps = new Map<Npc, THREE.Group>();
+  private helpers: Npc[] = [];
+
+  private bowMesh: THREE.Mesh | null = null;
+  /** Chiếc nơ cún làm rơi trên sàn phòng. */
+  private floorBow(on: boolean) {
+    this.bowMesh?.removeFromParent();
+    this.bowMesh?.geometry.dispose();
+    this.bowMesh = null;
+    if (!on) return;
+    this.bowMesh = put(this.scene, "bow", bowParts([0, 0, 0], 1.25), [-0.35, 0.16, 2.35], 3);
+    this.bowMesh.rotation.set(-1.15, 0, 0.35);
+  }
+
+  /** Người đi cùng bước hai bên cô ấy, tính theo hướng camera để không bao giờ chắn ống kính. */
+  private lead() {
+    const eye = this.view.cam.position;
+    this.helpers.forEach((n) => (n.body.b.visible = Math.hypot(eye.x - n.x, eye.z - n.z) > 2)); // sát ống kính thì tạm ẩn, kẻo che hết màn hình
+    if (this.area !== this.town || !this.helpers.length || this.staged || this.view.locked) return;
+    const p = this.me.pos, c = this.view.cam, a = Math.atan2(c.position.x - p.x, c.position.z - p.z), wide = c.aspect < 1 ? 1.15 : 1.6;
+    this.helpers.forEach((n, i) => {
+      const [side, ahead] = [[1, 0.2], [-1, 0.2], [1.5, 1.7]][i];
+      const at = (k: number, f: number): [number, number] => [p.x + Math.cos(a) * side * wide * k - Math.sin(a) * f, p.z - Math.sin(a) * side * wide * k - Math.cos(a) * f];
+      const to = [at(1, ahead), at(0.8, ahead + 1), at(1, -0.8), at(-1, 1.4)].find((q) => this.town.free(...q, 0.3)) ?? at(0.7, 0.4);
+      if (Math.hypot(n.x - to[0], n.z - to[1]) > (n.goTo ? 0.12 : 0.9)) n.goTo = to;
+    });
+  }
+  /** cảnh dựng sẵn đang tự đặt chỗ cho người đi cùng */
+  private staged = false;
+
+  /** Mười hai từ của đêm mưa, chọn một lần rồi giữ nguyên để tải lại không bị đổi. */
+  private rainWords() {
+    const d = this.store.data;
+    if (d.rain.length < RAIN) {
+      const met = d.story.colored.filter((x) => x !== "fountain").map((x) => (x === "shoe_left" ? "shoe" : x)).filter((x) => WORDS.has(x));
+      const all = [...pickRain(this.store.now, met), ...WORDS.keys()].filter((x) => x !== "umbrella");
+      d.rain = [...new Set(all)].slice(0, RAIN);
+      this.store.save();
+    }
+    return d.rain;
+  }
+
   /** Những món đã mua nhưng đang cất trong tủ đồ. */
   private stored(): Item[] { return ITEMS.filter((id) => !this.store.data.room.some((x) => x.item === id)); }
 
@@ -262,6 +358,7 @@ export class Game {
   private replay() {
     this.store.data.story = { chapter: 1, step: 0, colored: [] };
     this.store.data.room = [];
+    this.store.data.rain = [];
     const p = this.store.data.player;
     p.outfit = p.outfit.filter((x) => !/^(lip|ear)_/.test(x));
     this.store.replace(this.store.data);
@@ -307,6 +404,7 @@ export class Game {
         await this.reach(area, () => {}, () => true);
         this.setGoal("goalStory", null);
         if (s.lines[0] === "c5_08") this.noteView(true);
+        if (s.lines[0] === "c7_07") this.benchView(true);
         await this.talk(s.lines);
         this.view.focus = null;
         if (this.store.data.story.chapter === 1 && this.store.data.story.step === 0) await this.dogNote();
@@ -332,7 +430,8 @@ export class Game {
         this.setGoal("goalStory", null);
         return { sender: () => this.senderScene(), chase: () => this.chaseScene(), cat_down: () => this.catDownScene(), try_big: () => this.bigShirtScene(), cook: () => this.cookScene(), corner: () => this.cornerScene(), clock: () => this.clockScene(), signs: () => this.signScene(), lesson: () => this.lessonScene(), window: () => this.windowScene(), reunite: () => this.reuniteScene(),
           ahead: () => this.aheadScene(), lips: () => this.lipScene(), ears: () => this.earScene(), dogbow: () => this.bowScene(), show: () => this.showScene(),
-          light: () => this.lightScene(), stuck: () => this.stuckScene(), photo: () => this.photoScene() }[s.event]();
+          light: () => this.lightScene(), stuck: () => this.stuckScene(), photo: () => this.photoScene(),
+          storm: () => this.stormScene(), dark: () => this.darkScene(), chain: () => this.chainScene() }[s.event]();
       case "speak": {
         const dog = s.dog, near = s.near;
         if (dog) {
@@ -359,6 +458,11 @@ export class Game {
         await this.reach(area, () => { Object.assign(th, this.area.things.find((x) => x.id === s.stall)); this.setGoal(area === "town" ? "goalBuy" : "goalBuyHere", () => ({ x: th.x, y: th.h, z: th.z }), () => wordText(word(s.stall), meaningLang(this.store.lang))); },
           () => this.dist(th.x, th.z) < th.r + 1.5);
         return this.buyScene(s);
+      }
+      case "lamp": {
+        const [x, z] = LAMPS[s.n];
+        await this.reach(area, () => this.setGoal("goalLamp", () => ({ x, y: 2.05, z })), () => this.dist(x, z) < 1.7);
+        return this.lampScene(s.n);
       }
       case "place":
         await this.reach(area, () => {}, () => true);
@@ -458,7 +562,7 @@ export class Game {
   }
 
   private nearest(ok: (n: Npc) => boolean): Npc | undefined {
-    return this.area.npcs.filter((n) => n.shown && ok(n)).sort((a, b) => this.dist(a.x, a.z) - this.dist(b.x, b.z))[0];
+    return this.area.npcs.filter((n) => n.shown && !n.follow && ok(n)).sort((a, b) => this.dist(a.x, a.z) - this.dist(b.x, b.z))[0];
   }
   /** Người đang nói. "seller" và "guest" có nhiều người, lấy người gần nhất. */
   private npcFor(speaker: string) { return this.area.npcs.find((n) => n.id === speaker) ?? this.nearest((n) => n.id.startsWith(`${speaker}_`)); }
@@ -472,7 +576,7 @@ export class Game {
       learn: l, meaning: { text: t("sayTo", { m: meaning }), lang: m }, model: { text: text(x), read: read(x) }, question: t("whatSay"),
       choices: [x, ...wrongLines(x.id, l)].map((y) => ({ text: text(y), read: read(y), meaning: fillLine(y, m, name), right: y === x })),
       wants: [text(x), ...(x[l].includes("{ten}") ? [x[l].replace("{ten}", "")] : []), ...(x.accept?.[l] ?? [])], // tên riêng máy hay nghe sai
-      silly: (c) => t("sillySay", { chosen: c.meaning }),
+      silly: (c) => t(this.lost ? "sillyRain" : "sillySay", { chosen: c.meaning }),
       known, store: this.store, canClose: false,
     });
   }
@@ -1438,6 +1542,144 @@ export class Game {
     this.lock(false);
   }
 
+  /* ---------- chương 7 ---------- */
+
+  /** Sấm nổ, cún hoảng sợ chạy vụt ra cửa, trên sàn chỉ còn chiếc nơ. */
+  private async stormScene() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const d = this.dog, tall = this.view.cam.aspect < 1;
+    await this.fade(true);
+    this.me.pos.set(0.75, 0, 2.1);
+    this.me.heading = -0.5;
+    d.place(-0.5, 2.3);
+    d.heading = 0.35;
+    d.mode = "run";
+    d.runTo = [-0.5, 2.3];
+    this.view.focus = { x: 0, y: 0.8, z: 2.1, dist: tall ? 5.4 : 4.6, yaw: 0.1, pitch: 0.2 };
+    this.view.cut(0);
+    d.stay(-0.5, 2.3);
+    await this.fade(false);
+    this.caption("capCalm");
+    await wait(2800);
+    thunder();
+    this.caption("capThunder");
+    d.hear = [-0.35, -3.8]; // giật mình ngoái lại phía cửa sổ
+    d.jump();
+    let k = 0;
+    await this.animate((dt) => {
+      k += dt;
+      // một chớp dịu rồi tắt dần, không nháy liên tục
+      if (!this.still) this.town.flash(Math.max(0, 1 - Math.abs(k - 0.25) / (k < 0.25 ? 0.25 : 1.1)));
+      return k > 1.7;
+    });
+    this.town.indoor(1);
+    d.hear = null;
+    d.mode = "run";
+    d.runTo = [0.1, 6.4];
+    await this.animate(() => d.pos.z > 5.6);
+    this.lost = true;
+    d.shown = false;
+    d.mode = "follow";
+    this.floorBow(true);
+    this.caption("capRunaway");
+    this.view.focus = { x: -0.2, y: 0.35, z: 2.3, dist: tall ? 3.4 : 2.9, yaw: 0.05, pitch: 0.4 };
+    this.me.heading = -Math.PI / 2;
+    await wait(3000);
+    this.caption(null);
+    this.busy = false;
+  }
+
+  /** Gió thổi tắt hết đèn; game nói luôn phải làm gì. */
+  private async darkScene() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    this.rainWords();
+    const tall = this.view.cam.aspect < 1;
+    this.caption("capJoin", { m: t("hoa") });
+    this.lampFor("hoa");
+    await wait(1900);
+    this.view.focus = { x: 0, y: 0.6, z: -2.5, dist: tall ? 17 : 14, yaw: -0.06, pitch: 0.5 };
+    this.town.mood(0.3, 0.3);
+    this.town.dim(0.3);
+    this.caption("capDark");
+    await wait(3200);
+    const [x, z] = LAMPS[0];
+    this.view.focus = { x, y: 1.3, z, dist: tall ? 6 : 5.4, yaw: Math.PI - 0.35, pitch: 0.2 };
+    this.view.cut(this.view.yaw); // cắt cảnh, không lướt xuyên qua nhà
+    this.caption("capDark2");
+    await wait(3400);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+  /** Đưa đèn cho một người ngay trong cảnh, trước khi bước này kịp lưu. */
+  private lampFor(id: "hoa" | "bo" | "linh") {
+    const n = this.town.npcs.find((x) => x.id === id)!;
+    if (this.handLamps.get(n)?.parent !== n.body.b) this.handLamps.set(n, handLamp(n.body.b));
+  }
+
+  /** Nhớ lại một từ đã học thì thắp được một ngọn đèn. */
+  private async lampScene(n: number) {
+    this.busy = true;
+    this.hideBubble();
+    this.lock(true);
+    const [x, z] = LAMPS[n], l = this.store.lang, m = meaningLang(l), w = word(this.rainWords()[n]), L = this.store.now;
+    this.me.heading = Math.atan2(x - this.me.pos.x, z - this.me.pos.z);
+    const read = (id: string) => (l === "zh" ? wordRead(word(id), l) : undefined);
+    const wrong = await ask({
+      learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatLamp"),
+      choices: [w, ...wrongWords(w.id, l)].map((y) => ({ text: wordText(y, l), read: read(y.id), meaning: wordText(y, m), right: y === w })),
+      wants: [wordText(w, l)], silly: (c) => t("sillyLamp", { right: wordText(w, m), chosen: c.meaning }),
+      known: w.id in L.words, store: this.store, canClose: false,
+      onRight: () => this.town.rain.set(n + 1),
+    });
+    review(L, w.id, true, new Date(), wrong ?? 0);
+    this.addCoins(COINS.name);
+    this.busy = false;
+  }
+
+  /** Nhìn từ trên cao thấy cả phố nối nhau bằng đèn, rồi tới chiếc ô đỏ ở ghế đá. */
+  private async chainScene() {
+    this.busy = this.staged = true;
+    this.lock(true);
+    this.hideBubble();
+    const [bx, bz, ry] = map.rain.bench, town = this.town, tall = this.view.cam.aspect < 1;
+    await this.fade(true);
+    town.aerial(true);
+    town.rain.set(RAIN);
+    town.rain.rerun();
+    this.view.focus = { x: 0, y: 0, z: tall ? -8 : -7.6, dist: tall ? 55 : 38, yaw: tall ? 0 : Math.PI / 2, pitch: 1.12 };
+    this.view.cut(0);
+    await this.fade(false);
+    this.caption("capChain");
+    await wait(5600);
+    await this.fade(true);
+    town.aerial(false);
+    town.rain.show(true, true, true);
+    // đứng thành vòng quanh ghế, chừa khoảng giữa cho chiếc ô
+    const front = (side: number, away: number): [number, number] => [bx + Math.cos(ry) * side + Math.sin(ry) * away, bz - Math.sin(ry) * side + Math.cos(ry) * away];
+    const [mx, mz] = front(-1.7, 1.5);
+    this.me.pos.set(mx, 0.2, mz);
+    this.me.heading = Math.atan2(bx - mx, bz - mz);
+    ([[2.1, 0.9], [2.7, -0.1], [-2.4, 0.4]] as const).forEach(([s, a], i) => this.helpers[i]?.place(...front(s, a), Math.atan2(bx - front(s, a)[0], bz - front(s, a)[1]) + 0.6));
+    this.benchView(false);
+    this.view.cut(ry);
+    this.caption("capBrolly");
+    await this.fade(false);
+    await wait(4200);
+    this.caption(null);
+    this.staged = false;
+    this.busy = false;
+  }
+  /** Nhìn gần ghế đá; lúc đọc thì đẩy nó lên trên khung thư. */
+  private benchView(reading: boolean) {
+    const [x, z, yaw] = map.rain.bench, tall = this.view.cam.aspect < 1;
+    this.view.focus = { x, y: reading ? 0.45 : 1.05, z, dist: tall ? 5.4 : 4.4, yaw: yaw + 0.1, pitch: 0.14 };
+  }
+
   /* ---------- gọi tên ---------- */
 
   private act() {
@@ -1458,7 +1700,7 @@ export class Game {
     const wrong = await ask({
       learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatName"),
       choices: [w, ...wrongWords(w.id, l)].map((x) => ({ text: wordText(x, l), read: read(x.id), meaning: wordText(x, m), right: x === w })),
-      wants: [wordText(w, l)], silly: (c) => t("sillyName", { right: wordText(w, m), chosen: c.meaning }),
+      wants: [wordText(w, l)], silly: (c) => t(this.lost ? "sillyLost" : "sillyName", { right: wordText(w, m), chosen: c.meaning }),
       known: w.id in L.words, store: this.store, canClose: true,
       onRight: () => { this.area.color(th.id); this.dog.jump(); }, // lên màu ngay khi nói đúng
     });
@@ -1605,8 +1847,8 @@ export class Game {
   private findNear() {
     const p = this.me.pos;
     let best: Near | null = null, d = 1.5;
-    const doors = this.area.doors.filter((d) => this.store.data.story.chapter >= (d.from ?? 1) && !(d.to === "school" && this.schoolShut)); // cửa mở dần theo chương
-    for (const o of [...this.area.npcs.filter((n) => n.shown), ...this.area.things, ...doors, ...(this.area.spots ?? [])]) {
+    const doors = this.area.doors.filter((d) => this.store.data.story.chapter >= (d.from ?? 1) && !(d.to === "school" && this.schoolShut) && !(this.store.data.story.chapter === 7 && this.area === this.town && d.to !== "room")); // đêm mưa các tiệm đóng cửa; cửa mở dần theo chương
+    for (const o of [...this.area.npcs.filter((n) => n.shown && !n.follow), ...this.area.things, ...doors, ...(this.area.spots ?? [])]) {
       if (isThing(o) && (o.id === "fountain" || o.locked)) continue; // đài phun nước tự lên màu, không gọi tên
       const e = Math.hypot(p.x - o.x, p.z - o.z) - o.r;
       if (e >= 1.5) continue;
@@ -1646,7 +1888,9 @@ export class Game {
       s.animate(dt, t, true);
       if (s.pos.z < map.sender.to[1] - 3) this.senderGo = false;
     } else if (this.sender.body.g.visible && !script) this.sender.animate(dt, t, false);
+    this.lead();
     this.area.update(dt, t);
+    this.town.rain.update(dt, p);
     if (this.area === this.town) for (const o of [this.me.pos, this.dog.pos, this.sender.pos, ...this.town.npcs.map((n) => n.body.g.position)])
       if (o.y < 0.21) o.y = this.town.floor(o.x, o.z); // cao hơn là đang ở trên sân khấu hay trên cây
     if (!this.busy && !this.view.locked) this.findNear();

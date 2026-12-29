@@ -123,5 +123,33 @@
       {"type": "name", "area": "room", "object": "photo"},
       {"type": "event", "area": "room", "event": "photo"}
     ]
+  },
+  {
+    "id": "ch7",
+    "chapter": 7,
+    "steps": [
+      {"type": "event", "area": "room", "event": "storm"},
+      {"type": "say", "area": "room", "lines": ["c7_01"]},
+      {"type": "talk", "npc": "hoa", "lines": ["c7_05"]},
+      {"type": "name", "object": "umbrella"},
+      {"type": "talk", "npc": "hoa", "lines": ["c7_08", "c7_03", "c7_09"]},
+      {"type": "event", "event": "dark"},
+      {"type": "lamp", "n": 0},
+      {"type": "lamp", "n": 1},
+      {"type": "talk", "npc": "bo", "lines": ["c7_02", "c7_12", "c7_13", "c7_04"]},
+      {"type": "lamp", "n": 2},
+      {"type": "lamp", "n": 3},
+      {"type": "lamp", "n": 4},
+      {"type": "lamp", "n": 5},
+      {"type": "lamp", "n": 6},
+      {"type": "lamp", "n": 7},
+      {"type": "lamp", "n": 8},
+      {"type": "talk", "npc": "linh", "lines": ["c7_10", "c7_06", "c7_11"]},
+      {"type": "lamp", "n": 9},
+      {"type": "lamp", "n": 10},
+      {"type": "lamp", "n": 11},
+      {"type": "event", "event": "chain"},
+      {"type": "say", "lines": ["c7_07"]}
+    ]
   }
 ]

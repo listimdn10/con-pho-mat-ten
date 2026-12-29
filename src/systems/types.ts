@@ -30,7 +30,9 @@ export type Step = { area?: AreaId } & (
   | { type: "say"; lines: string[] }
   | { type: "name"; object: string }
   | { type: "talk"; npc: string; lines: string[]; goal?: string }
-  | { type: "event"; event: "sender" | "chase" | "cat_down" | "try_big" | "cook" | "corner" | "clock" | "signs" | "lesson" | "window" | "reunite" | "ahead" | "lips" | "ears" | "dogbow" | "show" | "light" | "stuck" | "photo" }
+  | { type: "event"; event: "sender" | "chase" | "cat_down" | "try_big" | "cook" | "corner" | "clock" | "signs" | "lesson" | "window" | "reunite" | "ahead" | "lips" | "ears" | "dogbow" | "show" | "light" | "stuck" | "photo" | "storm" | "dark" | "chain" }
+  /** đêm mưa: nhớ lại một từ đã học để thắp ngọn đèn thứ `n` */
+  | { type: "lamp"; n: number }
   /** kéo món đồ vào phòng rồi nói nó nằm ở đâu */
   | { type: "place"; item: "lamp" | "rug" | "blanket" | "dog_bed" }
   /** dog: chỗ cún ngồi ì, nói đúng thì nó chạy lại. near: chỗ phải đứng để nói. known: bỏ bước nghe và nhớ. */
