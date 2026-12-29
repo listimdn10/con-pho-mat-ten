@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import map from "../data/map.json";
 import { LOOKS, Npc } from "../actors/cast";
+import { person } from "../actors/models";
 import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
-import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part } from "./kit";
+import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
 import * as P from "./props";
 
 type Sign = "hoa" | "son" | "bo" | "school";
@@ -53,6 +54,8 @@ export class Town implements Area {
   private clouds: THREE.Mesh[] = [];
   private drops: THREE.InstancedMesh;
   private squareSat = { now: 1, goal: 1 };
+  private hemi = new THREE.HemisphereLight("#e6f3ff", "#c9a68f", 0.72 * Math.PI);
+  private skies: THREE.Texture[] = [];
 
   constructor(private scene: THREE.Scene, private still: boolean) {
     scene.add(this.root);
@@ -82,6 +85,7 @@ export class Town implements Area {
     this.palms = this.makePalms();
     this.stalls = this.makeMarket();
     this.makeItems();
+    this.makeFest();
     this.drops = this.makeDrops();
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
@@ -99,17 +103,17 @@ export class Town implements Area {
 
   private light() {
     const s = this.scene;
-    s.background = canvasTex(8, 256, (g) => {
+    const sky = (c: [string, string, string]) => canvasTex(8, 256, (g) => {
       const a = g.createLinearGradient(0, 0, 0, 256);
-      a.addColorStop(0, "#7fc4e8");
-      a.addColorStop(0.6, "#cdebf3");
-      a.addColorStop(1, "#fdeeda");
+      c.forEach((x, i) => a.addColorStop([0, 0.6, 1][i], x));
       g.fillStyle = a;
       g.fillRect(0, 0, 8, 256);
     });
+    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"])];
+    s.background = this.skies[0];
     s.fog = new THREE.Fog("#d5ecef", 38, 95);
     // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
-    s.add(new THREE.HemisphereLight("#e6f3ff", "#c9a68f", 0.72 * Math.PI));
+    s.add(this.hemi);
     const sun = this.sun;
     sun.position.set(-17, 24, 17);
     sun.castShadow = true;
@@ -261,6 +265,77 @@ export class Town implements Area {
       this.thing(id)!.locked = !open;
     }
   }
+
+  /* ---------- đêm hội ở sân khấu ---------- */
+
+  /** Dây đèn quanh sân khấu, có từ chương 5; gọi đúng tên thì đèn có màu, tới lúc diễn mới sáng. */
+  private makeFest() {
+    const { stage: [x, z], lights: [lx, lz] } = map.fest, mat = fadeMat(0), root = (this.festRoot = grp(this.root, x, 0, z)), glow = (this.glowRoot = grp(root));
+    const wire: Part[] = [], bulbs: Part[] = [], col = ["#ffd257", "#f2607d", "#8fdcec", "#a5dd86"];
+    const run = (a: V3, b: V3, sag: number, n: number) => {
+      const at = (t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * sag, a[2] + (b[2] - a[2]) * t];
+      for (let i = 0; i < n; i++) {
+        const p = at(i / n), q = at((i + 1) / n), m = at((i + 0.5) / n);
+        wire.push([cyl(0.016, 0.016, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), 5), "#5b3a48", m, [0, 0, Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.PI / 2]]);
+        bulbs.push([ball(0.1, 10, 8), col[i % 4], [m[0], m[1] - 0.12, m[2]]]);
+      }
+    };
+    for (const [a, b] of [[-3.8, -1.27], [-1.27, 1.27], [1.27, 3.8]]) run([a, 4.7, 2.3], [b, 4.7, 2.3], 0.45, 6);
+    for (let i = 0; i < 14; i++) bulbs.push([ball(0.085, 10, 8), col[i % 4], [-3.3 + i * 0.507, 0.95, 2.24]]);
+    put(root, "lights", [...wire, ...bulbs], [0, 0, 0], 0, mat).userData.thing = "lights";
+    this.things.push({ id: "lights", word: "lights", zone: "park", x: lx, z: lz, r: 1.6, h: 2.2, mats: [mat], on: false, t: 0, locked: true });
+
+    // ánh sáng giả: vẽ cộng màu, không thêm đèn thật để điện thoại khỏi nặng
+    const lit = (color: string, opacity: number) => new THREE.MeshBasicMaterial({ color, opacity, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const cones: Part[] = [], halo: Part[] = bulbs.map(([, c, p]) => [ball(0.17, 10, 8), c, p]);
+    for (const k of [-1, 0, 1]) cones.push([new THREE.CylinderGeometry(0.12, 1.15, 3.7, 28, 1, true), "#ffffff", [k * 2.3, 2.95, 0.2], [0, 0, -k * 0.12]], [new THREE.CircleGeometry(1.15, 32), "#ffffff", [k * 2.5, 1.07, 0.2], [-Math.PI / 2, 0, 0]]);
+    put(glow, "", cones, [0, 0, 0], 0, lit("#ffdf9a", 0.2));
+    put(glow, "", halo, [0, 0, 0], 0, Object.assign(lit("#ffffff", 0.75), { vertexColors: true }));
+    this.fest(false, false);
+  }
+  private festRoot!: THREE.Group;
+  private glowRoot!: THREE.Group;
+  /** `up`: đã treo đèn; `ready`: đã tới lúc gọi tên chúng */
+  fest(up: boolean, ready: boolean) {
+    this.festRoot.visible = up;
+    this.thing("lights")!.locked = !ready;
+  }
+  /** bật đèn sân khấu */
+  glow(on: boolean) { this.glowRoot.visible = on; }
+
+  /** Trời tối dần về đêm hội. */
+  evening(on: boolean) {
+    this.scene.background = this.skies[on ? 1 : 0];
+    this.scene.fog!.color.set(on ? "#a97f9c" : "#d5ecef");
+    this.hemi.color.set(on ? "#b7aef0" : "#e6f3ff");
+    this.hemi.groundColor.set(on ? "#a8788c" : "#c9a68f");
+    this.hemi.intensity = (on ? 0.8 : 0.72) * Math.PI;
+    this.sun.color.set(on ? "#ffae86" : "#ffe6bd");
+    this.sun.intensity = (on ? 0.5 : 0.92) * Math.PI;
+  }
+
+  /** Khán giả đêm hội: gộp thành hai khối nhún so le, chỉ dựng khi cần. */
+  crowd(on: boolean) {
+    if (on && !this.crowds.length) {
+      const seats: [keyof typeof LOOKS, number, number][] = [["hoa", -3.3, 4.6], ["pupil_a", -2.3, 4.3], ["bo", 2.9, 5], ["pupil_b", 1.7, 4.4], ["teacher", -2.9, 5.9], ["pupil_c", 3.9, 4.4], ["guest_c", -4.3, 5.5], ["seller_onion", 0.3, 5.9]];
+      for (const k of [0, 1]) {
+        const g = grp(this.root, map.fest.stage[0], 0, map.fest.stage[1]);
+        seats.forEach(([id, x, z], i) => {
+          if (i % 2 !== k) return;
+          const p = person(g, LOOKS[id]);
+          p.g.position.set(x, 0, z);
+          p.g.rotation.y = Math.PI + x * 0.09;
+          if (i % 3 === 0) p.a1.rotation.z = p.a2.rotation.z = 0; else { p.a1.rotation.set(-0.9, 0, 0.5); p.a2.rotation.set(-0.9, 0, -0.5); }
+        });
+        g.traverse((o) => { o.userData = {}; o.castShadow = o.receiveShadow = false; }); // một kiểu duy nhất thì gộp được thành một khối
+        merge(g, this.crowdMat);
+        this.crowds.push(g);
+      }
+    }
+    this.crowds.forEach((g) => (g.visible = on));
+  }
+  private crowds: THREE.Group[] = [];
+  private crowdMat = fadeMat(1);
 
   /** Chợ phiên trước quán chú Bo, chỉ họp từ chương 3. */
   private makeMarket() {
@@ -444,6 +519,7 @@ export class Town implements Area {
     far.value += Math.sign(this.farGoal - far.value) * Math.min(Math.abs(this.farGoal - far.value), dt * 0.4);
     this.square.userData.sat.value = this.paveMat.userData.sat.value = s.now;
     this.signs.forEach((x) => (x.mat.userData.sat.value = far.value));
+    if (!this.still) this.crowds.forEach((g, i) => (g.position.y = g.visible ? Math.abs(Math.sin(t * 4.3 + i * 1.5)) * 0.05 : 0));
     if (this.drops.visible) {
       for (let i = 0; i < 132; i++) {
         const top = i < 44, n = top ? 8 : 22, a = ((i % n) / n) * Math.PI * 2 + (top ? 0 : 0.1);

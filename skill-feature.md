@@ -25,17 +25,17 @@ Bản xem hình chỉ để tham khảo phần nhìn và cách điều khiển. 
 | Tính năng | Hiện có | Việc còn lại |
 | --- | --- | --- |
 | Đi lại, camera, cún đi theo và đánh hơi dẫn đường | Có | Cún nghe lệnh "Ngồi xuống!" |
-| Bảng từ, 57 từ trong `words.json` | Có | 12 từ của các chương sau, ví dụ cái đèn |
+| Bảng từ, 61 từ trong `words.json` | Có | 8 từ của các chương sau, ví dụ cái đèn |
 | Gọi tên và câu nói bằng chọn đáp án | Có | |
 | Mic | Nút "Nói" hiện sẵn, hỏi đồng ý ở lần đầu, tắt được trong Cài đặt. Đã chạy trên iPhone 14 | Thử trên iPhone 12 |
 | Kho từ, giới hạn 10 từ | Có | |
-| Nhiệm vụ | Chương 1 đến 4, có loại bước `buy` | Chương 5 đến 8; loại bước `place` |
+| Nhiệm vụ | Chương 1 đến 5, có loại bước `buy` | Chương 6 đến 8; loại bước `place` |
 | Lưu, tải, nạp tiến độ | Có | |
 | Lịch ôn | Đã ghi hộp và ngày | Trộn từ đến hạn vào phố, mục 8 |
 | Giọng đọc | Giọng của trình duyệt | mp3 thu sẵn |
 | Xu | Có cộng xu | Mua sắm, trang trí phòng, mục 9 |
-| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo, lớp học | Các khu còn lại |
-| Tự chọn tóc và quần áo | Chọn màu và cỡ áo ở chương 2 | Mục 9 |
+| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo, lớp học, tiệm son | Các khu còn lại |
+| Tự chọn tóc và quần áo | Chọn màu và cỡ áo ở chương 2. Son và bông tai của Linh cũng lưu trong `outfit`, dạng `lip_<màu>` và `ear_<cỡ>` | Mục 9 |
 
 ## 3. Công nghệ và thư mục
 

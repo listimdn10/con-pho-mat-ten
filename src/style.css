@@ -34,9 +34,9 @@ button:disabled { cursor: default; opacity: .55; }
 .where { font-size: 15px; color: var(--soft); }
 .where b { color: var(--ink); }
 .where b::after { content: " · "; }
-.right { display: flex; gap: 8px; }
+.right { display: flex; flex: none; gap: 8px; }
 #langs { display: flex; gap: 4px; padding: 6px; }
-#langs button { background: none; color: var(--ink); font-size: 15px; padding: 8px 12px; }
+#langs button { background: none; color: var(--ink); font-size: 15px; white-space: nowrap; padding: 8px 12px; }
 #langs button[aria-pressed="true"], .tabs [aria-pressed="true"] { background: var(--rose); color: var(--deep); }
 .chip { display: flex; align-items: center; gap: 8px; min-height: 56px; background: var(--paper); }
 
@@ -148,12 +148,12 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .picks[role="group"]:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
 .picks button { display: flex; align-items: center; justify-content: center; gap: 10px; background: none; color: var(--ink); box-shadow: inset 0 0 0 2px #ead5b3; min-height: 54px; padding: 6px 8px; }
 .picks button[aria-pressed="true"] { background: var(--rose); color: var(--deep); box-shadow: inset 0 0 0 3px var(--deep); }
+.picks[role="group"]:has(> :nth-child(3):last-child) button:has(i) { flex-direction: column; gap: 4px; }
 .picks i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
 .picks small { font-size: 14px; font-weight: 500; }
 .result .row { display: flex; }
 #fade { position: fixed; inset: 0; background: #3d2a2e; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 5; }
 #fade.on { opacity: 1; }
-.food { font-size: 24px; margin-right: 10px; vertical-align: -3px; }
 
 /* khung cửa sổ khi nhìn từ lớp xuống sân */
 #pane { position: fixed; inset: 0; pointer-events: none; border: clamp(18px, 5vmin, 44px) solid #fff8ea; box-shadow: inset 0 0 0 4px #d9b98c; background: linear-gradient(90deg, transparent 10%, #fff8ea 10% calc(10% + 12px), transparent calc(10% + 12px) calc(90% - 12px), #fff8ea calc(90% - 12px) 90%, transparent 90%), linear-gradient(transparent 16%, #fff8ea 16% calc(16% + 12px), transparent calc(16% + 12px)); }

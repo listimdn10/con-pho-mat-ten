@@ -99,7 +99,7 @@ describe("chấm giọng nói", () => {
 
 describe("nội dung", () => {
   it("mọi mã trong nhiệm vụ đều tồn tại", () => {
-    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher"];
+    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", "lipstick", "earring", "bow", "lights", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher"];
     for (const c of CHAPTERS) for (const s of c.steps) {
       if (s.type === "say" || s.type === "talk") s.lines.forEach(line);
       if (s.type === "speak") line(s.line);

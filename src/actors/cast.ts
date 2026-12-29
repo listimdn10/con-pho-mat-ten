@@ -48,6 +48,38 @@ export class Npc {
     this.body.g.position.set(x, 0, z);
     this.body.g.rotation.y = ry;
   }
+  /** hướng đứng do cảnh dựng sẵn đặt ra, không xoay theo người chơi */
+  face: number | null = null;
+  /** đang chạy tới đâu */
+  goTo: [number, number] | null = null;
+  act: "" | "shy" | "laugh" | "sing" = "";
+  place(x: number, z: number, ry: number, y = 0) {
+    this.x = this.home = x;
+    this.z = z;
+    this.ry = ry;
+    this.goTo = null;
+    this.body.g.position.set(x, y, z);
+    this.body.g.rotation.y = ry;
+  }
+  /** Thay đồ, son hay bông tai: dựng lại thân, giữ nguyên chỗ đứng. */
+  wear(look: PersonLook) {
+    const old = this.body.g, on = old.visible;
+    this.body = person(old.parent!, look);
+    this.body.g.position.copy(old.position);
+    this.body.g.rotation.copy(old.rotation);
+    this.body.g.visible = on;
+    old.removeFromParent();
+    old.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+  }
+  /** Người đứng xa thì thôi đổ bóng, đỡ một nửa số lần vẽ. */
+  private shadow(on: boolean) {
+    if (this.lit === on && this.litOn === this.body) return;
+    this.lit = on;
+    this.litOn = this.body;
+    this.body.g.traverse((o) => (o.castShadow = on));
+  }
+  private lit = true;
+  private litOn: Person | null = null;
   readonly r = 0.45;
   private home: number;
   /** đang cuống lên chạy qua chạy lại */
@@ -58,7 +90,8 @@ export class Npc {
   get shown() { return this.body.g.visible; }
   set shown(on: boolean) { this.body.g.visible = on; }
   update(dt: number, t: number, p: THREE.Vector3) {
-    const near = Math.hypot(p.x - this.x, p.z - this.z) < 3.2, b = this.body;
+    const far = Math.hypot(p.x - this.x, p.z - this.z), near = far < 3.2, b = this.body;
+    this.shadow(far < 11);
     if (this.seated) {
       b.b.position.y = 0.2;
       b.l1.rotation.x = b.l2.rotation.x = -1.35;
@@ -66,6 +99,36 @@ export class Npc {
       b.hd.rotation.y += (side - b.hd.rotation.y) * Math.min(1, dt * 4);
       b.hd.rotation.x += ((this.happy ? 0 : near ? 0.15 : 0.38) - b.hd.rotation.x) * Math.min(1, dt * 4);
       if (!this.still) b.hd.rotation.z = this.happy ? Math.sin(t * 3 + this.x) * 0.1 : 0;
+      return;
+    }
+    if (this.goTo) {
+      const dx = this.goTo[0] - this.x, dz = this.goTo[1] - this.z, d = Math.hypot(dx, dz), k = Math.min(1, (3.6 * dt) / (d || 1));
+      this.x += dx * k;
+      this.z += dz * k;
+      b.g.position.set(this.x, b.g.position.y, this.z);
+      b.g.rotation.y = turn(b.g.rotation.y, Math.atan2(dx, dz), dt * 10);
+      b.l1.rotation.x = Math.sin(t * 13) * 0.8;
+      b.l2.rotation.x = -b.l1.rotation.x;
+      if (d < 0.1) this.goTo = null;
+      return;
+    }
+    if (this.act) {
+      // trên sân khấu: run cầm cập, bật cười, hoặc hát
+      const go = this.still ? 0 : 1, a = this.act;
+      b.g.rotation.y = turn(b.g.rotation.y, this.face ?? this.ry, dt * 6);
+      b.l1.rotation.x = b.l2.rotation.x = 0;
+      b.b.position.x = a === "shy" ? Math.sin(t * 42) * 0.007 * go : 0;
+      b.b.position.y = a === "laugh" ? Math.abs(Math.sin(t * 10)) * 0.05 * go : a === "sing" ? Math.abs(Math.sin(t * 4.3)) * 0.04 * go : 0;
+      b.b.rotation.z = a === "sing" ? Math.sin(t * 2.15) * 0.07 * go : 0;
+      b.hd.rotation.x = a === "shy" ? 0.24 : a === "laugh" ? -0.16 : -0.08;
+      b.hd.rotation.z = a === "shy" ? 0 : Math.sin(t * 2.15) * 0.08 * go;
+      b.a1.rotation.set(a === "shy" ? -0.9 : 0, 0, a === "shy" ? 0.5 : a === "sing" ? -0.9 - Math.sin(t * 2.15) * 0.3 * go : -0.2);
+      b.a2.rotation.set(a === "sing" ? -2.25 : a === "shy" ? -0.9 : 0, 0, a === "sing" || a === "shy" ? -0.45 : 0.2);
+      return;
+    }
+    if (this.face !== null) {
+      b.g.rotation.y = turn(b.g.rotation.y, this.face, dt * 6);
+      b.a2.rotation.z = turn(b.a2.rotation.z, 0, dt * 6);
       return;
     }
     b.g.rotation.y = turn(b.g.rotation.y, near ? Math.atan2(p.x - this.x, p.z - this.z) : this.ry, dt * 4);
@@ -95,6 +158,8 @@ export class Dog {
   runTo: [number, number] = [0, 0];
   /** lăn một vòng: 0 tới 1 */
   tumble = 0;
+  /** ngáp: 0 tới 1 */
+  yawn = 0;
   private spot: [number, number] | null = null;
   private idle = 0;
   private phase = 0;
@@ -180,6 +245,10 @@ export class Dog {
     b.bd.position.y = low;
     b.hd.position.set(0, low + hy * Math.cos(up) + hz * Math.sin(up), HIP[1] - hy * Math.sin(up) + hz * Math.cos(up));
     b.tail.position.y = 0.573 - z * 0.2;
+    b.hd.rotation.x = -this.yawn * 0.38;
+    b.mouth.visible = this.yawn > 0.05;
+    b.mouth.scale.setScalar(0.4 + this.yawn * 0.95);
+    b.lids.visible = this.yawn > 0.3;
     if (this.still) return;
     const flap = moving ? Math.abs(Math.sin(this.phase)) * 0.55 : 0.04;
     b.tail.rotation.z = Math.sin(t * (moving ? 17 : 9)) * 0.55;
@@ -223,8 +292,9 @@ export const LOOKS = {
   guest_b: { w: "girl", hair: "#b5713c", style: "braid", top: "#fff4e8", collar: "#4f9b8f", skirt: "#4f9b8f", shoe: "#e8453c" },
   guest_c: { w: "", hair: "#c9c3c9", style: "bun", top: "#d9705c", pants: "#6b5a7a", shoe: "#5b3a48" },
   teacher: { w: "", hair: "#4a342c", style: "bun", top: "#5b72c0", collar: "#fff6e8", skirt: "#4a4a6a", shoe: "#5b3a48", glass: true, scale: 1.06 },
-  linh: { w: "student", hair: "#2f2430", style: "braid", top: "#fffaf4", collar: "#7b6fd0", skirt: "#7b6fd0", shoe: "#4a4a6a" },
-  linh_out: { w: "student", hair: "#2f2430", style: "braid", top: "#fffaf4", collar: "#7b6fd0", skirt: "#7b6fd0", shoe: "#4a4a6a", book: true },
+  linh: { w: "student", hair: "#33324a", style: "braid", top: "#ffe08a", collar: "#fff6e8", skirt: "#5b72c0", shoe: "#4a4a6a", glass: true },
+  linh_out: { w: "student", hair: "#33324a", style: "braid", top: "#ffe08a", collar: "#fff6e8", skirt: "#5b72c0", shoe: "#4a4a6a", glass: true, book: true },
+  seller_son: { w: "seller", hair: "#8a4a5a", style: "bun", top: "#fce0da", collar: "#a77bd0", skirt: "#a77bd0", shoe: "#7a55a8", lip: "#e8453c", ear: "small" },
   pupil_a: { w: "student", hair: "#8a5a3c", style: "short", top: "#8fcf9b", pants: "#4a6272", shoe: "#5b3a48" },
   pupil_b: { w: "student", hair: "#3b2a2a", style: "long", top: "#ff9db0", collar: "#fff6e8", skirt: "#e8a95c", shoe: "#e8453c" },
   pupil_c: { w: "student", hair: "#d9a05c", style: "short", top: "#8fc3e8", pants: "#6b5a7a", shoe: "#4a4a6a", glass: true },
@@ -242,6 +312,21 @@ export const SIZES = [
   { id: "m", fit: 1, vi: "vừa", pt: "médio", zh: "中号", py: "zhōng hào" },
   { id: "l", fit: 1.1, vi: "lớn", pt: "grande", zh: "大号", py: "dà hào" },
 ] as const;
+
+export const LIPS = [
+  { id: "red", hex: "#e0322f", vi: "đỏ", pt: "vermelho", zh: "红色", py: "hóngsè" },
+  { id: "pink", hex: "#f2568a", vi: "hồng", pt: "rosa", zh: "粉色", py: "fěnsè" },
+  { id: "orange", hex: "#ff7a45", vi: "cam", pt: "laranja", zh: "橙色", py: "chéngsè" },
+] as const;
+export const EARS = [
+  { id: "small", vi: "đôi nhỏ", pt: "o par menor", zh: "小的那对", py: "xiǎo de nà duì" },
+  { id: "big", vi: "đôi lớn", pt: "o par maior", zh: "大的那对", py: "dà de nà duì" },
+] as const;
+/** Linh với son và bông tai đã chọn, lưu chung chỗ trang phục: "lip_<màu>", "ear_<cỡ>". */
+export function linhLook(outfit: string[], more: Partial<PersonLook> = {}): PersonLook {
+  const get = (k: string) => outfit.find((x) => x.startsWith(k))?.slice(k.length);
+  return { ...LOOKS.linh, lip: LIPS.find((x) => x.id === get("lip_"))?.hex, ear: EARS.find((x) => x.id === get("ear_"))?.id, ...more };
+}
 
 /** Trang phục lưu dạng "shirt_<màu>" hoặc "shirt_<màu>_<cỡ>". */
 export function girlLook(outfit: string[]): PersonLook {

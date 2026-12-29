@@ -184,6 +184,15 @@ export function sonGoods(g: THREE.Group) {
     [-0.3, IT, 0.7],
   );
 }
+/** Chiếc nơ to, dùng cho tủ trưng bày và cho cún. */
+export const bowParts = ([x, y, z]: V3, s = 1): Part[] => [
+  ...[-1, 1].flatMap((k): Part[] => [
+    [ball(0.19, 18, 14), "#f2607d", [x + k * 0.19 * s, y + 0.02 * s, z], [0, k * 0.2, k * 0.3], [s, 0.74 * s, 0.5 * s]],
+    [ball(0.09, 12, 10), "#d84467", [x + k * 0.17 * s, y + 0.02 * s, z + 0.055 * s], [0, 0, k * 0.3], [s, 0.6 * s, 0.5 * s]],
+    [rbox(0.11, 0.26, 0.04, 0.03), "#f2607d", [x + k * 0.09 * s, y - 0.17 * s, z], [0, 0, k * 0.4], s],
+  ]),
+  [ball(0.075, 14, 10), "#ffd257", [x, y, z + 0.06 * s], [0, 0, 0], s],
+];
 export function boGoods(g: THREE.Group) {
   put(
     g,

@@ -158,13 +158,13 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 **Đường đi:** trường → tiệm son và trang sức → sân khấu.
 
 1. Linh sắp hát ở đêm hội nhưng run quá, trốn sau gốc cây.
-2. Hai người đi chọn son và bông tai. Người chơi thử từng màu ngay trên mặt Linh.
-3. Cún được thắt một chiếc nơ to.
-4. Đến giờ diễn, Linh đứng cứng người. Cún lỡ chạy ra giữa sân khấu, ngồi phịch xuống và ngáp.
+2. Hai người đi chọn son và bông tai. Người chơi thử từng màu ngay trên mặt Linh, màu nào cũng được khen. Gọi tên: thỏi son, bông tai.
+3. Cún được thắt một chiếc nơ to. Gọi tên cái nơ, hỏi giá (c3_04, c3_05), trả 10 xu.
+4. Trời tối. Gọi tên đèn dây ở công viên. Đến giờ diễn, Linh đứng cứng người. Cún lỡ chạy ra giữa sân khấu, ngồi phịch xuống và ngáp.
 5. Linh bật cười, hết run và cất tiếng hát.
 
 **Khoảnh khắc chính:** đèn sân khấu bật sáng, cả khu công viên lên màu.\
-**Bóng người gửi thư:** trong đám đông có người giơ chiếc khăn len lên vẫy.
+**Bóng người gửi thư:** trong đám đông có người giơ chiếc khăn len lên vẫy. Hát xong, người ấy đã đi, để lại lá thư c5_08 trên bậc sân khấu.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |
@@ -176,6 +176,8 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | c5_06 | Cô ấy (nói) | Quay lại đây! | Volta aqui! | 快回来!(Kuài huílái!) |
 | c5_07 | Linh | Mình hết run rồi! | Não estou mais nervosa! | 我不紧张了!(Wǒ bù jǐnzhāng le!) |
 | c5_08 | Lá thư | Tối nay cả phố thấy bạn tỏa sáng. | Hoje a rua toda viu você brilhar. | 今晚整条街都看见你在发光。(Jīnwǎn zhěng tiáo jiē dōu kànjiàn nǐ zài fāguāng.) |
+| c5_09 | Linh | Đi chọn son với mình nhé? | Vamos escolher um batom? | 陪我去选口红,好吗?(Péi wǒ qù xuǎn kǒuhóng, hǎo ma?) |
+| c5_10 | Cô ấy (nói) | Đôi lớn đẹp hơn. | O par maior é mais bonito. | 大的那对更好看。(Dà de nà duì gèng hǎokàn.) |
 
 ### Chương 6. Căn phòng có đèn
 

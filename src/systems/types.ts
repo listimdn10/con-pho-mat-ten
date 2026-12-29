@@ -23,14 +23,14 @@ export interface Line {
   wrong?: string[];
 }
 
-export type AreaId = "town" | "shop_hoa" | "cafe_bo" | "school";
+export type AreaId = "town" | "shop_hoa" | "shop_son" | "cafe_bo" | "school";
 
 /** `area`: nơi bước này diễn ra, mặc định là ngoài phố. Người chơi đang ở chỗ khác thì game dẫn tới cửa trước. */
 export type Step = { area?: AreaId } & (
   | { type: "say"; lines: string[] }
   | { type: "name"; object: string }
-  | { type: "talk"; npc: string; lines: string[] }
-  | { type: "event"; event: "sender" | "chase" | "cat_down" | "try_big" | "cook" | "corner" | "clock" | "signs" | "lesson" | "window" | "reunite" }
+  | { type: "talk"; npc: string; lines: string[]; goal?: string }
+  | { type: "event"; event: "sender" | "chase" | "cat_down" | "try_big" | "cook" | "corner" | "clock" | "signs" | "lesson" | "window" | "reunite" | "ahead" | "lips" | "ears" | "dogbow" | "show" }
   /** dog: chỗ cún ngồi ì, nói đúng thì nó chạy lại. near: chỗ phải đứng để nói. known: bỏ bước nghe và nhớ. */
   | { type: "speak"; line: string; dog?: [number, number]; near?: [number, number]; /** quay mặt về đâu khi nói */ face?: [number, number]; goal?: string; known?: boolean }
   /** nói `line` với người bán, nghe trả lời rồi trả tiền; `bargain`: được chọn xin bớt hay trả đủ */

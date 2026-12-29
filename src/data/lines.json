@@ -43,6 +43,8 @@
   {"id": "c5_06", "speaker": "player", "mode": "speak", "vi": "Quay lại đây!", "pt": "Volta aqui!", "zh": "快回来!", "py": "Kuài huílái!"},
   {"id": "c5_07", "speaker": "linh", "mode": "say", "vi": "Mình hết run rồi!", "pt": "Não estou mais nervosa!", "zh": "我不紧张了!", "py": "Wǒ bù jǐnzhāng le!"},
   {"id": "c5_08", "speaker": "letter", "mode": "say", "vi": "Tối nay cả phố thấy bạn tỏa sáng.", "pt": "Hoje a rua toda viu você brilhar.", "zh": "今晚整条街都看见你在发光。", "py": "Jīnwǎn zhěng tiáo jiē dōu kànjiàn nǐ zài fāguāng."},
+  {"id": "c5_09", "speaker": "linh", "mode": "say", "vi": "Đi chọn son với mình nhé?", "pt": "Vamos escolher um batom?", "zh": "陪我去选口红,好吗?", "py": "Péi wǒ qù xuǎn kǒuhóng, hǎo ma?"},
+  {"id": "c5_10", "speaker": "player", "mode": "speak", "vi": "Đôi lớn đẹp hơn.", "pt": "O par maior é mais bonito.", "zh": "大的那对更好看。", "py": "Dà de nà duì gèng hǎokàn."},
   {"id": "c6_01", "speaker": "player", "mode": "speak", "vi": "Cháu muốn mua một cái đèn.", "pt": "Quero comprar uma luminária.", "zh": "我想买一盏灯。", "py": "Wǒ xiǎng mǎi yì zhǎn dēng."},
   {"id": "c6_02", "speaker": "player", "mode": "speak", "vi": "Cái đèn ở cạnh giường.", "pt": "A luminária fica ao lado da cama.", "zh": "灯在床旁边。", "py": "Dēng zài chuáng pángbiān."},
   {"id": "c6_03", "speaker": "player", "mode": "speak", "vi": "Tấm thảm ở dưới bàn.", "pt": "O tapete fica embaixo da mesa.", "zh": "地毯在桌子下面。", "py": "Dìtǎn zài zhuōzi xiàmiàn."},
@@ -71,5 +73,7 @@
   {"id": "idle_teacher", "speaker": "teacher", "mode": "say", "vi": "Chào em!", "pt": "Olá!", "zh": "你好!", "py": "Nǐ hǎo!"},
   {"id": "idle_linh_class", "speaker": "linh", "mode": "say", "vi": "Chào bạn!", "pt": "Oi!", "zh": "你好!", "py": "Nǐ hǎo!"},
   {"id": "idle_linh", "speaker": "linh", "mode": "say", "vi": "Hẹn mai gặp nhé!", "pt": "Até amanhã!", "zh": "明天见!", "py": "Míngtiān jiàn!"},
+  {"id": "idle_linh_shop", "speaker": "linh", "mode": "say", "vi": "Màu nào cũng đẹp!", "pt": "Todas as cores são lindas!", "zh": "每个颜色都好看!", "py": "Měi gè yánsè dōu hǎokàn!"},
+  {"id": "idle_son", "speaker": "seller", "mode": "say", "vi": "Cứ thử thoải mái nhé!", "pt": "Pode experimentar à vontade!", "zh": "随便试!", "py": "Suíbiàn shì!"},
   {"id": "idle_pupil", "speaker": "pupil", "mode": "say", "vi": "Có bạn mới kìa!", "pt": "Olha, uma colega nova!", "zh": "来新同学了!", "py": "Lái xīn tóngxué le!"}
 ]

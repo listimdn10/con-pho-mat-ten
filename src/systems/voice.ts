@@ -117,4 +117,15 @@ function tone(points: [number, number][], volume = 0.12) {
 export const chime = () => tone([[0, 660], [0.12, 660], [0.14, 990], [0.4, 990]]);
 export const bell = () => tone([[0, 1560], [0.09, 1560], [0.1, 1240], [0.22, 1240], [0.23, 1560], [0.5, 1560]], 0.07);
 export const plop = () => tone([[0, 420], [0.06, 180], [0.1, 520], [0.24, 640]], 0.1);
+/** Bài hát ngắn của Linh ở đêm hội: [cao độ, số phách]. Trả về độ dài tính bằng giây. */
+export function song() {
+  const beat = 0.36, notes: [number, number][] = [[523, 1], [659, 1], [784, 2], [880, 1], [784, 1], [659, 2], [587, 1], [659, 1], [784, 1], [659, 1], [587, 2], [523, 1], [587, 1], [659, 1], [880, 1], [784, 2], [1047, 1], [880, 1], [784, 1], [659, 1], [523, 3]];
+  let at = 0;
+  for (const [hz, n] of notes) {
+    const long = n * beat;
+    setTimeout(() => tone([[0, hz], [Math.max(0.2, long * 0.95), hz]], 0.09), at * 1000);
+    at += long;
+  }
+  return at;
+}
 export const whistle = () => tone([[0, 1100], [0.35, 1700], [0.6, 1300], [0.95, 1900], [1.3, 1450]], 0.09);

@@ -5,7 +5,7 @@ export interface PickOptions {
   title: string;
   /** câu nghe để làm theo, bằng tiếng đang học */
   heard?: { text: string; read?: string; learn: Learn };
-  items: { text: string; icon?: string; /** phiên âm */ read?: string; learn?: Learn }[];
+  items: { text: string; /** phiên âm */ read?: string; learn?: Learn }[];
   /** lời nhắc nếu chọn sai, null nếu chọn được */
   wrong?: (i: number) => string | null;
 }
@@ -29,7 +29,6 @@ export function pickOne(o: PickOptions): Promise<number> {
         document.body.classList.remove("asking");
         resolve(i);
       });
-      if (x.icon) b.append(Object.assign(el("span", x.icon, "food"), { ariaHidden: "true" }));
       b.append(x.learn ? el("span", x.text, "", x.learn) : x.text);
       if (x.read) b.append(el("small", x.read));
       list.append(b);

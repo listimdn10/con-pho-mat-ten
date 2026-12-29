@@ -189,6 +189,7 @@ Món chưa gọi tên hiện màu xám ấm. Gọi đúng thì chuyển dần v�
 | Ánh sáng trời | Hemisphere `#e6f3ff` / `#c9a68f`, cường độ 0,72 |
 | Bóng | PCF mềm, shadow map 2048, `normalBias` 0,09 |
 | Sương xa | `#d5ecef`, từ 38 đến 95 m |
+| Đêm hội (chương 5) | Trời và nắng dịu xuống nhưng vẫn phải thấy rõ mặt nhân vật; đèn dây và đèn sân khấu bật khi Linh hát |
 
 Các cường độ trên dành cho Three.js r128. Bản mới hơn tính ánh sáng khác nên phải chỉnh lại bằng mắt.
 

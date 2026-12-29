@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, type Part, type V3 } from "../world/kit";
+import { bowParts } from "../world/props";
 
 export interface PersonLook {
   w: string;
@@ -17,6 +18,11 @@ export interface PersonLook {
   tache?: boolean;
   glass?: boolean;
   book?: boolean;
+  /** màu son */
+  lip?: string;
+  ear?: "small" | "big";
+  /** đang hát: há miệng, tay cầm micro */
+  sing?: boolean;
   scale?: number;
   /** mã từ của áo, nếu áo chạm được để học */
   topWord?: string;
@@ -41,6 +47,10 @@ export interface DogBody {
   e2: THREE.Group;
   tail: THREE.Group;
   legs: THREE.Group[];
+  /** miệng há và mí mắt khi ngáp */
+  mouth: THREE.Group;
+  lids: THREE.Object3D;
+  bow: THREE.Object3D;
   sit: number;
 }
 
@@ -148,6 +158,7 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
   a.l2 = leg(1);
   a.a1 = arm(-1);
   a.a2 = arm(1);
+  if (o.sing) put(a.a2, "", [[cyl(0.028, 0.036, 0.2, 12), "#4a4a6a", [0.08, -0.34, 0.02]], [ball(0.062, 14, 10), "#c9c3c9", [0.08, -0.46, 0.02]]]);
   const f: Part[] = [
     [ball(0.41, 30, 22), SK, [0, 0, 0], [0, 0, 0], [1.02, 0.95, 0.96]],
     [ball(0.07), SK, [-0.41, -0.05, 0]],
@@ -160,7 +171,14 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
       [ball(0.055), "#ff9d99", [s * 0.255, -0.14, 0.295], [0, s * 0.7, 0], [1.15, 0.7, 0.3]],
     );
   f.push([ball(0.02), "#f0b596", [0, -0.085, 0.4]]);
-  if (!o.tache) f.push([ring(0.045, 0.011, 12, 3.1416), "#8c3b46", [0, -0.13, 0.374], [0.2, 0, 3.1416]]);
+  const lip = o.lip ?? "#8c3b46";
+  if (o.sing) f.push([ball(0.058, 16, 12), "#7a2436", [0, -0.155, 0.362], [0.3, 0, 0], [0.85, 1, 0.4]], [ring(0.055, o.lip ? 0.018 : 0.011, 24), lip, [0, -0.155, 0.372], [0.3, 0, 0], [0.85, 1, 1]]);
+  else if (!o.tache) f.push([ring(0.045, o.lip ? 0.02 : 0.011, 12, 3.1416), lip, [0, -0.13, 0.374], [0.2, 0, 3.1416]]);
+  if (o.lip && !o.sing) f.push([ball(0.03, 12, 8), lip, [0, -0.173, 0.366], [0.4, 0, 0], [1.2, 0.6, 0.5]]);
+  if (o.ear) for (const s of [-1, 1]) f.push(
+    [ball(0.034, 12, 10), "#ffd257", [s * 0.43, -0.12, 0.13]],
+    ...(o.ear === "big" ? [[ring(0.085, 0.02, 24), "#ffd257", [s * 0.45, -0.22, 0.14], [0, s * 0.5, 0]] as Part, [ball(0.035, 12, 10), "#f2607d", [s * 0.455, -0.31, 0.145]] as Part] : [[ball(0.03, 12, 10), "#8fdcec", [s * 0.435, -0.18, 0.135]] as Part]),
+  );
   if (o.glass) for (const s of [-1, 1]) f.push([ring(0.092, 0.014, 24), "#4a3560", [s * 0.155, -0.035, 0.388], [0, s * 0.3, 0]]);
   if (o.glass) f.push([box(0.13, 0.018, 0.018), "#4a3560", [0, -0.02, 0.415]]);
   put(hd, o.w, f);
@@ -299,6 +317,14 @@ export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
     [ball(0.058, 14, 10), "#ff8d9a", [0, -0.205, 0.423], [0.5, 0, 0], [0.85, 1.1, 0.4]],
   );
   put(hd, "dog", p, [0, 0, 0], 3, mat);
+  a.mouth = grp(hd, 0, -0.15, 0.4);
+  put(a.mouth, "dog", [[ball(0.1, 18, 14), "#5a2433", [0, -0.07, 0], [0.35, 0, 0], [1, 1.15, 0.75]], [ball(0.06, 14, 10), "#ff8d9a", [0, -0.12, 0.045], [0.35, 0, 0], [1, 0.8, 0.6]]], [0, 0, 0], 0, mat);
+  a.lids = put(hd, "dog", [-1, 1].flatMap((s): Part[] => [
+    [ball(0.112, 18, 12), A, [s * 0.145, 0.055, 0.258], [0, s * 0.45, 0], [1, 1.12, 0.56]],
+    [ring(0.06, 0.012, 14, Math.PI), eye, [s * 0.15, 0.075, 0.315], [0, s * 0.4, Math.PI]],
+  ]), [0, 0, 0], 0, mat);
+  a.bow = put(bd, "bow", bowParts([0, 0.5, 0.74], 1.1), body);
+  a.mouth.visible = a.lids.visible = a.bow.visible = false;
   const ear = (s: number) => {
     const e = grp(hd, s * 0.2, 0.24, -0.06);
     put(e, "ear", [[plume([[0, 0, 0], [s * 0.189, -0.09, 0.02], [s * 0.243, -0.3, 0.06], [s * 0.203, -0.51, 0.11]], [0.05, 0.1, 0.13, 0.105, 0.005], 7, 0.13), D]], [0, 0, 0], 3, mat);

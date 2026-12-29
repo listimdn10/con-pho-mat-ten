@@ -78,5 +78,24 @@
       {"type": "talk", "area": "school", "npc": "linh", "lines": ["c4_07"]},
       {"type": "event", "event": "reunite"}
     ]
+  },
+  {
+    "id": "ch5",
+    "chapter": 5,
+    "steps": [
+      {"type": "talk", "npc": "linh", "lines": ["c5_01", "c5_09"], "goal": "goalHide"},
+      {"type": "event", "event": "ahead"},
+      {"type": "name", "area": "shop_son", "object": "lipstick"},
+      {"type": "speak", "area": "shop_son", "line": "c5_04", "near": [-0.3, 0.9], "face": [-1.4, 0.5], "goal": "goalLip"},
+      {"type": "event", "area": "shop_son", "event": "lips"},
+      {"type": "name", "area": "shop_son", "object": "earring"},
+      {"type": "talk", "area": "shop_son", "npc": "linh", "lines": ["c5_02"]},
+      {"type": "event", "area": "shop_son", "event": "ears"},
+      {"type": "name", "area": "shop_son", "object": "bow"},
+      {"type": "event", "area": "shop_son", "event": "dogbow"},
+      {"type": "name", "object": "lights"},
+      {"type": "event", "event": "show"},
+      {"type": "say", "lines": ["c5_08"]}
+    ]
   }
 ]
