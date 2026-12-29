@@ -46,7 +46,7 @@ export class Panels {
 
   /* ---------- bảng từ ---------- */
 
-  word(id: string, goName?: () => void) {
+  word(id: string, go2?: { label: string; hint?: string; run: () => void }) {
     if (!WORDS.has(id)) return;
     const w = word(id), l = this.store.lang, m = meaningLang(l), main = el("div", "", "main"), text = el("div"), acts = el("div", "", "acts");
     text.append(wordHead(w, l));
@@ -69,10 +69,11 @@ export class Panels {
       s.append(el("b", a), el("small", r));
       sent.append(s);
     }
-    const go = el("div", "", "go");
-    if (goName) go.append(button(t("goName"), goName, "big"));
+    const go = el("div", "", "go"), first = el("div", "", "go");
+    if (go2?.hint) first.append(el("p", go2.hint, "hint"));
+    if (go2) first.append(button(go2.label, go2.run, "big"));
     go.append(soundButton(exampleText(w, l), l, t("example")), soundButton(wordText(w, l), l, t("slow"), 0.7));
-    this.show("word", header(t("noun"), this.close), main, el("p", wordText(w, m), "mean", m), sent, el("small", exampleText(w, m), "", m), go, full);
+    this.show("word", header(t("noun"), this.close), main, el("p", wordText(w, m), "mean", m), ...(go2 ? [first] : []), sent, el("small", exampleText(w, m), "", m), go, full);
     void say(wordText(w, l), l);
   }
 

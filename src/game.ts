@@ -534,12 +534,12 @@ export class Game {
       choices: [w, ...wrongWords(w.id, l)].map((x) => ({ text: wordText(x, l), read: read(x.id), meaning: wordText(x, m), right: x === w })),
       wants: [wordText(w, l)], silly: (c) => t("sillyName", { right: wordText(w, m), chosen: c.meaning }),
       known: w.id in L.words, store: this.store, canClose: true,
+      onRight: () => { this.area.color(th.id); this.dog.jump(); }, // lên màu ngay khi nói đúng
     });
     if (wrong !== null) {
       review(L, w.id, true, new Date(), wrong);
       this.paint(th.id);
       this.addCoins(COINS.name);
-      this.dog.jump();
       const st = this.store.data.story, extra = this.chapter?.onColored;
       if (extra && !st.colored.includes(extra.color) && st.colored.length >= extra.count) await this.fountainScene(extra.color);
       this.store.save();
@@ -570,19 +570,43 @@ export class Game {
 
   private openWord(id: string, thing?: string) {
     const th = thing ? this.area.things.find((x) => x.id === thing) : undefined;
-    // các phần nhỏ của món còn xám (quả táo, chậu hoa) vẫn có bảng từ riêng
-    this.panels.word(id, th && !th.on ? () => this.goName(th) : undefined);
+    if (!th || th.on) return this.panels.word(id);
+    if (th.id !== "fountain") return this.panels.word(id, { label: t("goName"), run: () => this.goName(th) });
+    // đài phun nước tự lên màu khi đủ món, nên chỉ sang món cần gọi tên
+    const step = this.chapter?.steps[this.store.data.story.step], d = (x: Thing) => this.dist(x.x, x.z);
+    const left = this.area.things.filter((x) => x.zone === th.zone && !x.on && x !== th).sort((a, b) => d(a) - d(b));
+    const to = left.find((x) => step?.type === "name" && x.id === step.object) ?? left[0];
+    if (!to) return this.panels.word(id);
+    const m = wordText(word(to.word), meaningLang(this.store.lang));
+    this.panels.word(id, { label: t("goNameOf", { m }), hint: t("fountainHint", { n: this.chapter?.onColored?.count ?? 3 }), run: () => this.goName(to) });
   }
 
-  private goName(th: Thing) {
+  /** Đi tới một món rồi mở khung gọi tên. Kẹt đường thì đưa thẳng tới nơi, để nút này luôn có tác dụng. */
+  private async goName(th: Thing) {
     this.panels.close();
     if (this.near === th) return this.act();
     const p = this.me.pos, a = Math.atan2(p.x - th.x, p.z - th.z);
     for (let i = 0; i < 12; i++) {
       const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, x = th.x + Math.sin(q) * (th.r + 0.8), z = th.z + Math.cos(q) * (th.r + 0.8);
       if (!this.area.free(x, z)) continue;
-      this.view.goal = { x, z, stuck: 0 };
-      return void this.until(() => this.near === th || !this.view.goal).then(() => this.near === th && (this.view.stop(), this.act()));
+      const goal = (this.view.goal = { x, z, stuck: 0 }), t0 = performance.now();
+      const lost = () => goal.stuck > 25 || performance.now() - t0 > 12000;
+      await this.until(() => this.near === th || this.view.goal !== goal || lost());
+      if (this.busy) return;
+      if (this.near !== th) {
+        if (lost()) {
+          this.busy = true;
+          this.view.stop();
+          await this.fade(true);
+          p.set(x, 0, z);
+          this.view.trail.length = 0;
+          await this.fade(false);
+          this.busy = false;
+        } else if (this.dist(x, z) > 0.3) return; // người chơi tự rẽ hướng khác
+        this.near = th;
+      }
+      this.view.stop();
+      return this.act();
     }
   }
 

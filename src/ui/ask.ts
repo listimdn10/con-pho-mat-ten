@@ -21,6 +21,8 @@ export interface AskOptions {
   known: boolean;
   store: Store;
   canClose: boolean;
+  /** chạy ngay lúc trả lời đúng, trước khi bấm Tiếp */
+  onRight?: () => void;
 }
 
 /** Nghe mẫu rồi chọn 1 trong 3 đáp án. Trả về số lần sai, hoặc null nếu người chơi đóng lại. */
@@ -41,21 +43,24 @@ export function ask(o: AskOptions): Promise<number | null> {
       const p = el("p", o.model.text, "model", l), row = el("div", "", "row");
       row.append(soundButton(o.model.text, l, t("listen")), soundButton(o.model.text, l, t("slow"), 0.7));
       // nói ngay từ đây cũng được; đang tập nên nói sai không tính
-      if (micReady(o.store)) row.append(micButton({ store: o.store, learn: l, wants: o.wants, status, good: heardRight, bad: () => void say(o.model.text, l, 0.7) }));
+      const speaking = micReady(o.store), go = button(t(speaking ? "pickInstead" : "readyName"), choose, speaking ? "pick" : "pick big");
+      const mic = speaking ? micButton({ store: o.store, learn: l, wants: o.wants, status, good: heardRight, bad: () => void say(o.model.text, l, 0.7) }) : null;
+      mic?.classList.add("big");
+      if (mic) status.textContent = t("speakHow");
       else if (!canListen) status.textContent = t("micNone");
-      const go = button(t("readyName"), choose, "big");
-      box.replaceChildren(header(t("hearFirst"), o.canClose ? () => finish(null) : undefined), p,
-        ...(o.model.read ? [el("small", o.model.read)] : []), el("p", o.meaning.text, "mean", o.meaning.lang), row, status, go, msg());
+      box.replaceChildren(header(t(speaking ? "hearSay" : "hearFirst"), o.canClose ? () => finish(null) : undefined), p,
+        ...(o.model.read ? [el("small", o.model.read)] : []), el("p", o.meaning.text, "mean", o.meaning.lang), row, status, ...(mic ? [mic] : []), go, msg());
       void say(o.model.text, l);
-      go.focus({ preventScroll: true });
+      (mic ?? go).focus({ preventScroll: true });
     };
 
     const success = (text: string) => {
       chime();
+      o.onRight?.();
       const next = button(t("next"), () => finish(wrong), "big");
       const m = el("p", text, "result");
       m.setAttribute("role", "status");
-      box.replaceChildren(head(), el("p", o.model.text, "model", l), ...(o.model.read ? [el("small", o.model.read)] : []), m, next, msg());
+      box.replaceChildren(header(o.question, o.canClose ? () => finish(wrong) : undefined), el("p", o.model.text, "model", l), ...(o.model.read ? [el("small", o.model.read)] : []), m, next, msg());
       escape = null;
       void say(o.model.text, l);
       next.focus({ preventScroll: true });
