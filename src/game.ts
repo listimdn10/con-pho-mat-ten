@@ -655,7 +655,13 @@ export class Game {
     const zone = this.area.zone(this.me.pos.z), here = this.area.things.filter((x) => x.zone === zone);
     $("place").textContent = t(zone);
     $("goal").hidden = this.objective.key === "goalStory";
-    $("goal").textContent = t(this.objective.key, { m: this.objective.name?.() ?? "" });
+    const goal = t(this.objective.key, { m: this.objective.name?.() ?? "" });
+    if ($("goal").textContent !== goal) {
+      $("goal").textContent = goal;
+      $("goal").classList.remove("new");
+      void $("goal").offsetWidth; // chạy lại hiệu ứng khi có việc mới
+      $("goal").classList.add("new");
+    }
     $("count").textContent = `${t("colored", { n: here.filter((x) => x.on).length, all: here.length })} · ${t("coins", { n: s.player.coins })}`;
     const k = this.store.now.kho.items.length;
     $("bag").innerHTML = ICON.marked;

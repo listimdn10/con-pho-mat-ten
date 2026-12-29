@@ -27,10 +27,13 @@ button:disabled { cursor: default; opacity: .55; }
 
 #hud { position: fixed; left: var(--l); right: var(--r); top: var(--t); display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 #hud > * { pointer-events: auto; }
-.place { padding: 10px 18px; max-width: 420px; }
-.place h1 { font-size: 18px; line-height: 1.25; font-weight: 700; }
-#goal { font-weight: 600; line-height: 1.35; color: var(--deep); }
-#count { font-size: 14px; color: var(--soft); }
+.place { padding: 14px 22px; max-width: min(520px, 46vw); }
+#goal { transform-origin: 0 50%; font-size: 26px; font-weight: 700; line-height: 1.25; color: var(--deep); margin-bottom: 4px; }
+#goal.new { animation: goal .5s ease-out 2; }
+@keyframes goal { 40% { transform: scale(1.05); } }
+.where { font-size: 15px; color: var(--soft); }
+.where b { color: var(--ink); }
+.where b::after { content: " · "; }
 .right { display: flex; gap: 8px; }
 #langs { display: flex; gap: 4px; padding: 6px; }
 #langs button { background: none; color: var(--ink); font-size: 15px; padding: 8px 12px; }
@@ -118,7 +121,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 
 @media (max-width: 700px) {
   #hud { flex-direction: column; align-items: stretch; gap: 8px; }
-  .place { padding: 8px 16px; max-width: none; }
+  .place { padding: 10px 16px; max-width: none; }
+  #goal { font-size: 22px; margin-bottom: 2px; }
   .right { justify-content: flex-start; }
   .chip { min-height: 48px; padding: 6px 12px; }
   #langs { padding: 3px; }

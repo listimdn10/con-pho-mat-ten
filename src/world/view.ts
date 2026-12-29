@@ -15,6 +15,7 @@ export class View {
   /** khóa đi lại khi đang nói chuyện */
   locked = true;
   goal: { x: number; z: number; stuck: number } | null = null;
+  private seen = 0;
   trail: [number, number][] = [];
   focus: { x: number; y: number; z: number; dist: number; yaw: number } | null = null;
   private pitch = 0.24;
@@ -145,7 +146,7 @@ export class View {
     const ix = (k.r ? 1 : 0) - (k.l ? 1 : 0) + this.joy.x, iz = (k.d ? 1 : 0) - (k.u ? 1 : 0) + this.joy.y;
     let dx = 0, dz = 0;
     if (Math.hypot(ix, iz) > 0.12) {
-      const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
+      const c = Math.cos(this.seen), s = Math.sin(this.seen); // theo hướng đang nhìn thật, kể cả khi camera bị đẩy lệch
       dx = ix * c + iz * s;
       dz = -ix * s + iz * c;
     } else if (this.goal) {
@@ -187,6 +188,7 @@ export class View {
     );
     if (!f) {
       this.area.clamp(w, p);
+      this.seen = Math.atan2(w.x - p.x, w.z - p.z);
     }
     const k = this.first ? 1 : 1 - Math.exp(-dt * (f ? 4 : 9));
     this.first = false;

@@ -35,6 +35,7 @@ export class Town implements Area {
   gateOpen = false;
   private gate: THREE.Group[] = [];
   private posts: THREE.Mesh[] = [];
+  private slide = 1;
   private pawsMesh: THREE.Mesh;
   private parkTrees: THREE.Group;
   private sun = new THREE.DirectionalLight("#ffe6bd", 0.92 * Math.PI);
@@ -313,10 +314,16 @@ export class Town implements Area {
   zone(z: number): Zone { return z < -13.4 ? "park" : "square"; }
 
   clamp(cam: THREE.Vector3, p: THREE.Vector3) {
-    // lùi hết cỡ thì nâng cao lên, để camera không chui vào nhà
-    const park = p.z < -13, x = Math.max(park ? -17 : -13.6, Math.min(park ? 17 : 13.6, cam.x));
+    // sát mặt tiền thì trượt sang bên cho khỏi chui vào mái hiên, vẫn giữ khoảng cách
+    const far = Math.hypot(cam.x - p.x, cam.z - p.z);
+    const park = p.z < -13, x = Math.max(park ? -17 : -11.8, Math.min(park ? 17 : 11.8, cam.x));
+    if (x !== cam.x) {
+      if (Math.abs(cam.z - p.z) > 1) this.slide = Math.sign(cam.z - p.z); // giữ nguyên bên đã chọn để không giật qua lại
+      cam.z = p.z + this.slide * Math.sqrt(Math.max(0, far * far - (x - p.x) ** 2));
+    }
+    // lùi hết cỡ thì nâng cao lên
     const z = Math.max(this.gateOpen ? -34 : -12.6, Math.min(18.2, cam.z));
-    cam.y += Math.min(3, (Math.abs(cam.x - x) + Math.abs(cam.z - z)) * 0.6);
+    cam.y += Math.min(3, Math.abs(cam.z - z) * 0.6);
     cam.x = x;
     cam.z = z;
     // cột và cánh cổng nằm giữa camera với nhân vật thì tạm ẩn

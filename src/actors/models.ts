@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, rnd, type Part } from "../world/kit";
+import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, type Part, type V3 } from "../world/kit";
 
 export interface PersonLook {
   w: string;
@@ -238,20 +238,36 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
   return a;
 }
 
-function tufts(p: Part[], rx: number, ry: number, rz: number, cx: number, cy: number, cz: number, n: number, r: number, cs: string[]) {
+/** Một lọn lông: gốc ở y = 0, ngọn tròn mềm ở y = 1, cong úp vào thân như lông gợn sóng. */
+const strand = (() => {
+  const g = lathe([[0.4, -0.08], [0.85, 0.12], [1, 0.36], [0.94, 0.6], [0.7, 0.82], [0.36, 0.95], [0.01, 1]], 8);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * 0.7 + Math.sin(Math.max(0, p.getY(i)) * 3.6) * 0.55);
+  g.computeVertexNormals();
+  return g;
+})();
+
+/**
+ * Phủ lông dài lên một khối bầu dục, lọn nọ gối lên lọn kia và rủ theo hướng `flow`.
+ * `lift` là độ xù (0 là nằm sát da); `keep` nhận pháp tuyến, trả về hệ số dài, 0 là để trống.
+ */
+function fur(p: Part[], c: V3, r: V3, n: number, len: number, wide: number, cols: string[], flow: V3, lift: number, keep: (x: number, y: number, z: number) => number = () => 1) {
+  const N = new THREE.Vector3(), Y = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), m = new THREE.Matrix4(), e = new THREE.Euler();
   for (let i = 0; i < n; i++) {
-    const y = 1 - ((i + 0.5) / n) * 2,
-      q = Math.sqrt(1 - y * y),
-      a = i * 2.39996;
-    p.push([
-      ball(r * (0.92 + rnd() * 0.25), 8, 6),
-      cs[i % cs.length],
-      [cx + Math.cos(a) * q * rx, cy + y * ry, cz + Math.sin(a) * q * rz],
-      [0, -a, -0.35],
-      [0.75, 1.5, 1.05],
-    ]);
+    const y = 1 - ((i + 0.5) / n) * 2, q = Math.sqrt(1 - y * y), t = i * 2.39996, x = Math.cos(t) * q, z = Math.sin(t) * q, k = keep(x, y, z);
+    if (!k) continue;
+    N.set(x / r[0], y / r[1], z / r[2]).normalize();
+    const j = Math.sin(i * 12.9898) * 0.5; // lệch nhẹ cho tự nhiên, lần nào mở cũng giống nhau
+    Y.set(flow[0] + x * 0.35 + j * 0.3, flow[1], flow[2] + j * 0.2);
+    Y.addScaledVector(N, -Y.dot(N)).normalize().addScaledVector(N, lift + j * 0.12).normalize();
+    X.crossVectors(Y, N).normalize();
+    Z.crossVectors(X, Y);
+    e.setFromRotationMatrix(m.makeBasis(X, Y, Z));
+    const w = wide * (1 + j * 0.25);
+    p.push([strand, cols[(i * 7 + (i >> 2)) % cols.length], [c[0] + x * r[0], c[1] + y * r[1], c[2] + z * r[2]], [e.x, e.y, e.z], [w, len * k * (1 + j * 0.35), w]]);
   }
 }
+
 export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
   const g = grp(root),
     b = grp(g),
@@ -262,22 +278,18 @@ export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
     Lt = "#f9c868",
     K = "#fff3d8",
     D = "#df9830",
+    D2 = "#e8a637",
     a = { g, b, bd, hd, sit: 0 } as DogBody;
   let p: Part[] = [[ball(0.36, 22, 16), A, [0, 0, 0], [0, 0, 0], [1.02, 0.9, 1.22]]];
-  tufts(p, 0.35, 0.3, 0.43, 0, 0, 0, 130, 0.088, [A, A2, A, Lt, A2]);
+  // lưng và hông: lông rủ xuống, xuôi về đuôi; dưới bụng để ngắn cho khỏi quét đất
+  fur(p, [0, 0, 0], [0.35, 0.3, 0.42], 180, 0.32, 0.06, [A, A2, Lt, A, D2], [0, -1, -0.3], 0.1, (_, y) => (y < -0.72 ? 0 : y < -0.3 ? 0.6 : 1));
   p.push([ball(0.25, 18, 14), "#fbd68c", [0, 0.0, 0.33], [0, 0, 0], [0.95, 1.1, 0.62]]);
-  tufts(p, 0.17, 0.2, 0.08, 0, -0.0, 0.43, 24, 0.06, ["#fbd68c", "#fbdc9d", "#f9cd74"]);
+  // yếm trước ngực
+  fur(p, [0, 0.03, 0.34], [0.2, 0.2, 0.14], 54, 0.25, 0.056, ["#fbd68c", "#fbdc9d", "#f9cd74"], [0, -1, 0.1], 0.12, (_, y, z) => (z < -0.1 || y < -0.6 ? 0 : 1));
   put(bd, "dog", p, [0, 0, 0], 3, mat);
   p = [[ball(0.31, 24, 18), A, [0, 0, 0], [0, 0, 0], [1.06, 0.98, 0.98]]];
-  for (let i = 0; i < 110; i++) {
-    const y = 1 - ((i + 0.5) / 110) * 2,
-      q = Math.sqrt(1 - y * y),
-      t = i * 2.39996,
-      X = Math.cos(t) * q,
-      Zz = Math.sin(t) * q;
-    if (Zz > 0.42 && y < 0.62) continue;
-    p.push([ball(0.078, 8, 6), [A, A2, A, Lt][i % 4], [X * 0.305, y * 0.285, Zz * 0.285], [0, -t, -0.35], [0.75, 1.45, 1.05]]);
-  }
+  // đầu: lông rẽ từ đỉnh xuống hai má, chừa khuôn mặt
+  fur(p, [0, 0, 0], [0.31, 0.285, 0.285], 130, 0.19, 0.06, [A, A2, Lt, A], [0, -1, -0.2], 0.1, (x, y, z) => (z > 0.42 && y < 0.72 ? 0 : z > 0.1 && Math.abs(x) < 0.8 && y < 0.72 ? 0.55 : y < -0.7 ? 0.5 : 1));
   for (const s of [-1, 1])
     p.push(
       [ball(0.098, 18, 12), K, [s * 0.125, 0.03, 0.262], [0, s * 0.38, 0], [1, 1.08, 0.45]],
@@ -289,13 +301,16 @@ export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
     [ball(0.052), "#4a2d38", [0, -0.045, 0.385], [0, 0, 0], [1.2, 0.85, 0.8]],
     [ball(0.05), "#ff8d9a", [0, -0.185, 0.325], [0.3, 0, 0], [0.8, 1, 0.5]],
   );
-  for (let i = 0; i < 5; i++)
-    p.push([ball(0.075, 8, 6), i % 2 ? A : Lt, [(i - 2) * 0.06, 0.31, 0.1 + (i % 2) * 0.04], [0.5, 0, 0], [1, 1.2, 0.8]]);
+  // mái lòa xòa trước trán
+  for (let i = 0; i < 9; i++) {
+    const k = (i - 4) / 4;
+    p.push([strand, i % 2 ? Lt : A, [k * 0.13, 0.285 - k * k * 0.03, 0.11 + (i % 2) * 0.03], [1.95 + (i % 3) * 0.12, 0, -k * 0.75], [0.045, 0.19, 0.045]]);
+  }
   put(hd, "dog", p, [0, 0, 0], 3, mat);
   const ear = (s: number) => {
     const e = grp(hd, s * 0.27, 0.15, 0.02),
       q: Part[] = [[ball(0.13, 14, 10), D, [s * 0.05, -0.2, 0], [0, 0, s * 0.12], [0.62, 1.75, 1]]];
-    tufts(q, 0.07, 0.22, 0.12, s * 0.055, -0.21, 0, 40, 0.055, [D, "#e39e36", "#dc942c"]);
+    fur(q, [s * 0.055, -0.17, 0], [0.075, 0.21, 0.12], 46, 0.2, 0.05, [D, "#e39e36", "#dc942c"], [0, -1, 0], 0.06);
     put(e, "ear", q, [0, 0, 0], 3, mat);
     return e;
   };
@@ -305,7 +320,8 @@ export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
   p = [];
   for (let i = 0; i < 6; i++)
     p.push([ball(0.13 - Math.abs(i - 3) * 0.015, 10, 8), i % 2 ? Lt : A, [0, i * 0.075, -0.05 - Math.sin(i * 0.45) * 0.1]]);
-  tufts(p, 0.11, 0.2, 0.12, 0, 0.2, -0.12, 34, 0.06, [Lt, A, "#fbd68c"]);
+  // đuôi bông, lông rủ ra sau
+  fur(p, [0, 0.2, -0.12], [0.11, 0.22, 0.12], 56, 0.24, 0.058, [Lt, A, "#fbd68c"], [0, -0.5, -1], 0.16);
   put(a.tail, "tail", p, [0, 0, 0], 3, mat);
   a.legs = [
     [-1, 0.2],
