@@ -14,7 +14,8 @@ export function wordHead(w: Word, l: Learn) {
   return h;
 }
 
-export function fillLine(x: Line, l: Lang, name: string) { return x[l].replace("{ten}", name); }
+export const pet = { name: "" };
+export function fillLine(x: Line, l: Lang, name: string) { return x[l].replace("{ten}", name).replace("{cun}", pet.name); }
 
 /** Khung bên phải (điện thoại: cạnh dưới). Mỗi lúc chỉ có một khung mở. */
 export class Panels {

@@ -71,6 +71,8 @@
   {"id": "c8_04", "speaker": "sender", "mode": "say", "vi": "Em đặt tên cho nó đi.", "pt": "Dê um nome a ele.", "zh": "你给它起个名字吧。", "py": "Nǐ gěi tā qǐ ge míngzi ba."},
   {"id": "c8_05", "speaker": "player", "mode": "say", "vi": "Từ giờ tên của cún là {cun}.", "pt": "A partir de agora, seu nome é {cun}.", "zh": "从现在起,你的名字叫{cun}。", "py": "Cóng xiànzài qǐ, nǐ de míngzi jiào {cun}."},
   {"id": "c8_06", "speaker": "player", "mode": "speak", "vi": "Mình về nhà thôi.", "pt": "Vamos para casa.", "zh": "我们回家吧。", "py": "Wǒmen huí jiā ba."},
+  {"id": "c8_07", "speaker": "letter", "mode": "say", "vi": "Nhà là nơi có người gọi tên mình.", "pt": "Lar é onde alguém chama a gente pelo nome.", "zh": "家,就是有人叫你名字的地方。", "py": "Jiā, jiù shì yǒu rén jiào nǐ míngzi de dìfang."},
+  {"id": "idle_sender", "speaker": "sender", "mode": "say", "vi": "Hôm nay mình học từ gì nào?", "pt": "Que palavra vamos aprender hoje?", "zh": "今天我们学什么词?", "py": "Jīntiān wǒmen xué shénme cí?"},
   {"id": "idle_hoa", "speaker": "hoa", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, querida!", "zh": "你好呀!", "py": "Nǐ hǎo ya!"},
   {"id": "idle_bo", "speaker": "bo", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, menina!", "zh": "你好!", "py": "Nǐ hǎo!"},
   {"id": "idle_market", "speaker": "seller", "mode": "say", "vi": "Mời cháu xem hàng!", "pt": "Pode olhar!", "zh": "来看看吧!", "py": "Lái kànkan ba!"},

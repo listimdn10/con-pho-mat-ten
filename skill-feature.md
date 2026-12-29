@@ -262,6 +262,8 @@ Khóa `localStorage`: `conpho.save`.
 - `kho.items` là từ đang học, tối đa 10, `ok` là số chấm từ 0 đến 2. `kho.done` là từ đã thuộc.
 - Lưu sau mỗi bước, mỗi lần lưu từ hoặc trả lời, mỗi lần mua, và khi trang bị ẩn (`visibilitychange`).
 - Truyện, màu phố, tên cún, xu, quần áo và phòng dùng chung. Chỉ kho từ và lịch ôn (`learn`) tách theo tiếng đang học. Đổi tiếng giữa chừng thì chơi tiếp đúng bước đó.
+- `dogName` là `null` tới khi đặt tên ở chương 8, tối đa 16 ký tự. Sau đó đổi được trong Cài đặt. Chơi lại từ đầu thì đặt lại.
+- Hết truyện thì `story.chapter` là 9: phố đủ màu, người gửi thư là hàng xóm.
 - Bọc đọc/ghi trong `try/catch`. Không lưu được thì vẫn chơi, và báo một dòng.
 - **Tải tiến độ:** tạo file `con-pho-tien-do.json`. **Nạp lại:** kiểm tra `version` và cấu trúc trước khi ghi đè, hỏi xác nhận.
 - Đổi cấu trúc thì tăng `version` và viết hàm chuyển đổi, không xóa dữ liệu cũ.

@@ -4,7 +4,7 @@ import { LOOKS, Npc } from "../actors/cast";
 import { person } from "../actors/models";
 import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
-import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
+import { canvasTex, ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
 import { homeGoods } from "./furniture";
 import { Rain } from "./rain";
 import * as P from "./props";
@@ -19,16 +19,6 @@ const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
   school: { front: "#7b8fd6", text: { pt: "Escola", zh: "学校" } },
 };
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
 
 /** Lúc chỉ còn một quầng sáng, ánh sáng chung giảm đi chừng này. */
 export const DARK = 0.76;
@@ -119,7 +109,7 @@ export class Town implements Area {
       g.fillStyle = a;
       g.fillRect(0, 0, 8, 256);
     });
-    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"]), sky(["#161c42", "#2b3468", "#4d5088"])];
+    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"]), sky(["#161c42", "#2b3468", "#4d5088"]), sky(["#7c8fc4", "#d3b3c6", "#ffdcb8"])];
     s.background = this.skies[0];
     s.fog = new THREE.Fog("#d5ecef", 38, 95);
     // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
@@ -384,6 +374,17 @@ export class Town implements Area {
     this.hemi.intensity = (0.5 + 0.12 * k) * Math.PI;
     this.sun.color.set("#a9b6f2");
     this.sun.intensity = 0.2 * Math.PI;
+  }
+  /** Rạng đông ở chương 8: `k` = 0 là lúc trời hửng, 1 là nắng sớm. */
+  dawn(k: number) {
+    const mix = (a: string, b: string) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+    this.scene.background = this.skies[k < 0.5 ? 3 : 0];
+    this.scene.fog!.color.copy(mix("#b9b4d0", "#d5ecef"));
+    this.hemi.color.copy(mix("#c3c9ee", "#fff0dc"));
+    this.hemi.groundColor.copy(mix("#8d83a4", "#cfa68c"));
+    this.hemi.intensity = (0.62 + 0.12 * k) * Math.PI;
+    this.sun.color.copy(mix("#ffc9b0", "#ffe0ae"));
+    this.sun.intensity = (0.3 + 0.6 * k) * Math.PI;
   }
   /** Đất ướt thì bóng hơn. */
   wet(on: boolean) { this.paveMat.roughness = on ? 0.45 : 0.95; }

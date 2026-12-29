@@ -21,6 +21,8 @@ export interface AskOptions {
   known: boolean;
   store: Store;
   canClose: boolean;
+  /** không đọc mẫu, không cho nghe trước: phải tự nhớ */
+  bare?: boolean;
   /** chạy ngay lúc trả lời đúng, trước khi bấm Tiếp */
   onRight?: () => void;
 }
@@ -76,19 +78,19 @@ export function ask(o: AskOptions): Promise<number | null> {
           b.disabled = true;
           b.classList.add("no");
           status.textContent = o.silly(c);
-          void say(o.model.text, l, 0.7); // nghe lại câu đúng, chậm hơn
+          if (!o.bare) void say(o.model.text, l, 0.7); // nghe lại câu đúng, chậm hơn
         });
         b.lang = CODE[l];
         if (c.read) b.append(el("small", c.read));
         opts.append(b);
       }
       const row = el("div", "", "row");
-      row.append(soundButton(o.model.text, l, t("listen")));
+      if (!o.bare) row.append(soundButton(o.model.text, l, t("listen")));
       if (micReady(o.store)) {
         row.append(micButton({
           store: o.store, learn: l, wants: o.wants, status,
           good: heardRight,
-          bad: () => { wrong++; void say(o.model.text, l, 0.7); },
+          bad: () => { wrong++; if (!o.bare) void say(o.model.text, l, 0.7); },
         }));
       }
       box.replaceChildren(head(), el("p", o.meaning.text, "mean", o.meaning.lang), opts, status, row, msg());
@@ -98,7 +100,7 @@ export function ask(o: AskOptions): Promise<number | null> {
     note("");
     box.hidden = false;
     document.body.classList.add("asking");
-    if (o.known) { choose(); void say(o.model.text, l); } else learnFirst();
+    if (o.known) { choose(); if (!o.bare) void say(o.model.text, l); } else learnFirst();
   });
 }
 

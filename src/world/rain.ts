@@ -62,6 +62,9 @@ export class Rain {
   /** đang có bao nhiêu hạt đèn trước ngọn đèn thứ i */
   private upto: number[] = [];
   private lit = 0;
+  private pouring = true;
+  private last: THREE.Mesh;
+  private note: THREE.Mesh;
   private shown = 0;
 
   constructor(parent: THREE.Object3D, floor: (x: number, z: number) => number, private still: boolean) {
@@ -129,6 +132,17 @@ export class Rain {
     prints.material = new THREE.MeshBasicMaterial({ color: "#fff0c4", transparent: true, opacity: 0.6, depthWrite: false });
     prints.position.y = 0.2;
 
+    this.last = paws(this.root, map.last.paws);
+    this.last.material = prints.material;
+    this.last.position.y = 0.2;
+    // lá thư cuối, dựng trước cửa phòng
+    this.note = put(this.root, "", [
+      [rbox(0.74, 0.5, 0.035, 0.012), "#fff6e8", [0, 0, 0]],
+      ...[-1, 1].map((k): Part => [box(0.42, 0.016, 0.008), "#c9566a", [k * 0.185, 0.12, 0.02], [0, 0, k * 0.6]]),
+      [ball(0.065, 14, 10), "#d8343f", [0, 0.01, 0.025], [0, 0, 0], [1, 1, 0.4]],
+    ], [map.last.letter[0], 0.36, map.last.letter[1]]);
+    this.note.rotation.set(0.25, Math.PI - 0.12, 0, "YXZ");
+
     const [bx, bz, ry] = R.bench, b = bench(this.root);
     b.position.set(bx, 0.2, bz);
     b.rotation.y = ry;
@@ -154,6 +168,13 @@ export class Rain {
     this.root.visible = on;
     this.print.visible = prints;
     this.gift.visible = gift;
+    this.morning(false, false, false);
+  }
+  /** Chương 8: mưa đã tạnh. `prints`: vết chân tới gốc cây; `note`: lá thư cuối trước cửa. */
+  morning(dry: boolean, prints: boolean, note: boolean) {
+    this.pouring = this.drops.visible = !dry;
+    this.last.visible = prints;
+    this.note.visible = note;
   }
 
   /** Bao nhiêu ngọn đèn đã sáng; dây đèn chạy dần tới ngọn mới. */
@@ -176,7 +197,7 @@ export class Rain {
   aerial(on: boolean) {
     (this.beads.material as THREE.PointsMaterial).size = on ? 1.1 : 0.42;
     (this.halos.material as THREE.PointsMaterial).size = on ? 5 : 2.6;
-    this.drops.visible = !on;
+    this.drops.visible = !on && this.pouring;
   }
 
   update(dt: number, p: THREE.Vector3) {

@@ -252,13 +252,14 @@ Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơ
 
 **Đường đi:** công viên → cả phố → cửa phòng.
 
-1. Mưa tạnh. Cô ấy theo dấu chân trên đường ướt, người quen hai bên giơ đèn soi.
-2. Dưới gốc cây có người ngồi quay lưng, trong lòng là một cục bông vàng ướt nhẹp.
+1. Mưa tạnh, trời hửng sáng. Cô ấy theo dấu chân trên cỏ ướt, người quen hai bên giơ đèn soi.
+2. Dưới gốc cây có người ngồi quay lưng, trong lòng là một cục bông vàng ướt nhẹp, quấn trong chiếc khăn len đỏ.
 3. Cô ấy gọi “Lại đây!”, lần này không có gợi ý. Cún chạy tới, lăn một vòng.
-4. Người đó quay lại, giống hệt người trong ảnh, tay cầm chiếc khăn len.
+4. Người đó đứng dậy, từ từ quay lại, giống hệt người trong ảnh, tay ôm chiếc khăn len. Đây là lần đầu thấy mặt chị.
 5. Cô ấy gõ tên cún. Chữ hiện lên thẻ, lông cún vàng óng.
 6. Màu lan từ cún ra bãi cỏ, quảng trường rồi cả phố.
 7. Hai người và cún đi bộ về qua những nơi đã tô màu. Lá thư cuối nằm trước cửa.
+8. Mọi người đứng quây trước cửa. Camera lùi dần cho tới khi thấy cả phố.
 
 **Khoảnh khắc chính:** bản đồ thu nhỏ dần, cả phố đủ màu.
 
@@ -270,6 +271,7 @@ Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơ
 | c8_04 | Người gửi thư | Em đặt tên cho nó đi. | Dê um nome a ele. | 你给它起个名字吧。(Nǐ gěi tā qǐ ge míngzi ba.) |
 | c8_05 | Cô ấy | Từ giờ tên của cún là {cun}. | A partir de agora, seu nome é {cun}. | 从现在起,你的名字叫{cun}。(Cóng xiànzài qǐ, nǐ de míngzi jiào {cun}.) |
 | c8_06 | Cô ấy (nói) | Mình về nhà thôi. | Vamos para casa. | 我们回家吧。(Wǒmen huí jiā ba.) |
+| c8_07 | Lá thư cuối | Nhà là nơi có người gọi tên mình. | Lar é onde alguém chama a gente pelo nome. | 家,就是有人叫你名字的地方。(Jiā, jiù shì yǒu rén jiào nǐ míngzi de dìfang.) |
 
 **Sau khi hết truyện:** người gửi thư dọn vào phố. Cô ấy vẫn đi dạo, mua sắm, trang trí phòng, chơi với cún và ôn từ mỗi ngày.
 
@@ -329,4 +331,4 @@ Nên nhờ người rành tiếng Bồ và tiếng Trung đọc lại toàn bộ
 - [x] Tên cún: cô ấy tự gõ, tên nào cũng được.
 - [x] Máy chơi: chủ yếu iPhone 12, thỉnh thoảng laptop.
 - [x] Chương 8 xưng chị – em: người gửi thư là chị, cô ấy là em.
-- [ ] Nội dung lá thư cuối. Đặt thẳng trong game, không cần nạp file riêng.
+- [ ] Nội dung lá thư cuối. Đang dùng tạm câu c8_07, sửa trong `src/data/lines.json`.

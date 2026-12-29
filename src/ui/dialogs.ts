@@ -77,7 +77,7 @@ export function confirmBox(text: string, yes: string): Promise<boolean> {
   });
 }
 
-export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => void) {
+export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => void, onRename: () => void) {
   const s = store.data, msg = el("p", "", "vmsg");
   msg.setAttribute("role", "status");
   const mic = el("input");
@@ -106,8 +106,9 @@ export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => 
   const replay = button(t("replay"), async () => { if (await confirmBox(t("replayAsk"), t("replayYes"))) onReplay(); });
   const save = el("div", "", "go");
   save.append(button(t("download"), () => store.download()), button(t("upload"), () => file.click()), replay, file);
+  if (s.dogName) save.prepend(button(t("nameChange"), () => { close(); onRename(); }));
   modal(header(t("settings"), close), el("p", t("uiLang"), "mean"),
-    picker<Lang>([["vi", NAMES.vi], ["pt", NAMES.pt], ["zh", NAMES.zh]], s.ui, (l) => { onUi(l); settings(store, onUi, onReplay); }),
+    picker<Lang>([["vi", NAMES.vi], ["pt", NAMES.pt], ["zh", NAMES.zh]], s.ui, (l) => { onUi(l); settings(store, onUi, onReplay, onRename); }),
     micRow, el("small", t(canListen ? "micNote" : "micNone")), save, msg);
 }
 
@@ -115,7 +116,7 @@ export function chapterEnd(store: Store, chapter: number): Promise<void> {
   return new Promise((resolve) => {
     const go = el("div", "", "go");
     go.append(button(t("stroll"), close, "big"), button(t("download"), () => store.download()));
-    const d = modal(el("h1", t("endTitle", { n: chapter })), el("p", t(`endText${chapter as 1 | 2 | 3 | 4 | 5 | 6 | 7}`)), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
+    const d = modal(el("h1", chapter === 8 ? t("theEnd") : t("endTitle", { n: chapter })), el("p", t(`endText${chapter as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`, { ten: store.data.player.name, cun: store.data.dogName ?? "" })), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
     d.addEventListener("close", () => resolve(), { once: true });
   });
 }

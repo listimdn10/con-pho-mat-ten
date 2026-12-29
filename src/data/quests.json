@@ -151,5 +151,22 @@
       {"type": "event", "event": "chain"},
       {"type": "say", "lines": ["c7_07"]}
     ]
+  },
+  {
+    "id": "ch8",
+    "chapter": 8,
+    "steps": [
+      {"type": "event", "event": "dawn"},
+      {"type": "event", "event": "found"},
+      {"type": "event", "event": "call"},
+      {"type": "event", "event": "turn"},
+      {"type": "say", "lines": ["c8_02", "c8_03", "c8_04"]},
+      {"type": "event", "event": "christen"},
+      {"type": "event", "event": "bloom"},
+      {"type": "speak", "line": "c8_06"},
+      {"type": "event", "event": "home"},
+      {"type": "say", "lines": ["c8_07"]},
+      {"type": "event", "event": "finale"}
+    ]
   }
 ]

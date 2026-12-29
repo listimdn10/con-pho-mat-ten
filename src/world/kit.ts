@@ -50,19 +50,31 @@ export interface FadeMaterial extends THREE.MeshStandardMaterial {
   userData: { sat: { value: number } };
 }
 
+/** Sóng màu lan ra ở cuối truyện: tâm x, z và bán kính. Trong vòng thì mọi thứ đủ màu. */
+export const WAVE = { value: new THREE.Vector3(0, 0, -10) };
+
 /** Vật liệu có thể phai màu: sat = 0 là xám ấm, 1 là đủ màu. */
 export function fadeMat(sat = 1, params: THREE.MeshStandardMaterialParameters = {}): FadeMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide, ...params });
   m.userData = { sat: { value: sat } };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSat = m.userData.sat;
+    sh.uniforms.uWave = WAVE;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vFlat;")
+      .replace("#include <project_vertex>", `#include <project_vertex>
+        vec4 flatPos = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+        flatPos = instanceMatrix * flatPos;
+        #endif
+        vFlat = (modelMatrix * flatPos).xz;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uSat;")
+      .replace("#include <common>", "#include <common>\nuniform float uSat;\nuniform vec3 uWave;\nvarying vec2 vFlat;")
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
         float grey = dot(diffuseColor.rgb, vec3(.3, .59, .11)) * .6 + .16;
-        diffuseColor.rgb = mix(grey * vec3(1.03, 1., .95), diffuseColor.rgb, uSat);`,
+        diffuseColor.rgb = mix(grey * vec3(1.03, 1., .95), diffuseColor.rgb, max(uSat, 1. - smoothstep(uWave.z - 5., uWave.z, distance(vFlat, uWave.xy))));`,
       );
   };
   m.customProgramCacheKey = () => "fade";
@@ -150,4 +162,16 @@ export function merge(root: THREE.Group, mat: THREE.Material) {
     root.add(m);
   }
   old.forEach((m) => { m.removeFromParent(); m.geometry.dispose(); });
+}
+
+/** Vẽ một tấm ảnh nhỏ bằng canvas để dán lên mặt phẳng. */
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }

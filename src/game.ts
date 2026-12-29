@@ -8,16 +8,17 @@ import { bell, chime, plop, song, thunder, whistle } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
 import { chooseOne, chooseShirt } from "./ui/choose";
 import { pickOne } from "./ui/pick";
+import { nameCard } from "./ui/name";
 import { photoPicture, placeCard, press } from "./ui/place";
 import { chapterEnd, settings } from "./ui/dialogs";
 import { $, ICON, button, el, say, setUiLang, soundButton, t, type Key } from "./ui/dom";
-import { Panels, fillLine, meaningLang } from "./ui/panels";
+import { Panels, fillLine, meaningLang, pet } from "./ui/panels";
 import { CORNER, CafeBo, POT } from "./world/cafe";
 import type { Area, Door, Spot, Thing } from "./world/area";
 import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
 import { ITEMS, type Item } from "./world/furniture";
 import { HomeShop } from "./world/homeshop";
-import { ball, box, fadeMat, MAT, grp, put, type Part } from "./world/kit";
+import { ball, box, fadeMat, MAT, WAVE, grp, put, rbox, type Part } from "./world/kit";
 import { backpack, basket, bowParts, food, oneShoe, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
 import { LINH, SonShop } from "./world/cosmetics";
@@ -87,7 +88,7 @@ export class Game {
     $("point").innerHTML = ICON.point;
     $("point").onclick = () => { const g = this.target?.(); if (g) this.view.face(this.me.pos, g.x, g.z); $("stage").focus({ preventScroll: true }); };
     $("bag").onclick = () => (this.panels.open === "kho" ? this.panels.close() : this.panels.openKho());
-    $("gear").onclick = () => { this.panels.close(); this.view.stop(); settings(store, (l) => this.setUi(l), () => this.replay()); };
+    $("gear").onclick = () => { this.panels.close(); this.view.stop(); settings(store, (l) => this.setUi(l), () => this.replay(), () => void this.rename()); };
     $("gear").innerHTML = ICON.gear;
     this.restore();
     this.drawLangs();
@@ -103,10 +104,21 @@ export class Game {
 
   private restore() {
     const st = this.store.data.story;
+    pet.name = this.store.data.dogName ?? "";
     st.colored.forEach((id) => this.town.color(id, true));
     this.dog.coat(st.chapter);
     this.mood(true);
     this.sync();
+    // chương 8 chơi dở trong công viên thì bắt đầu lại ngay ở đó
+    if (st.chapter === 8 && st.step > 0 && st.step < 9 && this.area === this.town) {
+      const L = map.last, [x, z] = st.step === 1 ? L.start : [L.seat[0] + 1.6, L.seat[1] - 1.3];
+      this.me.pos.set(x, 0.2, z);
+      this.me.heading = st.step === 1 ? -Math.PI / 2 : 0;
+      if (this.lastPast("call")) this.dog.place(x + 0.3, z + 1.8);
+      this.view.cut(st.step === 1 ? 1.5 : Math.PI);
+      this.town.shade(true);
+      this.sync();
+    }
   }
 
   /** Bày cảnh cho khớp với bước đang chơi, kể cả khi vừa tải lại trang. */
@@ -115,14 +127,15 @@ export class Game {
     const at = (name: string) => steps.findIndex((s) => s.type === "event" && s.event === name);
     const chase = at("chase"), down = at("cat_down"), big = at("try_big");
     const hoa = this.town.npcs.find((n) => n.id === "hoa")!;
-    hoa.shown = st.chapter === 1 || st.chapter === 7; // từ chương 2, dì Hoa ở trong tiệm
-    this.town.npcs.find((n) => n.id === "bo")!.shown = st.chapter < 3 || st.chapter === 7;
+    hoa.shown = st.chapter === 1 || st.chapter === 7 || st.chapter === 8; // từ chương 2, dì Hoa ở trong tiệm
+    this.town.npcs.find((n) => n.id === "bo")!.shown = st.chapter < 3 || st.chapter === 7 || st.chapter === 8;
     this.town.market(st.chapter >= 3);
     this.syncCook();
     this.syncSchool();
     this.syncFest();
     this.syncRoom();
     this.syncRain();
+    this.syncLast();
     const prints = two && st.step >= 2 && st.step <= chase;
     this.town.paws(prints);
     this.town.openGate(st.chapter > 2 || (two && st.step > chase), st.step !== chase + 1);
@@ -192,8 +205,8 @@ export class Game {
       out.shown = !past("ahead") || night;
       if (night) out.place(F.foot[0], F.foot[1], 0.9);
       else out.place(F.hide[0], F.hide[1], 1.2);
-    } else if (st.chapter !== 7) out.place(home.x, home.z, home.ry);
-    this.dressLinh(out, st.chapter < 5 ? [] : look, !night && st.chapter !== 7);
+    } else if (st.chapter !== 7 && st.chapter !== 8) out.place(home.x, home.z, home.ry);
+    this.dressLinh(out, st.chapter < 5 ? [] : look, !night && st.chapter !== 7 && st.chapter !== 8);
     if (this.area instanceof SonShop) {
       this.area.linh.shown = five && !night;
       this.dressLinh(this.area.linh, look, false);
@@ -225,7 +238,8 @@ export class Game {
     const st = this.store.data.story, seven = st.chapter === 7, steps = CHAPTERS.find((c) => c.chapter === 7)!.steps, town = this.town, R = map.rain;
     const past = (test: (s: Step) => boolean) => seven && st.step >= steps.length - [...steps].reverse().findIndex(test); // đã qua bước cuối cùng khớp
     const seen = (name: string) => past((s) => s.type === "event" && s.event === name);
-    this.lost = seen("storm") || st.chapter === 8; // chương 8 mới gặp lại cún
+    const last = this.lastPast("bloom"), search = st.chapter === 8 && !last; // chương 8: mọi người vẫn cầm đèn tới lúc trời sáng hẳn
+    this.lost = seen("storm") || (st.chapter === 8 && !this.lastPast("call"));
     if (this.lost) this.dog.shown = false;
     const named = steps.findIndex((s) => s.type === "name"), lit = seven ? steps.slice(0, st.step).filter((s) => s.type === "lamp").length : 0;
     const k = !seven ? 1 : seen("dark") ? 0.3 + (0.7 * lit) / RAIN : 0.6;
@@ -260,8 +274,8 @@ export class Game {
     for (const id of ["hoa", "bo", "linh"] as const) {
       const n = town.npcs.find((x) => x.id === id)!, joined = past((s) => s.type === "talk" && s.npc === id), [x, z] = R[id];
       const lamp = this.handLamps.get(n);
-      if (joined && lamp?.parent !== n.body.b) { lamp?.removeFromParent(); this.handLamps.set(n, handLamp(n.body.b)); }
-      if (!joined && lamp) { lamp.removeFromParent(); this.handLamps.delete(n); }
+      if ((joined || search) && lamp?.parent !== n.body.b) { lamp?.removeFromParent(); this.handLamps.set(n, handLamp(n.body.b)); }
+      if (!joined && !search && lamp) { lamp.removeFromParent(); this.handLamps.delete(n); }
       n.follow = joined;
       if (joined) {
         const i = this.helpers.push(n) - 1;
@@ -274,6 +288,74 @@ export class Game {
   private brolly: THREE.Group | null = null;
   private handLamps = new Map<Npc, THREE.Group>();
   private helpers: Npc[] = [];
+
+  /** Chương 8 đã qua cảnh nào chưa; hết truyện thì coi như qua hết. */
+  private lastPast(event: string) {
+    const st = this.store.data.story;
+    return st.chapter > 8 || (st.chapter === 8 && st.step > CHAPTERS.find((c) => c.chapter === 8)!.steps.findIndex((s) => s.type === "event" && s.event === event));
+  }
+  /** Chương 8: người gửi thư ở đâu, cún còn trong lòng chị hay đã có tên, trời sáng chưa. */
+  private syncLast() {
+    const st = this.store.data.story, eight = st.chapter === 8, past = (e: string) => this.lastPast(e), town = this.town, L = map.last, out = this.area === town, d = this.dog;
+    const n = town.npcs.find((x) => x.id === "sender")!, home = map.npcs.find((x) => x.id === "sender")!;
+    n.shown = st.chapter >= 8;
+    town.npcs.forEach((p) => (p.plain = false));
+    const called = past("call"), turned = past("turn"), bloom = past("bloom"), arrived = past("home");
+    n.body.b.visible = true; // lead() có thể vừa ẩn đi vì sát ống kính
+    n.low = eight && !turned;
+    this.scarf(n, !eight || bloom ? "neck" : turned ? "arms" : "off");
+    n.follow = eight && bloom && !arrived;
+    if (n.follow) {
+      this.helpers = [n];
+      if (this.dist(n.x, n.z) > 7) n.place(this.me.pos.x - 1.1, this.me.pos.z + 0.4, Math.PI);
+    } else if (eight) {
+      const [x, z, ry] = arrived ? L.door.sender : [...L.seat, turned ? Math.PI / 2 : -Math.PI / 2];
+      if (n.x !== x || n.z !== z) n.place(x, z, ry);
+      if (!turned) n.face = null;
+    } else if (n.x !== home.x || n.z !== home.z) n.place(home.x, home.z, home.ry);
+
+    d.wrap(eight && !called);
+    d.lit(eight && !past("christen") ? 0.86 : 1);
+    if (st.chapter >= 8) {
+      if (eight && !past("christen")) d.coat(5);
+      else d.coat(8);
+      d.body.bow.visible = past("christen");
+    }
+    d.label(past("christen") ? this.store.data.dogName : null);
+    if (!eight) return;
+    if (!called) {
+      d.shown = out;
+      if (out) { d.place(L.lap[0], L.lap[1]); d.heading = -Math.PI / 2; d.stay(L.lap[0], L.lap[1]); }
+    }
+    const at = bloom ? L.door : L.trail, search = !bloom;
+    for (const id of ["hoa", "bo", "linh"] as const) {
+      const p = town.npcs.find((x) => x.id === id)!, [x, z, ry] = at[id];
+      if (p.x !== x || p.z !== z) p.place(x, z, ry);
+      p.plain = search;
+    }
+    town.npcs.forEach((p) => { if (p.id.startsWith("seller_")) p.shown = past("finale"); }); // sáng sớm chợ chưa họp
+    town.rain.show(true, false, !bloom);
+    town.rain.morning(true, !called, bloom && !past("finale"));
+    town.rain.set(bloom ? 0 : RAIN, true); // trời sáng thì đèn tắt
+    if (!bloom) { town.mood(0.3, 0.3); town.dim(0.3); }
+    if (out) town.dawn(bloom ? 1 : 0);
+  }
+  private scarfOn = "neck";
+  private scarfMesh: THREE.Group | null = null;
+  /** Chiếc khăn len: đang quấn cho cún, ôm trên tay, hay quàng ở cổ. */
+  private scarf(n: Npc, where: "off" | "arms" | "neck") {
+    n.hug = where === "arms";
+    if (this.scarfOn === where) return;
+    this.scarfOn = where;
+    n.wear(where === "neck" ? LOOKS.sender : { ...LOOKS.sender, scarf: undefined });
+    this.scarfMesh = null;
+    if (where !== "arms") return;
+    this.scarfMesh = grp(n.body.b, 0, 0.52, 0.34);
+    put(this.scarfMesh, "", [
+      [rbox(0.46, 0.13, 0.26, 0.06), "#d8343f", [0, 0, 0]], [rbox(0.42, 0.1, 0.24, 0.05), "#e4515a", [0.01, 0.1, 0]],
+      [rbox(0.15, 0.4, 0.05, 0.03), "#d8343f", [-0.14, -0.2, 0.12], [-0.08, 0, 0.05]], [rbox(0.15, 0.05, 0.055, 0.02), "#f0a0a4", [-0.15, -0.36, 0.135], [-0.08, 0, 0.05]],
+    ]);
+  }
 
   private bowMesh: THREE.Mesh | null = null;
   /** Chiếc nơ cún làm rơi trên sàn phòng. */
@@ -359,6 +441,7 @@ export class Game {
     this.store.data.story = { chapter: 1, step: 0, colored: [] };
     this.store.data.room = [];
     this.store.data.rain = [];
+    this.store.data.dogName = null;
     const p = this.store.data.player;
     p.outfit = p.outfit.filter((x) => !/^(lip|ear)_/.test(x));
     this.store.replace(this.store.data);
@@ -395,7 +478,7 @@ export class Game {
       this.store.save();
     }
     this.lock(false);
-    this.setGoal("goalFree", null);
+    this.setGoal("goalFree", null, () => this.store.data.dogName ?? t("dogPlain"));
   }
 
   private async run(s: Step, area: AreaId) {
@@ -405,7 +488,9 @@ export class Game {
         this.setGoal("goalStory", null);
         if (s.lines[0] === "c5_08") this.noteView(true);
         if (s.lines[0] === "c7_07") this.benchView(true);
-        await this.talk(s.lines);
+        if (s.lines[0] === "c8_07") this.doorView(true);
+        if (s.lines[0] === "c8_02") { this.meet(); this.dog.place(map.last.seat[0] + 1.5, map.last.seat[1] - 0.9); this.faceSender(false); }
+        await this.talk(s.lines, false, s.lines[0] === "c8_02");
         this.view.focus = null;
         if (this.store.data.story.chapter === 1 && this.store.data.story.step === 0) await this.dogNote();
         return;
@@ -426,12 +511,17 @@ export class Game {
         if (s.event === "signs") {
           const d = this.town.doors.find((x) => x.to === "school")!;
           await this.reach(area, () => this.setGoal("goalSigns", () => ({ x: d.x, y: 1.6, z: d.z })), () => this.dist(d.x, d.z) < 2);
+        } else if (s.event === "found" || s.event === "home") {
+          const [x, z] = s.event === "found" ? map.last.seat : map.last.home;
+          this.view.focus = null;
+          await this.reach(area, () => this.setGoal(s.event === "found" ? "goalPrints" : "goalHome", () => ({ x, y: 1.7, z })), () => this.dist(x, z) < (s.event === "found" ? 4.4 : 2.2));
         } else await this.reach(area, () => {}, () => true);
         this.setGoal("goalStory", null);
         return { sender: () => this.senderScene(), chase: () => this.chaseScene(), cat_down: () => this.catDownScene(), try_big: () => this.bigShirtScene(), cook: () => this.cookScene(), corner: () => this.cornerScene(), clock: () => this.clockScene(), signs: () => this.signScene(), lesson: () => this.lessonScene(), window: () => this.windowScene(), reunite: () => this.reuniteScene(),
           ahead: () => this.aheadScene(), lips: () => this.lipScene(), ears: () => this.earScene(), dogbow: () => this.bowScene(), show: () => this.showScene(),
           light: () => this.lightScene(), stuck: () => this.stuckScene(), photo: () => this.photoScene(),
-          storm: () => this.stormScene(), dark: () => this.darkScene(), chain: () => this.chainScene() }[s.event]();
+          storm: () => this.stormScene(), dark: () => this.darkScene(), chain: () => this.chainScene(),
+          dawn: () => this.dawnScene(), found: () => this.foundScene(), call: () => this.callScene(), turn: () => this.turnScene(), christen: () => this.nameScene(), bloom: () => this.bloomScene(), home: () => this.homeScene(), finale: () => this.finaleScene() }[s.event]();
       case "speak": {
         const dog = s.dog, near = s.near;
         if (dog) {
@@ -573,11 +663,11 @@ export class Game {
     const text = (y: Line) => fillLine(y, l, name);
     const meaning = fillLine(x, m, name);
     await ask({
-      learn: l, meaning: { text: t("sayTo", { m: meaning }), lang: m }, model: { text: text(x), read: read(x) }, question: t("whatSay"),
+      learn: l, meaning: { text: t("sayTo", { m: meaning }), lang: m }, model: { text: text(x), read: read(x) }, question: t(x.id === "c8_01" ? "callAlone" : "whatSay"),
       choices: [x, ...wrongLines(x.id, l)].map((y) => ({ text: text(y), read: read(y), meaning: fillLine(y, m, name), right: y === x })),
       wants: [text(x), ...(x[l].includes("{ten}") ? [x[l].replace("{ten}", "")] : []), ...(x.accept?.[l] ?? [])], // tên riêng máy hay nghe sai
       silly: (c) => t(this.lost ? "sillyRain" : "sillySay", { chosen: c.meaning }),
-      known, store: this.store, canClose: false,
+      known, store: this.store, canClose: false, bare: x.id === "c8_01",
     });
   }
 
@@ -1680,6 +1770,299 @@ export class Game {
     this.view.focus = { x, y: reading ? 0.45 : 1.05, z, dist: tall ? 5.4 : 4.4, yaw: yaw + 0.1, pitch: 0.14 };
   }
 
+  /* ---------- chương 8 ---------- */
+
+  /** Bắt đầu một cảnh: khóa đi lại, cất bong bóng thoại. */
+  private begin() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    return this.view.cam.aspect < 1;
+  }
+  private get writer() { return this.town.npcs.find((n) => n.id === "sender")!; }
+
+  /** Mưa tạnh, trời hửng sáng, vết chân còn in trên cỏ ướt. */
+  private async dawnScene() {
+    this.begin();
+    const [x, z] = map.last.start;
+    await this.fade(true);
+    this.me.pos.set(x, 0.2, z);
+    this.me.heading = -Math.PI / 2;
+    this.town.shade(true);
+    this.view.focus = { x: 1.5, y: 1.2, z: -20.4, dist: 7.2, yaw: 1.6, pitch: 0.28 };
+    this.view.cut(1.6);
+    await this.fade(false);
+    this.caption("capDawn");
+    await wait(3600);
+    this.view.focus = { x: 1.6, y: 0.4, z: -20.4, dist: 4.6, yaw: 1.4, pitch: 0.55 };
+    this.caption("capPrints");
+    await wait(3600);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Cô ấy đứng sau lưng người gửi thư. */
+  private meet() {
+    const [x, z] = map.last.seat;
+    this.me.pos.set(x + 2.7, 0.2, z);
+    this.me.heading = -Math.PI / 2;
+  }
+
+  private async foundScene() {
+    const tall = this.begin(), [x, z] = map.last.seat;
+    await this.fade(true);
+    this.meet();
+    this.view.focus = { x: x - 0.3, y: 0.7, z, dist: 4.2, yaw: Math.PI / 2 - 0.5, pitch: 0.2 };
+    this.view.cut(Math.PI / 2);
+    await this.fade(false);
+    this.caption("capFound");
+    await wait(4000);
+    this.view.focus = { x: x - 0.6, y: 0.55, z, dist: tall ? 3.6 : 3, yaw: Math.PI + 0.25, pitch: 0.3 };
+    this.caption("capWrap");
+    await wait(3600);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Gọi "Lại đây!" không có gợi ý; cún chạy ùa tới và lăn một vòng. */
+  private async callScene() {
+    const tall = this.begin(), [x, z] = map.last.seat, d = this.dog;
+    this.meet();
+    this.view.focus = { x: x + 1.2, y: 0.8, z, dist: tall ? 6.4 : 5, yaw: Math.PI / 2 - 0.65, pitch: 0.24 };
+    await this.talk(["c8_01"], true, true);
+    this.busy = true;
+    d.wrap(false);
+    this.lost = false;
+    d.hear = [this.me.pos.x, this.me.pos.z];
+    d.jump();
+    await wait(700);
+    d.hear = null;
+    this.caption("capRunBack");
+    d.mode = "run";
+    d.runTo = [x - 0.2, z + 1.1]; // vòng qua người đang ngồi
+    await this.animate(() => Math.hypot(d.pos.x - d.runTo[0], d.pos.z - d.runTo[1]) < 0.15);
+    d.runTo = [x + 1.35, z + 0.35];
+    let k = 0;
+    await this.animate((dt) => {
+      k += dt;
+      d.tumble = Math.max(0, Math.min(1, (k - 0.25) / 0.85));
+      return k > 1.2;
+    });
+    d.tumble = 0;
+    d.mode = "follow";
+    d.jump();
+    chime();
+    await wait(1900);
+    this.caption(null);
+    this.busy = false;
+  }
+
+  /** Nhìn thẳng mặt người gửi thư; lúc nói chuyện thì lùi ra cho thấy cả hai. */
+  private faceSender(close: boolean) {
+    const [x, z] = map.last.seat, tall = this.view.cam.aspect < 1;
+    this.writer.face = Math.PI / 2;
+    this.view.focus = close ? { x: x + 0.1, y: 1.05, z, dist: tall ? 3.3 : 2.8, yaw: Math.PI / 2 - 0.42, pitch: 0.06 }
+      : { x: x + 1.2, y: tall ? 1.9 : 1.3, z, dist: tall ? 6.4 : 5, yaw: Math.PI / 2 - 0.62, pitch: 0.2 };
+  }
+
+  /** Lần đầu thấy mặt người gửi thư: đứng dậy, ôm chiếc khăn, từ từ quay lại. */
+  private async turnScene() {
+    const tall = this.begin(), [x, z] = map.last.seat, n = this.writer, d = this.dog;
+    this.meet();
+    this.me.pos.z = z - 1.1;
+    d.place(x + 2, z - 1.5);
+    this.view.focus = { x, y: 0.95, z, dist: tall ? 4 : 3.4, yaw: Math.PI / 2 - 0.42, pitch: 0.12 };
+    this.caption("capStand");
+    await wait(900);
+    n.low = false;
+    this.scarf(n, "arms");
+    n.face = -Math.PI / 2;
+    await wait(1700);
+    // quay chậm hơn bình thường
+    let k = 0;
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / 1.8);
+      n.face = -Math.PI / 2 + Math.PI * k * k * (3 - 2 * k);
+      return k >= 1;
+    });
+    this.faceSender(true);
+    chime();
+    this.caption("capFace");
+    await wait(3200);
+    this.caption(null);
+    this.busy = false;
+  }
+
+  /** Cô ấy gõ tên cún: tên hiện lên thẻ, lông vàng óng. */
+  private async nameScene() {
+    const tall = this.begin(), [x, z] = map.last.seat, d = this.dog, data = this.store.data, at: [number, number] = [x + 1.4, z + 0.2];
+    await this.fade(true);
+    this.meet();
+    this.me.pos.x += 0.1;
+    d.place(...at);
+    d.heading = Math.PI - 0.6;
+    d.mode = "stay";
+    d.hear = [at[0] + 2, at[1] - 3]; // quay mặt về ống kính cho thấy tấm thẻ
+    d.body.bow.visible = true;
+    this.view.focus = { x: at[0], y: 0.62, z: at[1], dist: 3, yaw: Math.PI - 0.5, pitch: 0.12 };
+    this.view.cut(0);
+    await this.fade(false);
+    const name = (await nameCard(data.dogName ?? "", false, (n) => d.label(n || null)))!;
+    data.dogName = pet.name = name;
+    this.store.save();
+    d.label(name);
+    chime();
+    this.caption("capGold", { cun: name });
+    d.jump();
+    let k = 0;
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / 1.6);
+      d.coat(5 + 3 * k);
+      d.lit(0.86 + 0.14 * k + Math.sin(k * Math.PI) * 0.35);
+      return k >= 1;
+    });
+    await wait(2200);
+    this.caption(null);
+    if (tall) Object.assign(this.view.focus, { y: 2.1, dist: 4.6 }); // chừa chỗ trên đầu cho bong bóng
+    await this.talk(["c8_05"], false, true);
+    d.hear = null;
+  }
+
+  /** Màu lan từ cún ra khắp phố, camera bay lên theo. */
+  private async bloomScene() {
+    const tall = this.begin(), d = this.dog, town = this.town, ease = (x: number) => x * x * (3 - 2 * x);
+    if (Math.abs(d.pos.x - map.last.seat[0]) > 4 || Math.abs(d.pos.z - map.last.seat[1]) > 4) { // vừa tải lại trang: bày lại chỗ đứng dưới gốc cây
+      this.meet();
+      d.place(map.last.seat[0] + 1.4, map.last.seat[1] + 0.2);
+      this.view.cut(Math.PI);
+    }
+    const from = { x: d.pos.x, y: 0.7, z: d.pos.z, dist: tall ? 4.4 : 3.8, yaw: Math.PI - 0.5, pitch: 0.14 };
+    const to = { x: 0, y: 0, z: tall ? -8 : -7.6, dist: tall ? 55 : 38, yaw: tall ? 0 : Math.PI / 2, pitch: 1.12 };
+    const f = (this.view.focus = { ...from });
+    WAVE.value.set(from.x, from.z, 0);
+    town.aerial(true);
+    d.jump();
+    chime();
+    song();
+    this.caption("capBloom", { cun: pet.name });
+    let k = 0;
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / (this.still ? 3 : 7));
+      const e = ease(Math.min(1, k * 1.15));
+      for (const key of ["x", "y", "z", "dist", "yaw"] as const) f[key] = from[key] + (to[key] - from[key]) * e;
+      f.pitch = from.pitch + (to.pitch - from.pitch) * ease(Math.min(1, k * 2.4)); // ngẩng lên trước rồi mới lùi, khỏi chui vào mái nhà
+      WAVE.value.z = 5 + 58 * k ** 1.6;
+      town.dawn(ease(k));
+      return k >= 1;
+    });
+    town.mood(1, 1, true);
+    town.dim(1);
+    await wait(1700);
+    await this.fade(true);
+    WAVE.value.z = -10;
+    this.caption(null);
+    town.aerial(false);
+    town.rain.set(0, true);
+    const [x, z] = map.last.seat, n = this.writer;
+    this.scarf(n, "neck");
+    n.face = null;
+    n.place(x + 1.5, z - 0.1, 2.2);
+    this.me.pos.set(x + 1.6, 0.2, z - 1.3);
+    this.me.heading = 0.9;
+    d.place(x + 1.7, z + 1);
+    d.heading = Math.PI / 2;
+    this.view.focus = { x: x + 1.6, y: tall ? 2.5 : 1.1, z: z - 0.15, dist: tall ? 7 : 4.6, yaw: Math.PI / 2 - 0.1, pitch: 0.14 };
+    this.view.cut(Math.PI);
+    await this.fade(false);
+    this.busy = false;
+  }
+
+  /** Nhìn lá thư dựng trước cửa phòng. */
+  private doorView(reading: boolean) {
+    const [x, z] = map.last.letter;
+    this.view.focus = { x, y: reading ? 0.1 : 0.55, z, dist: this.view.cam.aspect < 1 ? 1.75 : 1.7, yaw: Math.PI - 0.12, pitch: 0.24 };
+  }
+
+  /** Về tới nhà: cả phố đợi sẵn, lá thư cuối nằm trước cửa. */
+  private async homeScene() {
+    this.begin();
+    await this.fade(true);
+    this.group();
+    this.doorView(false);
+    this.view.cut(Math.PI);
+    await this.fade(false);
+    this.caption("capLast");
+    await wait(3000);
+    this.caption(null);
+    this.busy = false;
+  }
+  /** Mọi người đứng quây trước cửa, quay mặt ra quảng trường. */
+  private group() {
+    const n = this.writer, [x, z, ry] = map.last.door.sender;
+    this.staged = true;
+    n.place(x, z, ry);
+    for (const k of this.town.npcs) if (k === n || k.id in map.last.door) k.face = ry;
+    this.me.pos.set(0.95, 0, 15.1);
+    this.me.heading = Math.PI;
+    this.dog.place(0, 14.8);
+    this.dog.heading = Math.PI;
+    this.dog.mode = "stay";
+    this.dog.hear = [0, 5];
+  }
+
+  /** Cảnh cuối: từ khung hình chung, camera lùi lên cao cho tới khi cả phố nhỏ dần. */
+  private async finaleScene() {
+    const tall = this.begin(), town = this.town, ease = (x: number) => x * x * (3 - 2 * x);
+    await this.fade(true);
+    this.group();
+    town.rain.morning(true, false, false);
+    const from = { x: -0.4, y: 1, z: 15, dist: tall ? 11.2 : 6.2, yaw: Math.PI, pitch: 0.14 };
+    const to = { x: 0, y: 0, z: tall ? -6 : -7, dist: tall ? 72 : 52, yaw: tall ? Math.PI : Math.PI / 2, pitch: 1.05 };
+    const f = (this.view.focus = { ...from });
+    this.view.cut(Math.PI);
+    await this.fade(false);
+    song();
+    await wait(2600);
+    town.aerial(true);
+    this.caption("capFinale");
+    let k = 0;
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / (this.still ? 3 : 8));
+      const e = ease(k);
+      for (const key of ["x", "y", "z", "dist", "yaw", "pitch"] as const) f[key] = from[key] + (to[key] - from[key]) * e;
+      return k >= 1;
+    });
+    await wait(1600);
+    await this.fade(true);
+    town.aerial(false);
+    this.caption(null);
+    this.staged = false;
+    town.npcs.forEach((n) => { if (n.id in map.last.door) n.face = null; });
+    this.dog.hear = null;
+    this.me.pos.set(0, 0, 12);
+    this.dog.place(1, 12.4);
+    this.view.focus = null;
+    this.view.cut(0.12);
+    await this.fade(false);
+    this.busy = false;
+  }
+
+  /** Đổi tên cún trong Cài đặt. */
+  private async rename() {
+    if (this.busy || this.view.locked || !this.store.data.dogName) return;
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const old = this.store.data.dogName, now = await nameCard(old, true, (n) => this.dog.label(n || old));
+    this.store.data.dogName = pet.name = now ?? old;
+    this.dog.label(pet.name);
+    this.store.save();
+    this.busy = false;
+    this.lock(false);
+  }
+
   /* ---------- gọi tên ---------- */
 
   private act() {
@@ -1847,7 +2230,7 @@ export class Game {
   private findNear() {
     const p = this.me.pos;
     let best: Near | null = null, d = 1.5;
-    const doors = this.area.doors.filter((d) => this.store.data.story.chapter >= (d.from ?? 1) && !(d.to === "school" && this.schoolShut) && !(this.store.data.story.chapter === 7 && this.area === this.town && d.to !== "room")); // đêm mưa các tiệm đóng cửa; cửa mở dần theo chương
+    const doors = this.area.doors.filter((d) => this.store.data.story.chapter >= (d.from ?? 1) && !(d.to === "school" && this.schoolShut) && !(this.store.data.story.chapter > 6 && this.store.data.story.chapter < 9 && this.area === this.town && d.to !== "room")); // đêm mưa các tiệm đóng cửa; cửa mở dần theo chương
     for (const o of [...this.area.npcs.filter((n) => n.shown && !n.follow), ...this.area.things, ...doors, ...(this.area.spots ?? [])]) {
       if (isThing(o) && (o.id === "fountain" || o.locked)) continue; // đài phun nước tự lên màu, không gọi tên
       const e = Math.hypot(p.x - o.x, p.z - o.z) - o.r;
@@ -1858,7 +2241,7 @@ export class Game {
     }
     if (best === this.near) return;
     this.near = best;
-    if (best instanceof Npc) {
+    if (best instanceof Npc && this.store.data.story.chapter !== 8) { // chương cuối: ai cũng im lặng soi đèn, không chào hỏi chuyện thường ngày
       const n = best;
       this.bubble(line(n.idle), () => ({ x: n.x, y: n.h, z: n.z }), false);
     } else this.hideBubble();

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ball, cyl, fadeMat, grp, put } from "../world/kit";
+import { ball, canvasTex, cyl, fadeMat, grp, put, ring, type Part } from "../world/kit";
 import { oneShoe } from "../world/props";
 import { catMake, dogMake, HEAD, HIP, person, type Person, type PersonLook } from "./models";
 
@@ -91,11 +91,26 @@ export class Npc {
   /** khách ngồi ghế: không xoay người, buồn thì cúi đầu nhìn tô súp */
   seated = false;
   happy = false;
+  /** ngồi bệt xuống đất, không ngoảnh lại */
+  low = false;
+  /** bỏ bóng đổ cho đỡ nặng máy */
+  plain = false;
+  /** ôm đồ trước ngực */
+  hug = false;
   get shown() { return this.body.g.visible; }
   set shown(on: boolean) { this.body.g.visible = on; }
   update(dt: number, t: number, p: THREE.Vector3) {
     const far = Math.hypot(p.x - this.x, p.z - this.z), near = far < 3.2, b = this.body;
-    this.shadow(far < 11 && !this.follow);
+    this.shadow(far < 11 && !this.follow && !this.plain);
+    if (this.hug) b.a1.rotation.x = b.a2.rotation.x = -1.1;
+    if (this.low) {
+      b.b.position.y = -0.2;
+      b.l1.rotation.x = b.l2.rotation.x = -1.45;
+      b.a1.rotation.x = b.a2.rotation.x = -0.9;
+      b.hd.rotation.x = 0.16;
+      if (!this.still) b.hd.rotation.z = Math.sin(t * 1.1) * 0.05;
+      return;
+    }
     if (this.seated) {
       b.b.position.y = 0.2;
       b.l1.rotation.x = b.l2.rotation.x = -1.35;
@@ -147,7 +162,7 @@ export class Npc {
     b.l2.rotation.x = -s;
     if (this.still) return;
     b.hd.rotation.z = Math.sin(t * 1.3 + this.x) * 0.05;
-    if (this.follow) { b.a2.rotation.z = turn(b.a2.rotation.z, 0, dt * 6); return; }
+    if (this.follow || this.hug) { b.a2.rotation.z = turn(b.a2.rotation.z, 0, dt * 6); return; }
     b.a2.rotation.z = near ? 2.3 + Math.sin(t * 9) * 0.35 : turn(b.a2.rotation.z, 0, dt * 6);
   }
 }
@@ -189,6 +204,48 @@ export class Dog {
   get shown() { return this.body.g.visible; }
   set shown(on: boolean) { this.body.g.visible = on; }
   get pos() { return this.body.g.position; }
+
+  private tag: THREE.Mesh | null = null;
+  /** Tấm thẻ có tên, treo dưới chiếc nơ. */
+  label(name: string | null) {
+    if (this.tag?.userData.name === name) return;
+    if (this.tag) { this.tag.removeFromParent(); (this.tag.material as THREE.MeshStandardMaterial).map?.dispose(); }
+    this.tag = null;
+    if (!name) return;
+    const map = canvasTex(256, 128, (g) => {
+      g.fillStyle = "#ffe08a";
+      g.fillRect(0, 0, 256, 128);
+      g.fillStyle = "#7a3b2a";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      let size = 70;
+      do g.font = `700 ${size}px "Be Vietnam Pro","PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif`; while (g.measureText(name).width > 220 && (size -= 4) > 16);
+      g.fillText(name, 128, 68);
+    });
+    const s = new THREE.Shape(), w = 0.23, h = 0.115, r = 0.07;
+    s.absarc(w - r, h - r, r, 0, Math.PI / 2);
+    s.absarc(r - w, h - r, r, Math.PI / 2, Math.PI);
+    s.absarc(r - w, r - h, r, Math.PI, Math.PI * 1.5);
+    s.absarc(w - r, r - h, r, Math.PI * 1.5, Math.PI * 2);
+    const face = new THREE.ShapeGeometry(s, 6), p = face.attributes.position, uv = face.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + w) / (2 * w), (p.getY(i) + h) / (2 * h));
+    this.tag = new THREE.Mesh(face, new THREE.MeshStandardMaterial({ map, roughness: 0.5, side: THREE.DoubleSide }));
+    this.tag.position.set(0, 0.2 - HIP[0], 0.83 - HIP[1]);
+    this.tag.rotation.x = 0.3;
+    this.tag.userData.name = name;
+    this.tag.raycast = () => {};
+    this.body.bd.add(this.tag);
+  }
+
+  private wrapped: THREE.Mesh | null = null;
+  /** Chiếc khăn len đỏ quấn quanh người lúc còn ướt. */
+  wrap(on: boolean) {
+    if (on && !this.wrapped) this.wrapped = put(this.body.bd, "", [
+      [ball(0.4, 28, 20), "#d8343f", [0, 0.36, -0.08], [0, 0, 0], [1.16, 0.92, 1.12]],
+      ...[-0.16, 0, 0.16].map((z): Part => [ring(0.43, 0.022, 32), "#ef7a80", [0, 0.36, z - 0.08], [0, 0, 0], [1.06, 0.85, 1]]),
+    ]);
+    if (this.wrapped) this.wrapped.visible = on;
+  }
 
   /** Lông vàng dần theo chương: chương 1 gần xám, chương 8 vàng óng. */
   coat(chapter: number) { this.mat.userData.sat.value = Math.min(1, chapter / 8); }
