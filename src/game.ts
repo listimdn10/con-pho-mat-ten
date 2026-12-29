@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook } from "./actors/cast";
+import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
 import { CHAPTERS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
 import { review, type Store } from "./systems/store";
@@ -13,12 +13,12 @@ import { $, ICON, button, el, say, setUiLang, soundButton, t, type Key } from ".
 import { Panels, fillLine, meaningLang } from "./ui/panels";
 import { CORNER, CafeBo, POT } from "./world/cafe";
 import type { Area, Door, Thing } from "./world/area";
-import { ball, box, fadeMat, grp, put, rbox, type Part } from "./world/kit";
+import { ball, box, fadeMat, MAT, grp, put, type Part } from "./world/kit";
 import { backpack, basket, food, oneShoe, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
 import { LINH, SonShop } from "./world/cosmetics";
 import { HoaShop } from "./world/shop";
-import { Town } from "./world/town";
+import { DARK, Town } from "./world/town";
 import { View } from "./world/view";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -195,6 +195,7 @@ export class Game {
     this.town.evening(night && this.area === this.town);
     this.town.glow(night && past("show"));
     this.town.crowd(false);
+    this.town.letter(st.chapter === 5 && night && past("show"));
     this.mood();
   }
   private dressed = new WeakMap<Npc, string>();
@@ -280,6 +281,7 @@ export class Game {
     switch (s.type) {
       case "say":
         this.setGoal("goalStory", null);
+        if (s.lines[0] === "c5_08") this.noteView(true);
         await this.talk(s.lines);
         this.view.focus = null;
         if (this.store.data.story.chapter === 1 && this.store.data.story.step === 0) await this.dogNote();
@@ -502,15 +504,25 @@ export class Game {
     s.pos.set(x, 0, z);
     s.heading = Math.PI / 2; // quay lưng về phía quảng trường
     s.body.g.visible = true;
-    this.view.focus = { x: x + 0.5, y: 1.1, z, dist: 6, yaw: -1.35 };
-    this.caption("someone");
-    await wait(900);
+
+    // cún nghe tiếng huýt sáo thì vểnh tai, quay đầu về phía góc phố
+    const d = this.dog, q = d.pos, to = Math.atan2(x - q.x, z - q.z), me = Math.atan2(this.me.pos.x - q.x, this.me.pos.z - q.z);
+    const yaw = Math.cos(to + 0.6 - me) < Math.cos(to - 0.6 - me) ? to + 0.6 : to - 0.6; // nhìn từ phía cô ấy không đứng chắn
+    this.view.focus = { x: q.x, y: 0.75, z: q.z, dist: this.view.cam.aspect < 1 ? 3.8 : 3.4, yaw, pitch: 0.14 };
+    await wait(1100);
     whistle();
-    this.dog.jump();
-    await wait(1300);
+    this.caption("perk");
+    d.hear = [x, z];
+    d.jump();
+    await wait(2200);
+    this.view.focus = { x: x + 0.5, y: 1.1, z, dist: 6, yaw: -1.35 };
+    this.view.cut(this.view.yaw);
+    this.caption("someone");
+    await wait(1500);
     this.senderGo = true;
     await this.until(() => !this.senderGo);
     s.body.g.visible = false;
+    d.hear = null;
     this.caption(null);
     this.view.focus = null;
     this.busy = false;
@@ -1062,41 +1074,65 @@ export class Game {
     const stop = this.notes(linh);
     await wait(4200);
 
-    // người gửi thư đứng cuối đám đông, chỉ thấy lưng
-    const s = this.sender;
-    s.wear({ ...LOOKS.sender, scarf: undefined });
-    s.pos.set(x + 1.3, 0, z + 6.5);
+    // khán đài tối đi, chỉ còn quầng sáng dưới chân người gửi thư đang lắc lư theo nhạc, chỉ thấy lưng
+    const s = this.sender, to: [number, number] = [x + 1.45, z + 6];
+    s.pos.set(to[0], 0.2, to[1]);
     s.heading = Math.PI;
     s.body.g.visible = true;
-    const cloth = put(s.body.a2, "", [[rbox(0.2, 1, 0.05, 0.03), LOOKS.sender.scarf, [0.1, -0.74, 0]], [box(0.2, 0.06, 0.055), "#eba0a5", [0.1, -1.15, 0]]]);
-    this.view.focus = { x: x + 0.9, y: 1.4, z: z + 5.2, dist: tall ? 6 : 5.4, yaw: 0.06, pitch: 0.2 };
+    // vật liệu riêng cho người được chiếu sáng: bù lại phần ánh sáng chung đã giảm
+    const lamp = fadeMat(1), stage = fadeMat(1);
+    const lit = (g: THREE.Object3D, m: typeof lamp) => g.traverse((o) => { if (o instanceof THREE.Mesh && o.material === MAT) o.material = m; });
+    lit(s.body.g, lamp);
+    lit(linh.body.g, stage);
+    this.view.focus = { x: x + 1.1, y: 1.2, z: z + 5, dist: tall ? 6 : 6.2, yaw: 0.06, pitch: 0.24 };
     this.caption("capScarf");
     k = 0;
     await this.animate((dt) => {
       k += dt;
+      const go = this.still ? 1 : Math.min(1, k / 1.6), e = go * go * (3 - 2 * go), beat = this.still ? 0 : Math.sin(k * 2.6);
+      town.spot(to[0], to[1], e);
+      const up = 1 / (1 - DARK * e);
+      lamp.color.setRGB(up * (1 + 0.95 * e), up * (1 + 0.65 * e), up * (1 + 0.2 * e));
+      stage.color.setScalar(up);
+      d.lit(up);
       s.animate(dt, k, false);
-      s.body.a2.rotation.z = 2.55 + Math.sin(k * 7) * 0.32;
-      cloth.rotation.z = Math.sin(k * 7 - 1) * 0.25;
-      return k > 4;
+      s.body.b.rotation.z = beat * 0.17;
+      s.body.b.position.x = beat * 0.08;
+      s.body.hd.rotation.z = beat * 0.12;
+      s.body.a1.rotation.z = -0.12 + beat * 0.12;
+      s.body.a2.rotation.z = 0.12 + beat * 0.12;
+      return k > 6;
     });
     await this.fade(true);
     stop();
+    town.spotOff();
     s.wear(LOOKS.sender);
+    lamp.dispose();
+    stage.dispose();
+    d.lit(1);
     s.body.g.visible = false;
     town.crowd(false);
     linh.act = "";
     linh.place(F.foot[0], F.foot[1], 0.9);
     linh.h = 1.95;
     this.dressLinh(linh, look, false);
-    d.place(x + 0.3, z + 5.2);
-    this.view.focus = { ...wide, y: 1.5 };
+    this.me.pos.set(x - 2.4, 0.2, z + 4.4); // đứng né khỏi khung hình lá thư
+    this.me.heading = 2.6;
+    d.place(x - 3.3, z + 4.9);
+    town.letter(true);
+    this.noteView(false);
     this.view.cut(0);
     await this.fade(false);
     this.caption("capGone");
-    await wait(2800);
-    this.caption(null);
-    this.view.focus = null;
+    await wait(3200);
+    this.caption(null); // giữ khung hình ở lá thư cho tới khi đọc xong
     this.busy = false;
+  }
+
+  /** Nhìn gần lá thư ở mép sân khấu; lúc đọc thì đẩy nó lên trên khung thư. */
+  private noteView(reading: boolean) {
+    const [x, z] = map.fest.stage;
+    this.view.focus = { x: x + 0.1, y: reading ? 0.68 : 1.3, z: z + 1.85, dist: 2.7, yaw: 0.1, pitch: 0.12 };
   }
 
   /** Nốt nhạc bay lên quanh người hát. Trả về hàm dọn dẹp. */
@@ -1362,11 +1398,16 @@ export class Game {
     if (zone !== this.lastZone) { this.lastZone = zone; this.town.shade(zone === "park"); this.hud(); }
     if (this.senderGo) {
       const s = this.sender;
-      s.pos.x += dt * 2;
+      // đi hết con hẻm rồi rẽ khuất sau góc nhà, vẫn xoay lưng để không lộ mặt trước chương 8
+      const turned = s.pos.x >= map.sender.to[0];
+      if (turned) s.pos.z -= dt * 2; else s.pos.x += dt * 2.4;
+      s.heading = turn(s.heading, turned ? 2.2 : Math.PI / 2, Math.min(1, dt * 8));
       s.animate(dt, t, true);
-      if (s.pos.x > map.sender.to[0]) this.senderGo = false;
+      if (s.pos.z < map.sender.to[1] - 3) this.senderGo = false;
     } else if (this.sender.body.g.visible && !script) this.sender.animate(dt, t, false);
     this.area.update(dt, t);
+    if (this.area === this.town) for (const o of [this.me.pos, this.dog.pos, this.sender.pos, ...this.town.npcs.map((n) => n.body.g.position)])
+      if (o.y < 0.21) o.y = this.town.floor(o.x, o.z); // cao hơn là đang ở trên sân khấu hay trên cây
     if (!this.busy && !this.view.locked) this.findNear();
     for (const c of [...this.checks]) if (c.test()) { this.checks.splice(this.checks.indexOf(c), 1); c.done(); }
 

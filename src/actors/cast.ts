@@ -149,6 +149,8 @@ export class Npc {
 
 export class Dog {
   private mat = fadeMat(0.1);
+  /** nhân độ sáng của lông, dùng khi cả cảnh tối đi */
+  lit(k: number) { this.mat.color.setScalar(k); }
   body: ReturnType<typeof dogMake>;
   heading = 0;
   /** follow: đi theo; stay: ngồi ì tại chỗ; come: đang chạy lại */
@@ -160,6 +162,9 @@ export class Dog {
   tumble = 0;
   /** ngáp: 0 tới 1 */
   yawn = 0;
+  /** vểnh tai, ngẩng đầu nghe ngóng về phía một điểm */
+  hear: [number, number] | null = null;
+  private perk = 0;
   private spot: [number, number] | null = null;
   private idle = 0;
   private phase = 0;
@@ -220,7 +225,8 @@ export class Dog {
       this.idle += dt;
       while (trail.length > 90) trail.shift();
       const look = this.mode === "stay" || this.mode === "lead" ? Math.atan2(p.x - q.x, p.z - q.z) : Math.atan2(cam.x - q.x, cam.z - q.z) - 0.35;
-      if (this.idle > 0.5) this.heading = turn(this.heading, look, Math.min(1, dt * 2.5));
+      if (this.hear) this.heading = turn(this.heading, Math.atan2(this.hear[0] - q.x, this.hear[1] - q.z), Math.min(1, dt * 7));
+      else if (this.idle > 0.5) this.heading = turn(this.heading, look, Math.min(1, dt * 2.5));
     }
 
     const b = this.body;
@@ -245,16 +251,19 @@ export class Dog {
     b.bd.position.y = low;
     b.hd.position.set(0, low + hy * Math.cos(up) + hz * Math.sin(up), HIP[1] - hy * Math.sin(up) + hz * Math.cos(up));
     b.tail.position.y = 0.573 - z * 0.2;
-    b.hd.rotation.x = -this.yawn * 0.38;
+    this.perk += ((this.hear ? 1 : 0) - this.perk) * Math.min(1, dt * 9);
+    b.hd.rotation.x = -this.yawn * 0.38 - this.perk * 0.22;
+    b.e1.rotation.z = -this.perk * 0.85;
+    b.e2.rotation.z = this.perk * 0.85;
     b.mouth.visible = this.yawn > 0.05;
     b.mouth.scale.setScalar(0.4 + this.yawn * 0.95);
     b.lids.visible = this.yawn > 0.3;
     if (this.still) return;
     const flap = moving ? Math.abs(Math.sin(this.phase)) * 0.55 : 0.04;
     b.tail.rotation.z = Math.sin(t * (moving ? 17 : 9)) * 0.55;
-    b.hd.rotation.z = moving ? 0 : Math.sin(t * 1.1) * 0.09;
-    b.e1.rotation.z = -flap;
-    b.e2.rotation.z = flap;
+    b.hd.rotation.z = moving ? 0 : Math.sin(t * 1.1) * 0.09 * (1 - this.perk) + this.perk * 0.16;
+    b.e1.rotation.z = -flap - this.perk * 0.85;
+    b.e2.rotation.z = flap + this.perk * 0.85;
   }
 }
 
@@ -298,7 +307,7 @@ export const LOOKS = {
   pupil_a: { w: "student", hair: "#8a5a3c", style: "short", top: "#8fcf9b", pants: "#4a6272", shoe: "#5b3a48" },
   pupil_b: { w: "student", hair: "#3b2a2a", style: "long", top: "#ff9db0", collar: "#fff6e8", skirt: "#e8a95c", shoe: "#e8453c" },
   pupil_c: { w: "student", hair: "#d9a05c", style: "short", top: "#8fc3e8", pants: "#6b5a7a", shoe: "#4a4a6a", glass: true },
-  sender: { w: "", hair: "#2b2430", style: "short", top: "#dcc3a1", coat: "#dcc3a1", scarf: "#d8343f", pants: "#4a3f4a", shoe: "#5b3a48" },
+  sender: { w: "", hair: "#2b2430", style: "straight", top: "#dcc3a1", coat: "#dcc3a1", scarf: "#d8343f", pants: "#4a3f4a", shoe: "#5b3a48" },
 } satisfies Record<string, PersonLook>;
 
 export const SHIRTS = [

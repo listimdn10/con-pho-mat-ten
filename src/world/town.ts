@@ -27,6 +27,9 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
   return t;
 }
 
+/** Lúc chỉ còn một quầng sáng, ánh sáng chung giảm đi chừng này. */
+export const DARK = 0.76;
+
 /** Phố nhìn từ trên: +x là đông, +z là nam. Đài phun nước ở gốc tọa độ. */
 export class Town implements Area {
   id = "town" as const;
@@ -291,7 +294,23 @@ export class Town implements Area {
     for (const k of [-1, 0, 1]) cones.push([new THREE.CylinderGeometry(0.12, 1.15, 3.7, 28, 1, true), "#ffffff", [k * 2.3, 2.95, 0.2], [0, 0, -k * 0.12]], [new THREE.CircleGeometry(1.15, 32), "#ffffff", [k * 2.5, 1.07, 0.2], [-Math.PI / 2, 0, 0]]);
     put(glow, "", cones, [0, 0, 0], 0, lit("#ffdf9a", 0.2));
     put(glow, "", halo, [0, 0, 0], 0, Object.assign(lit("#ffffff", 0.75), { vertexColors: true }));
+    // lá thư dựng ở mép sân khấu sau khi hát xong
+    this.note = grp(root, 0.1, 1.27, 1.85);
+    this.note.rotation.set(-0.3, 0.12, 0);
+    put(this.note, "", [
+      [rbox(0.62, 0.42, 0.03, 0.012), "#f2929c", [0, 0, 0]],
+      ...[-1, 1].map((k): Part => [box(0.36, 0.014, 0.008), "#c9566a", [k * 0.155, 0.1, 0.018], [0, 0, k * 0.6]]),
+      [ball(0.05, 14, 10), "#d8343f", [0, 0, 0.02], [0, 0, 0], [1, 1, 0.4]],
+    ]);
+    this.letter(false);
     this.fest(false, false);
+  }
+  private note!: THREE.Group;
+  letter(on: boolean) { this.note.visible = on; }
+  /** Mặt đất cao bao nhiêu: cỏ và lối đi trong công viên nhô lên khỏi mặt phố. */
+  floor(x: number, z: number) {
+    const slab = (x0: number, x1: number, z0: number, z1: number, h: number) => h * Math.max(0, Math.min(1, Math.min(x - x0, x1 - x, z - z0, z1 - z) / 0.25));
+    return Math.max(slab(-22, 22, -34.6, -14.6, 0.14), slab(2, 22, -34.3, -14.9, 0.2), slab(-22, -2, -34.3, -14.9, 0.2));
   }
   private festRoot!: THREE.Group;
   private glowRoot!: THREE.Group;
@@ -302,6 +321,30 @@ export class Town implements Area {
   }
   /** bật đèn sân khấu */
   glow(on: boolean) { this.glowRoot.visible = on; }
+
+  private pool: THREE.Mesh | null = null;
+  /** Khán đài tối dần (`k` từ 0 đến 1), chỉ còn quầng sáng dưới chân một người. Đèn chiếu chỉ có trên sân khấu. */
+  spot(x: number, z: number, k: number) {
+    if (!this.pool) {
+      const c = document.createElement("canvas"), g = c.getContext("2d")!;
+      c.width = c.height = 128;
+      const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      for (const [at, a] of [[0, 1], [0.45, 0.8], [0.75, 0.3], [1, 0]]) r.addColorStop(at, `rgba(255,214,140,${a})`);
+      g.fillStyle = r;
+      g.fillRect(0, 0, 128, 128);
+      this.pool = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      this.root.add(this.pool);
+    }
+    this.pool.visible = true;
+    this.pool.position.set(x, 0.23, z); // mặt cỏ công viên cao 0,2
+    (this.pool.material as THREE.MeshBasicMaterial).opacity = k * 0.9;
+    this.hemi.intensity = 0.8 * Math.PI * (1 - DARK * k);
+    this.sun.intensity = 0.5 * Math.PI * (1 - DARK * k);
+  }
+  spotOff() {
+    if (this.pool) this.pool.visible = false;
+    this.evening(true);
+  }
 
   /** Trời tối dần về đêm hội. */
   evening(on: boolean) {
@@ -319,7 +362,7 @@ export class Town implements Area {
     if (on && !this.crowds.length) {
       const seats: [keyof typeof LOOKS, number, number][] = [["hoa", -3.3, 4.6], ["pupil_a", -2.3, 4.3], ["bo", 2.9, 5], ["pupil_b", 1.7, 4.4], ["teacher", -2.9, 5.9], ["pupil_c", 3.9, 4.4], ["guest_c", -4.3, 5.5], ["seller_onion", 0.3, 5.9]];
       for (const k of [0, 1]) {
-        const g = grp(this.root, map.fest.stage[0], 0, map.fest.stage[1]);
+        const g = grp(this.root, map.fest.stage[0], 0.2, map.fest.stage[1]);
         seats.forEach(([id, x, z], i) => {
           if (i % 2 !== k) return;
           const p = person(g, LOOKS[id]);
@@ -519,7 +562,7 @@ export class Town implements Area {
     far.value += Math.sign(this.farGoal - far.value) * Math.min(Math.abs(this.farGoal - far.value), dt * 0.4);
     this.square.userData.sat.value = this.paveMat.userData.sat.value = s.now;
     this.signs.forEach((x) => (x.mat.userData.sat.value = far.value));
-    if (!this.still) this.crowds.forEach((g, i) => (g.position.y = g.visible ? Math.abs(Math.sin(t * 4.3 + i * 1.5)) * 0.05 : 0));
+    if (!this.still) this.crowds.forEach((g, i) => (g.position.y = g.visible ? 0.2 + Math.abs(Math.sin(t * 4.3 + i * 1.5)) * 0.05 : 0));
     if (this.drops.visible) {
       for (let i = 0; i < 132; i++) {
         const top = i < 44, n = top ? 8 : 22, a = ((i % n) / n) * Math.PI * 2 + (top ? 0 : 0.1);

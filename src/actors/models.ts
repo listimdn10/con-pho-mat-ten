@@ -5,7 +5,7 @@ import { bowParts } from "../world/props";
 export interface PersonLook {
   w: string;
   hair: string;
-  style: "long" | "short" | "bun" | "braid" | "cook";
+  style: "long" | "short" | "bun" | "braid" | "cook" | "straight";
   top: string;
   shoe: string;
   collar?: string;
@@ -123,7 +123,14 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
       [ball(0.02), mix(o.coat, "#000000", 0.35), [0, 0.5, 0.262]],
       [ball(0.02), mix(o.coat, "#000000", 0.35), [0, 0.36, 0.285]],
     ]);
-  if (o.scarf)
+  if (o.scarf && o.style == "straight")
+    // khăn quàng ra ngoài tóc
+    put(b, o.w, [
+      [ring(0.37, 0.085, 30), o.scarf, [0, 0.79, -0.09], [1.5708, 0, 0], [1.05, 1, 1.15]],
+      [rbox(0.15, 0.46, 0.06, 0.04), o.scarf, [-0.13, 0.53, -0.52], [0.06, 0, 0.08]],
+      [rbox(0.15, 0.05, 0.065, 0.02), mix(o.scarf, "#ffffff", 0.45), [-0.147, 0.35, -0.53], [0.06, 0, 0.08]],
+    ]);
+  else if (o.scarf)
     put(b, o.w, [
       [ring(0.2, 0.09, 24), o.scarf, [0, 0.77, -0.02], [1.5708, 0, 0]],
       [rbox(0.13, 0.42, 0.06, 0.04), o.scarf, [-0.1, 0.52, -0.27], [0.16, 0, 0.08]],
@@ -206,6 +213,16 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
       [caps(0.085, 0.2), h, [-0.37, -0.12, 0.02]],
       [caps(0.085, 0.2), h, [0.37, -0.12, 0.02]],
     );
+  if (o.style == "straight") {
+    // tóc dài thẳng ngang lưng, cài nơ nhỏ: nhân vật này chủ yếu được nhìn từ phía sau
+    H.push([ball(0.4, 22, 16), h, [0, -0.1, -0.12], [0, 0, 0], [1.06, 0.95, 0.78]]);
+    for (let i = -5; i <= 5; i++) {
+      const a = i * 0.36;
+      H.push([caps(0.1, 0.62 - Math.abs(i) * 0.03), i % 2 ? mix(h, "#ffffff", 0.06) : h, [Math.sin(a) * 0.36, -0.36 + Math.abs(i) * 0.015, -Math.cos(a) * 0.33 - 0.04], [Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05]]);
+    }
+    for (const s of [-1, 1]) H.push([ball(0.1, 14, 10), "#e8505a", [s * 0.1, 0.16, -0.46], [0, 0, -s * 0.35], [1.05, 0.72, 0.42]]);
+    H.push([ball(0.045, 12, 8), "#b8303c", [0, 0.16, -0.49]]);
+  }
   if (o.style == "bun")
     H.push(
       [ball(0.17), h2, [0, 0.52, -0.1]],

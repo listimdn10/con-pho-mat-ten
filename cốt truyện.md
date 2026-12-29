@@ -26,7 +26,7 @@
 | Dì Hoa | Tạp dề hoa, thước dây trên cổ | Chủ tiệm quần áo, nói nhiều, khen ai cũng đẹp |
 | Chú Bo | To con, ria mép | Chủ quán ăn, mặt dữ nhưng hay cho thêm đồ ăn |
 | Linh | Tóc bím, ôm sách | Bạn cùng lớp, nhút nhát, mê son và trang sức |
-| Người gửi thư | Chỉ thấy lưng và chiếc khăn len | Nữ, xưng chị và gọi cô ấy là em; lộ diện ở chương 8 |
+| Người gửi thư | Tóc đen dài ngang lưng, nơ đỏ nhỏ; chỉ thấy lưng và chiếc khăn len | Nữ, xưng chị và gọi cô ấy là em; lộ diện ở chương 8 |
 
 Lông cún lúc đầu phai nhạt, mỗi chương vàng lên một chút, đến khi cún có tên thì vàng óng. Đây là thanh tiến độ của cả truyện.
 
@@ -164,7 +164,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 5. Linh bật cười, hết run và cất tiếng hát.
 
 **Khoảnh khắc chính:** đèn sân khấu bật sáng, cả khu công viên lên màu.\
-**Bóng người gửi thư:** trong đám đông có người giơ chiếc khăn len lên vẫy. Hát xong, người ấy đã đi, để lại lá thư c5_08 trên bậc sân khấu.
+**Bóng người gửi thư:** lúc Linh hát, khán đài tối đi, chỉ còn quầng sáng dưới chân một người quàng khăn đỏ, đứng quay lưng, lắc lư theo điệu nhạc. Đèn chiếu chỉ có trên sân khấu. Hát xong, người ấy đã đi, để lại lá thư c5_08 ở mép sân khấu.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |
