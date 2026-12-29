@@ -55,6 +55,7 @@ button:disabled { cursor: default; opacity: .55; }
 #bubble.letter { left: 50%; top: 50%; translate: -50% -50%; padding: 26px 28px; text-align: center; background: #fffdf6; }
 #bubble.letter p:not(.vmsg) { font-size: 24px; margin: 10px 0; }
 #bubble.letter .row { justify-content: center; }
+#bubble.note { left: 50%; top: auto; bottom: calc(var(--b) + 24px); translate: -50% 0; text-align: center; }
 .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .row .big { flex: 1; min-height: 44px; }
 #caption { position: fixed; left: 50%; bottom: calc(var(--b) + 24px); translate: -50% 0; width: max-content; max-width: 88vw; padding: 12px 20px; font-weight: 600; }

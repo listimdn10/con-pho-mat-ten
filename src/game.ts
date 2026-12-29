@@ -241,7 +241,9 @@ export class Game {
     switch (s.type) {
       case "say":
         this.setGoal("goalStory", null);
-        return this.talk(s.lines);
+        await this.talk(s.lines);
+        if (this.store.data.story.chapter === 1 && this.store.data.story.step === 0) await this.dogNote();
+        return;
       case "name": {
         if (this.store.data.story.colored.includes(s.object)) return;
         return this.reach(area, () => {
@@ -409,6 +411,25 @@ export class Game {
         this.hideBubble();
         resolve();
       });
+    });
+  }
+
+  /** Lần đầu gặp cún: nói trước vì sao lông nó phai, kẻo tưởng là lỗi. */
+  private dogNote() {
+    this.busy = true;
+    this.lock(true);
+    return new Promise<void>((resolve) => {
+      const b = $("bubble"), row = el("div", "", "row");
+      row.append(button(t("next"), () => {
+        this.hideBubble();
+        this.busy = false;
+        resolve();
+      }, "big"));
+      b.replaceChildren(el("p", t("dogNote")), row);
+      b.className = "card note";
+      b.style.transform = "";
+      b.hidden = false;
+      this.bubbleAt = null; // nằm cố định phía dưới, không che cún
     });
   }
 

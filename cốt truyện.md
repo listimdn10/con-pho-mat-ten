@@ -56,7 +56,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 
 **Đường đi:** trước cửa phòng → quảng trường. Chưa vào bên trong phòng cho tới chương 6.
 
-1. Cô ấy đứng ngoài cửa phòng. Cún ngồi phịch trước thềm, nhả lá thư xuống chân cô.
+1. Cô ấy đứng ngoài cửa phòng. Cún ngồi phịch trước thềm, nhả lá thư xuống chân cô. Game nói luôn: cún màu vàng, nhưng phải tới khi gặp được người đó thì nó mới hiện hết màu.
 2. Cô ấy đi theo cún ra quảng trường xám xịt, ghé hỏi dì Hoa và chú Bo xem cún của ai.
 3. Trên đường, cô ấy gọi tên cái cây, cái ghế, bông hoa. Từng món lên màu.
 4. Cún ngồi ì giữa đường. Cô ấy phải gọi “Lại đây!” thì nó mới lạch bạch chạy tới.
