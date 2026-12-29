@@ -3,9 +3,9 @@ import type { Npc } from "../actors/cast";
 import type { AreaId } from "../systems/types";
 import type { FadeMaterial } from "./kit";
 
-export interface Thing { id: string; word: string; zone: Zone; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number }
-export type Zone = "square" | "park" | "shop_hoa";
-export interface Door { door: true; to: AreaId; x: number; z: number; r: number }
+export interface Thing { id: string; word: string; zone: Zone; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number; /** chưa tới lúc gọi tên */ locked?: boolean }
+export type Zone = "square" | "park" | "market" | "shop_hoa" | "cafe_bo";
+export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; x: number; z: number; r: number }
 
 /** Một nơi đi lại được: phố, hoặc một cảnh bên trong tải khi mở cửa. */
 export interface Area {
@@ -15,10 +15,10 @@ export interface Area {
   things: Thing[];
   npcs: Npc[];
   doors: Door[];
-  /** chỗ đứng khi vừa bước vào */
+  /** chỗ đứng khi vừa bước vào; ngoài phố thì tùy cửa vừa ra */
   entry: [number, number];
   free(x: number, z: number, pad?: number): boolean;
-  zone(z: number): Zone;
+  zone(z: number, x: number): Zone;
   /** giữ camera trong khoảng nhìn được; p là chỗ cô ấy đứng */
   clamp(cam: THREE.Vector3, p: THREE.Vector3): void;
   color(id: string, instant?: boolean): void;

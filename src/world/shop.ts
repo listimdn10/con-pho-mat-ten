@@ -1,41 +1,17 @@
 import * as THREE from "three";
 import { LOOKS, Npc } from "../actors/cast";
-import { colorThing, fadeThings, type Area, type Door, type Thing } from "./area";
 import { ball, box, cyl, fadeMat, grp, merge, put, rbox, ring, type Part } from "./kit";
 import * as P from "./props";
+import { Room } from "./room";
 
-const W = 5.4, D = 4.2; // nửa chiều rộng, nửa chiều sâu
-
-/** Bên trong tiệm dì Hoa. Tường chỉ thấy từ phía trong, nên camera đứng ngoài vẫn nhìn vào được. */
-export class HoaShop implements Area {
+/** Bên trong tiệm dì Hoa. */
+export class HoaShop extends Room {
   id = "shop_hoa" as const;
-  root = new THREE.Group();
-  ground: THREE.Mesh;
-  things: Thing[] = [];
-  npcs: Npc[];
-  doors: Door[] = [{ door: true, to: "town", x: 0, z: D - 0.3, r: 0 }];
-  entry: [number, number] = [0, D - 1.5];
   private pawsMesh: THREE.Mesh;
-  private solids: [number, number, number][] = [];
 
   constructor(scene: THREE.Scene, still: boolean) {
-    scene.add(this.root);
-    const mat = fadeMat(1), wall = fadeMat(1, { side: THREE.FrontSide }), r = grp(this.root);
-    this.ground = put(this.root, "", [[box(W * 2, 0.1, D * 2), "#e2b98f", [0, -0.05, 0]]], [0, 0, 0], 2);
-    const side = (w: number, x: number, z: number, ry: number) =>
-      put(this.root, "", [
-        [new THREE.PlaneGeometry(w, 3.6), "#fbe3d0", [0, 1.8, 0]],
-        [new THREE.PlaneGeometry(w, 0.9), "#7fb9ac", [0, 0.45, 0.01]],
-        [new THREE.PlaneGeometry(w, 0.09), "#fff6e8", [0, 0.93, 0.02]],
-        [new THREE.PlaneGeometry(w, 0.16), "#fff6e8", [0, 3.5, 0.02]],
-      ], [x, 0, z], 2, wall).rotation.set(0, ry, 0);
-    side(W * 2, 0, -D, 0);
-    side(D * 2, -W, 0, Math.PI / 2);
-    side(D * 2, W, 0, -Math.PI / 2);
-    side(W * 2, 0, D, Math.PI);
-    const planks: Part[] = [];
-    for (let i = 1; i < 14; i++) planks.push([box(0.02, 0.012, D * 2), "#c99c70", [-W + i * ((W * 2) / 14), 0.004, 0]]);
-    put(r, "", planks, [0, 0, 0], 2);
+    super(scene, 5.4, 4.2, { floor: "#e2b98f", plank: "#c99c70", wall: "#fbe3d0", panel: "#7fb9ac" });
+    const r = this.fixed, D = this.D;
     put(r, "", [
       [cyl(1.7, 1.7, 0.03, 48), "#f6b8a8", [0, 0.012, 0.9]],
       [cyl(1.4, 1.4, 0.034, 48), "#fff1df", [0, 0.014, 0.9]],
@@ -91,7 +67,7 @@ export class HoaShop implements Area {
     P.slippers(on(0.16, -1.2), [0, 0, 0]);
     P.sneakers(on(0.16, 0.5), [0, 0, 0]);
     this.solids.push([4.8, -1.7, 0.6], [4.8, -0.9, 0.6], [4.8, -0.1, 0.6], [4.8, 0.8, 0.6]);
-    merge(r, mat);
+    merge(r, this.tone);
 
     const shoeMat = fadeMat(0), g = grp(this.root, 4.62, 0.76, -0.4);
     g.rotation.y = -Math.PI / 2;
@@ -105,18 +81,4 @@ export class HoaShop implements Area {
   }
 
   paws(on: boolean) { this.pawsMesh.visible = on; }
-  zone() { return "shop_hoa" as const; }
-  free(x: number, z: number, pad = 0.38) {
-    return Math.abs(x) < W - 0.45 && z > -D + 0.5 && z < D - 0.4 && !(z < -1.4 && Math.abs(x) < 2.5) && this.solids.every((c) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad);
-  }
-  clamp(cam: THREE.Vector3) { cam.y = Math.min(cam.y, 5.5); }
-  color(id: string, instant = false) { colorThing(this.things.find((t) => t.id === id), instant); }
-  update(dt: number) { fadeThings(this.things, dt); }
-  dispose() {
-    this.root.removeFromParent();
-    const mats = new Set<THREE.Material>();
-    this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); mats.add(o.material as THREE.Material); } });
-    // vật liệu dùng chung (MAT) sẽ tự được nạp lại khi cần
-    mats.forEach((m) => m.dispose());
-  }
 }

@@ -600,3 +600,88 @@ export function paws(parent: O, points: number[][]) {
   }
   return put(parent, "", p, [0, 0, 0], 2);
 }
+
+/* ---------- chợ ---------- */
+
+export const onion = (parent: O, pos: V3, s = 1, mat?: THREE.Material) =>
+  put(parent, "onion", onionParts(s), pos, 3, mat);
+const onionParts = (s: number, at: V3 = [0, 0, 0]): Part[] => [
+  [ball(0.15 * s, 14, 10), "#dd9a55", [at[0], at[1] + 0.13 * s, at[2]], [0, 0, 0], [1, 0.88, 1]],
+  [new THREE.ConeGeometry(0.055 * s, 0.13 * s, 8), "#c98343", [at[0], at[1] + 0.3 * s, at[2]]],
+  [ring(0.146 * s, 0.006 * s, 18), "#b9713a", [at[0], at[1] + 0.13 * s, at[2]], [0, 0.6, 0], [1, 0.88, 1]],
+  [ring(0.146 * s, 0.006 * s, 18), "#b9713a", [at[0], at[1] + 0.13 * s, at[2]], [0, 2.1, 0], [1, 0.88, 1]],
+];
+
+const carrotParts = (s: number, at: V3 = [0, 0, 0], ry = 0): Part[] => {
+  const c = Math.cos(ry), n = Math.sin(ry), on = (d: number, y: number): V3 => [at[0] + n * d * s, at[1] + y * s, at[2] + c * d * s];
+  return [
+    [new THREE.ConeGeometry(0.085 * s, 0.46 * s, 12), "#f0813a", on(0, 0.085), [Math.PI / 2, 0, -ry]],
+    ...[-0.35, 0, 0.35].map((a): Part => [caps(0.022 * s, 0.16 * s), "#5aa94e", on(-0.3, 0.11), [Math.PI / 2, 0, -ry + a]]),
+  ];
+};
+export const carrot = (parent: O, pos: V3, s = 1, mat?: THREE.Material) => put(parent, "carrot", carrotParts(s), pos, 3, mat);
+
+export const salt = (parent: O, pos: V3, s = 1, mat?: THREE.Material) =>
+  put(parent, "salt", [
+    [cyl(0.12 * s, 0.13 * s, 0.26 * s, 18), "#f4fbff", [0, 0.13 * s, 0]],
+    [cyl(0.13 * s, 0.13 * s, 0.07 * s, 18), "#4a90c8", [0, 0.29 * s, 0]],
+    [cyl(0.134 * s, 0.14 * s, 0.1 * s, 18), "#8cc4ea", [0, 0.12 * s, 0]],
+  ], pos, 3, mat);
+
+/** Món bày trên sạp: một đống đủ lớn để thấy từ xa. */
+export function goods(parent: O, id: string, mat: THREE.Material) {
+  const crate: Part[] = [[rbox(1.15, 0.2, 0.62, 0.04), "#c98f62", [0, 0.1, 0]]];
+  put(parent, "", crate);
+  if (id === "onion") {
+    const p: Part[] = [];
+    for (let i = 0; i < 8; i++) p.push(...onionParts(0.95, [-0.38 + (i % 4) * 0.255, 0.17, i < 4 ? 0.13 : -0.13]));
+    for (const x of [-0.25, 0, 0.25]) p.push(...onionParts(0.95, [x, 0.37, 0]));
+    put(parent, "onion", p, [0, 0, 0], 3, mat);
+  } else if (id === "carrot") {
+    const p: Part[] = [];
+    for (let i = 0; i < 6; i++) p.push(...carrotParts(1.15, [-0.42 + i * 0.168, 0.19, (i % 2) * 0.05], (i % 3) * 0.12 - 0.1));
+    for (let i = 0; i < 4; i++) p.push(...carrotParts(1.15, [-0.27 + i * 0.18, 0.33, 0.03], 0.15 - i * 0.1));
+    put(parent, "carrot", p, [0, 0, 0], 3, mat);
+  } else {
+    put(parent, "salt", [[lathe([[0.44, 0], [0.3, 0.14], [0.13, 0.27], [0.01, 0.31]], 22), "#fbfdff", [-0.17, 0.19, 0], [0, 0, 0], [0.8, 1, 0.62]]], [0, 0, 0], 3, mat);
+    for (const z of [-0.13, 0.15]) salt(parent, [0.38, 0.19, z], 0.95, mat);
+  }
+}
+
+/** Sạp chợ, mặt bán quay về +z; người bán đứng phía sau. */
+export function stall(parent: O, awn: string) {
+  put(parent, "", [
+    [rbox(2.2, 0.84, 0.8, 0.06), "#d9a878", [0, 0.42, 0]],
+    [rbox(2.36, 0.08, 0.94, 0.04), "#fff1df", [0, 0.88, 0]],
+    ...[-0.7, 0, 0.7].map((x): Part => [rbox(0.6, 0.6, 0.04, 0.03), "#c98f62", [x, 0.42, 0.4]]),
+    ...[[-1.08, 0.42], [1.08, 0.42], [-1.08, -1.2], [1.08, -1.2]].map(([x, z]): Part => [cyl(0.045, 0.045, 2.6, 10), "#a9714b", [x, 1.3, z]]),
+  ]);
+  const p: Part[] = [];
+  for (let i = 0; i < 6; i++) {
+    const x = -1.05 + i * 0.42, c = i % 2 ? "#fffaf2" : awn;
+    p.push([box(0.42, 0.06, 2.1), c, [x, 2.68, -0.35], [0.16, 0, 0]], [cyl(0.21, 0.21, 0.06, 14), c, [x, 2.5, 0.68], [Math.PI / 2, 0, 0]]);
+  }
+  put(parent, "awning", p);
+}
+
+const loaf = (parent: O, pos: V3) => put(parent, "bread", [
+  [caps(0.13, 0.42), "#dda25c", [0, 0.13, 0], [Math.PI / 2, 0, 0.4]],
+  ...[-0.13, 0, 0.13].map((z): Part => [box(0.18, 0.02, 0.04), "#f8dca8", [-z * 0.4, 0.255, z]]),
+], pos);
+const bowl = (parent: O, pos: V3) => put(parent, "", [
+  [lathe([[0.02, 0], [0.12, 0.01], [0.22, 0.13], [0.2, 0.13], [0.1, 0.03], [0.02, 0.03]], 22), "#ffffff"],
+  [cyl(0.18, 0.17, 0.02, 20), "#c9c3bb", [0, 0.1, 0]], // súp chưa có tên nên vẫn xám
+], pos);
+const FOOD = { onion, carrot, salt, bread: loaf, bowl };
+export type Food = "onion" | "carrot" | "salt";
+export const food = (parent: O, id: keyof typeof FOOD, pos: V3, s = 1) => FOOD[id](parent, pos, s);
+
+/** Giỏ đi chợ, đựng những món đã mua. */
+export function basket(parent: O, items: Food[]) {
+  put(parent, "", [
+    [lathe([[0.02, 0], [0.15, 0.01], [0.21, 0.18], [0.19, 0.18], [0.13, 0.03], [0.02, 0.03]], 20), "#d9a05c"],
+    [ring(0.2, 0.02, 24), "#b97f42", [0, 0.18, 0], [Math.PI / 2, 0, 0]],
+    [ring(0.19, 0.016, 20, Math.PI), "#b97f42", [0, 0.17, 0]],
+  ]);
+  items.forEach((id, i) => food(parent, id, [[-0.08, 0.08, 0][i], 0.08, [0.03, 0.02, -0.09][i]], 0.62));
+}

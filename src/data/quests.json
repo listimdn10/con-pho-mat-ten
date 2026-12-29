@@ -37,5 +37,23 @@
       { "type": "choose", "area": "shop_hoa", "choice": "shirt" },
       { "type": "say", "area": "shop_hoa", "lines": ["c2_07"] }
     ]
+  },
+  {
+    "id": "ch3",
+    "chapter": 3,
+    "steps": [
+      {"type": "talk", "area": "cafe_bo", "npc": "bo", "lines": ["c3_01", "c3_02"]},
+      {"type": "name", "object": "onion"},
+      {"type": "buy", "stall": "onion", "line": "c3_03", "reply": [], "price": 5},
+      {"type": "name", "object": "carrot"},
+      {"type": "buy", "stall": "carrot", "line": "c3_04", "reply": ["c3_05"], "price": 10},
+      {"type": "name", "object": "salt"},
+      {"type": "buy", "stall": "salt", "line": "c3_04", "known": true, "reply": ["c3_10"], "price": 20, "bargain": {"line": "c3_06", "reply": ["c3_11"], "price": 10}},
+      {"type": "event", "area": "cafe_bo", "event": "cook"},
+      {"type": "name", "area": "cafe_bo", "object": "soup"},
+      {"type": "talk", "area": "cafe_bo", "npc": "bo", "lines": ["c3_07"]},
+      {"type": "event", "area": "cafe_bo", "event": "corner"},
+      {"type": "say", "area": "cafe_bo", "lines": ["c3_08"]}
+    ]
   }
 ]

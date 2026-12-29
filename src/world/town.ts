@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import map from "../data/map.json";
 import { LOOKS, Npc } from "../actors/cast";
-import type { Learn } from "../systems/types";
+import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
 import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part } from "./kit";
 import * as P from "./props";
@@ -30,7 +30,7 @@ export class Town implements Area {
   id = "town" as const;
   root = new THREE.Group();
   npcs: Npc[];
-  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as "shop_hoa", x: d.x, z: d.z, r: 0 }));
+  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as AreaId, from: d.from, x: d.x, z: d.z, r: 0 }));
   entry: [number, number] = [-13.2, -3.1];
   gateOpen = false;
   private gate: THREE.Group[] = [];
@@ -79,6 +79,7 @@ export class Town implements Area {
     this.street();
     this.makeThings();
     this.palms = this.makePalms();
+    this.stalls = this.makeMarket();
     this.drops = this.makeDrops();
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
@@ -90,6 +91,8 @@ export class Town implements Area {
     this.pawsMesh = P.paws(this.root, map.paws);
     this.pawsMesh.visible = false;
     this.npcs = map.npcs.map((n) => new Npc(this.root, LOOKS[n.id as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, still));
+    for (const s of map.market.stalls) this.npcs.push(new Npc(this.root, LOOKS[`seller_${s.id as "onion"}`], `seller_${s.id}`, s.x + 0.85, s.z, -Math.PI / 2, 1.95, "idle_market", still));
+    this.market(false);
   }
 
   private light() {
@@ -223,6 +226,29 @@ export class Town implements Area {
     }
   }
 
+  /** Chợ phiên trước quán chú Bo, chỉ họp từ chương 3. */
+  private makeMarket() {
+    const root = grp(this.root), fixed = grp(root);
+    for (const s of map.market.stalls) {
+      const st = grp(fixed, s.x, 0, s.z), g = grp(root, s.x - 0.1, 0.92, s.z), mat = fadeMat(0);
+      st.rotation.y = g.rotation.y = -Math.PI / 2;
+      P.stall(st, s.awning);
+      P.goods(g, s.id, mat);
+      g.traverse((o) => { o.userData.thing = s.id; });
+      this.things.push({ id: s.id, word: s.id, zone: "market", x: s.x - 0.2, z: s.z, r: 0.9, h: 1.7, mats: [mat], on: false, t: 0 });
+      this.stallSolids.push([s.x, s.z - 0.7, 0.55], [s.x, s.z, 0.55], [s.x, s.z + 0.7, 0.55]);
+    }
+    merge(fixed, this.square);
+    return root;
+  }
+  market(open: boolean) {
+    this.stalls.visible = open;
+    this.things.forEach((t) => t.zone === "market" && (t.locked = !open));
+    this.npcs.forEach((n) => n.id.startsWith("seller_") && (n.shown = open));
+  }
+  private stalls: THREE.Group;
+  private stallSolids: [number, number, number][] = [];
+
   private makePalms() {
     const root = grp(this.root);
     for (const [x, z, s] of map.palms) P.palm(grp(root, x, 0, z), s).rotation.y = rnd() * 6;
@@ -307,11 +333,14 @@ export class Town implements Area {
     if (!inside(map.bounds) && !(this.gateOpen && (inside(map.gate) || inside(map.park)))) return false;
     const clear = (c: [number, number, number]) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad;
     if (this.palms.visible && !map.palms.every(([px, pz]) => clear([px, pz, 0.25]))) return false; // cây cọ chỉ có khi học tiếng Bồ
-    return this.solids.every(clear) && this.parkSolids.every(clear) && this.npcs.every((n) => !n.shown || clear([n.x, n.z, n.r]));
+    return this.solids.every(clear) && (!this.stalls.visible || this.stallSolids.every(clear)) && this.parkSolids.every(clear) && this.npcs.every((n) => !n.shown || clear([n.x, n.z, n.r]));
   }
   private parkSolids: [number, number, number][] = [];
 
-  zone(z: number): Zone { return z < -13.4 ? "park" : "square"; }
+  zone(z: number, x: number): Zone {
+    const m = map.market.zone;
+    return z < -13.4 ? "park" : this.stalls.visible && x > m.x0 && z > m.z0 && z < m.z1 ? "market" : "square";
+  }
 
   clamp(cam: THREE.Vector3, p: THREE.Vector3) {
     // sát mặt tiền thì trượt sang bên cho khỏi chui vào mái hiên, vẫn giữ khoảng cách
@@ -326,10 +355,33 @@ export class Town implements Area {
     cam.y += Math.min(3, Math.abs(cam.z - z) * 0.6);
     cam.x = x;
     cam.z = z;
+    this.dodge(cam, p);
     // cột và cánh cổng nằm giữa camera với nhân vật thì tạm ẩn
     const k = (-13.4 - p.z) / (cam.z - p.z || 1e-6), cross = p.x + (cam.x - p.x) * k;
     this.posts.forEach((m, i) => (m.visible = this.gate[i].visible = !(k > 0 && k < 1.15 && Math.abs(cross - m.position.x) < 1)));
   }
+
+  /** Tán cây hay mái sạp chắn giữa camera và cô ấy thì kéo camera lại gần, đứng trước vật chắn. */
+  private dodge(cam: THREE.Vector3, p: THREE.Vector3) {
+    const dx = cam.x - p.x, dy = cam.y - 1.35, dz = cam.z - p.z, L = Math.hypot(dx, dy, dz);
+    let best = L;
+    for (const [x, y, z, r, market] of this.covers) {
+      if (market && !this.stalls.visible) continue;
+      const ox = p.x - x, oy = 1.35 - y, oz = p.z - z, c = ox * ox + oy * oy + oz * oz - r * r;
+      if (c <= 0) continue; // cô ấy đang đứng ngay bên dưới
+      const b = (ox * dx + oy * dy + oz * dz) / L, h = b * b - c;
+      if (h > 0 && -b - Math.sqrt(h) > 0) best = Math.min(best, -b - Math.sqrt(h));
+    }
+    if (best >= L) return;
+    const k = Math.max(2.6, best - 0.15) / L;
+    if (k < 1) cam.set(p.x + dx * k, 1.35 + dy * k, p.z + dz * k);
+  }
+  /** những khối che tầm nhìn: [x, y, z, bán kính, chỉ có khi họp chợ] */
+  private covers: [number, number, number, number, boolean?][] = [
+    ...[...map.trees, ...map.parkTrees, [map.things[0].x, map.things[0].z, 1], [...map.catTree, 1.15]].map(([x, z, s]): [number, number, number, number] => [x, 3.4 * s, z, 1.95 * s]),
+    [map.cafe[0], 3.05, map.cafe[1], 1.6],
+    ...map.market.stalls.flatMap((s) => [-0.75, 0.75].map((d): [number, number, number, number, boolean] => [s.x - 0.1, 2.6, s.z + d, 0.95, true])),
+  ];
 
   openGate(on: boolean, instant = false) {
     this.gateOpen = on;

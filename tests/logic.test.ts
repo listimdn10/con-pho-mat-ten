@@ -99,10 +99,14 @@ describe("chấm giọng nói", () => {
 
 describe("nội dung", () => {
   it("mọi mã trong nhiệm vụ đều tồn tại", () => {
-    const things = [...map.things.map((t) => t.id), "shoe_left"], npcs = map.npcs.map((n) => n.id);
+    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", ...map.market.stalls.map((s) => s.id)], npcs = map.npcs.map((n) => n.id);
     for (const c of CHAPTERS) for (const s of c.steps) {
       if (s.type === "say" || s.type === "talk") s.lines.forEach(line);
       if (s.type === "speak") line(s.line);
+      if (s.type === "buy") {
+        [s.line, ...s.reply, ...(s.bargain ? [s.bargain.line, ...s.bargain.reply] : [])].forEach(line);
+        expect(map.market.stalls.map((x) => x.id)).toContain(s.stall);
+      }
       if (s.type === "talk") expect(npcs).toContain(s.npc);
       if (s.type === "name") { expect(things).toContain(s.object); word(s.object === "shoe_left" ? "shoe" : s.object); }
       if (s.type === "follow") expect(Object.keys(map.trails)).toContain(s.trail);

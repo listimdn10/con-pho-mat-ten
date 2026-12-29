@@ -49,10 +49,22 @@ export class Npc {
   private home: number;
   /** đang cuống lên chạy qua chạy lại */
   worried = false;
+  /** khách ngồi ghế: không xoay người, buồn thì cúi đầu nhìn tô súp */
+  seated = false;
+  happy = false;
   get shown() { return this.body.g.visible; }
   set shown(on: boolean) { this.body.g.visible = on; }
   update(dt: number, t: number, p: THREE.Vector3) {
     const near = Math.hypot(p.x - this.x, p.z - this.z) < 3.2, b = this.body;
+    if (this.seated) {
+      b.b.position.y = 0.2;
+      b.l1.rotation.x = b.l2.rotation.x = -1.35;
+      const side = near ? Math.max(-0.7, Math.min(0.7, turn(0, Math.atan2(p.x - this.x, p.z - this.z) - this.ry, 1))) : 0;
+      b.hd.rotation.y += (side - b.hd.rotation.y) * Math.min(1, dt * 4);
+      b.hd.rotation.x += ((this.happy ? 0 : near ? 0.15 : 0.38) - b.hd.rotation.x) * Math.min(1, dt * 4);
+      if (!this.still) b.hd.rotation.z = this.happy ? Math.sin(t * 3 + this.x) * 0.1 : 0;
+      return;
+    }
     b.g.rotation.y = turn(b.g.rotation.y, near ? Math.atan2(p.x - this.x, p.z - this.z) : this.ry, dt * 4);
     const run = this.worried && !near && !this.still;
     if (run) {
@@ -180,6 +192,12 @@ export const LOOKS = {
   girl: { w: "girl", topWord: "shirt", hair: "#7a4a3a", style: "long", top: "#fff4e8", collar: "#f2607d", skirt: "#f2607d", shoe: "#e8453c", bow: "#ffd257" },
   hoa: { w: "seller", hair: "#4d3a55", style: "bun", top: "#2f9aa0", apron: "#e84f6e", pants: "#4a4a6a", shoe: "#a77bd0" },
   bo: { w: "cook", hair: "#4a342c", style: "cook", top: "#fffaf4", apron: "#f2b13e", pants: "#4a6272", shoe: "#5b3a48", tache: true, scale: 1.16 },
+  seller_onion: { w: "seller", hair: "#3b2a2a", style: "braid", top: "#f2b13e", apron: "#4f9b8f", pants: "#6b5a7a", shoe: "#5b3a48" },
+  seller_carrot: { w: "seller", hair: "#6a6a72", style: "bun", top: "#7bb07a", apron: "#f0813a", pants: "#4a4a6a", shoe: "#a9714b", glass: true },
+  seller_salt: { w: "seller", hair: "#2f2a33", style: "short", top: "#8fc3e8", apron: "#d9705c", pants: "#4a6272", shoe: "#3d2a2e", tache: true },
+  guest_a: { w: "student", hair: "#5a3a2e", style: "short", top: "#9b7fc4", pants: "#4a4a6a", shoe: "#5b3a48", glass: true },
+  guest_b: { w: "girl", hair: "#b5713c", style: "braid", top: "#fff4e8", collar: "#4f9b8f", skirt: "#4f9b8f", shoe: "#e8453c" },
+  guest_c: { w: "", hair: "#c9c3c9", style: "bun", top: "#d9705c", pants: "#6b5a7a", shoe: "#5b3a48" },
   sender: { w: "", hair: "#2b2430", style: "short", top: "#dcc3a1", coat: "#dcc3a1", scarf: "#d8343f", pants: "#4a3f4a", shoe: "#5b3a48" },
 } satisfies Record<string, PersonLook>;
 

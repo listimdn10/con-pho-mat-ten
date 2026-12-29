@@ -106,7 +106,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 3. Sạp cuối tính giá cao. Cô ấy phải xin bớt, hoặc trả đủ và hết xu mua bánh cho cún.
 4. Về quán, thả từng món vào nồi theo lời chú đọc. Cún nếm thử đầu tiên.
 
-**Khoảnh khắc chính:** cún vẫy đuôi, tô súp lên màu, rồi cả quán lên màu theo.\
+**Khoảnh khắc chính:** cún vẫy đuôi, cô ấy gọi tên món súp, tô súp lên màu, rồi cả quán lên màu theo.\
 **Bóng người gửi thư:** một bàn trong góc còn tô súp đã ăn hết, lá thư kẹp dưới tô.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
@@ -119,6 +119,12 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | c3_06 | Cô ấy (nói) | Bớt một chút được không ạ? | Pode fazer um desconto? | 可以便宜一点吗?(Kěyǐ piányi yìdiǎn ma?) |
 | c3_07 | Chú Bo | Ngon quá! | Que delícia! | 真好吃!(Zhēn hǎochī!) |
 | c3_08 | Lá thư | Nhớ ăn no trước khi đi học. | Coma bem antes de ir à escola. | 上学前要吃饱。(Shàngxué qián yào chī bǎo.) |
+| c3_09 | Người bán | Của cháu đây! | Aqui está! | 给你!(Gěi nǐ!) |
+| c3_10 | Người bán | Hai mươi xu. | São vinte moedas. | 二十块。(Èrshí kuài.) |
+| c3_11 | Người bán | Thôi được, mười xu. | Tudo bem, dez moedas. | 好吧,十块。(Hǎo ba, shí kuài.) |
+| c3_12 | Chú Bo | Cho hành tây vào trước. | Primeiro, a cebola. | 先放洋葱。(Xiān fàng yángcōng.) |
+| c3_13 | Chú Bo | Rồi đến cà rốt. | Depois, a cenoura. | 再放胡萝卜。(Zài fàng húluóbo.) |
+| c3_14 | Chú Bo | Cuối cùng là muối. | Por último, o sal. | 最后放盐。(Zuìhòu fàng yán.) |
 
 ### Chương 4. Chỗ ngồi cạnh cửa sổ
 

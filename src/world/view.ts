@@ -17,7 +17,7 @@ export class View {
   goal: { x: number; z: number; stuck: number } | null = null;
   private seen = 0;
   trail: [number, number][] = [];
-  focus: { x: number; y: number; z: number; dist: number; yaw: number } | null = null;
+  focus: { x: number; y: number; z: number; dist: number; yaw: number; pitch?: number } | null = null;
   private pitch = 0.24;
   private dist = 6.2;
   private keys: Partial<Record<"u" | "d" | "l" | "r", boolean>> = {};
@@ -178,7 +178,7 @@ export class View {
       if (this.drag || Math.abs(Math.sin(this.yaw - this.turnTo)) < 0.02) this.turnTo = null;
     }
     const f = this.focus, tall = this.cam.aspect < 1 ? 1.1 : 1;
-    const D = (f?.dist ?? this.dist) * tall, yaw = f?.yaw ?? this.yaw, pitch = f ? 0.16 : this.pitch;
+    const D = (f?.dist ?? this.dist) * tall, yaw = f?.yaw ?? this.yaw, pitch = f ? (f.pitch ?? 0.16) : this.pitch;
     if (f) this.tgt.set(f.x, f.y, f.z);
     else this.tgt.set(p.x, 1.35, p.z);
     const w = this.want.set(

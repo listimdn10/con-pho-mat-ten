@@ -21,6 +21,12 @@
   {"id": "c3_06", "speaker": "player", "mode": "speak", "vi": "Bớt một chút được không ạ?", "pt": "Pode fazer um desconto?", "zh": "可以便宜一点吗?", "py": "Kěyǐ piányi yìdiǎn ma?"},
   {"id": "c3_07", "speaker": "bo", "mode": "say", "vi": "Ngon quá!", "pt": "Que delícia!", "zh": "真好吃!", "py": "Zhēn hǎochī!"},
   {"id": "c3_08", "speaker": "letter", "mode": "say", "vi": "Nhớ ăn no trước khi đi học.", "pt": "Coma bem antes de ir à escola.", "zh": "上学前要吃饱。", "py": "Shàngxué qián yào chī bǎo."},
+  {"id": "c3_09", "speaker": "seller", "mode": "say", "vi": "Của cháu đây!", "pt": "Aqui está!", "zh": "给你!", "py": "Gěi nǐ!"},
+  {"id": "c3_10", "speaker": "seller", "mode": "say", "vi": "Hai mươi xu.", "pt": "São vinte moedas.", "zh": "二十块。", "py": "Èrshí kuài."},
+  {"id": "c3_11", "speaker": "seller", "mode": "say", "vi": "Thôi được, mười xu.", "pt": "Tudo bem, dez moedas.", "zh": "好吧,十块。", "py": "Hǎo ba, shí kuài."},
+  {"id": "c3_12", "speaker": "bo", "mode": "say", "vi": "Cho hành tây vào trước.", "pt": "Primeiro, a cebola.", "zh": "先放洋葱。", "py": "Xiān fàng yángcōng."},
+  {"id": "c3_13", "speaker": "bo", "mode": "say", "vi": "Rồi đến cà rốt.", "pt": "Depois, a cenoura.", "zh": "再放胡萝卜。", "py": "Zài fàng húluóbo."},
+  {"id": "c3_14", "speaker": "bo", "mode": "say", "vi": "Cuối cùng là muối.", "pt": "Por último, o sal.", "zh": "最后放盐。", "py": "Zuìhòu fàng yán."},
   {"id": "c4_01", "speaker": "player", "mode": "speak", "vi": "Đợi ở đây nhé!", "pt": "Espera aqui!", "zh": "在这儿等我!", "py": "Zài zhèr děng wǒ!"},
   {"id": "c4_02", "speaker": "teacher", "mode": "say", "vi": "Tám giờ rồi, vào lớp thôi!", "pt": "São oito horas. Vamos para a aula!", "zh": "八点了,上课吧!", "py": "Bā diǎn le, shàngkè ba!"},
   {"id": "c4_03", "speaker": "player", "mode": "speak", "vi": "Chào mọi người, mình là {ten}.", "pt": "Oi, gente! Eu sou a {ten}.", "zh": "大家好,我叫{ten}。", "py": "Dàjiā hǎo, wǒ jiào {ten}."},
@@ -58,5 +64,8 @@
   {"id": "c8_05", "speaker": "player", "mode": "say", "vi": "Từ giờ tên của cún là {cun}.", "pt": "A partir de agora, seu nome é {cun}.", "zh": "从现在起,你的名字叫{cun}。", "py": "Cóng xiànzài qǐ, nǐ de míngzi jiào {cun}."},
   {"id": "c8_06", "speaker": "player", "mode": "speak", "vi": "Mình về nhà thôi.", "pt": "Vamos para casa.", "zh": "我们回家吧。", "py": "Wǒmen huí jiā ba."},
   {"id": "idle_hoa", "speaker": "hoa", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, querida!", "zh": "你好呀!", "py": "Nǐ hǎo ya!"},
-  {"id": "idle_bo", "speaker": "bo", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, menina!", "zh": "你好!", "py": "Nǐ hǎo!"}
+  {"id": "idle_bo", "speaker": "bo", "mode": "say", "vi": "Chào cháu!", "pt": "Oi, menina!", "zh": "你好!", "py": "Nǐ hǎo!"},
+  {"id": "idle_market", "speaker": "seller", "mode": "say", "vi": "Mời cháu xem hàng!", "pt": "Pode olhar!", "zh": "来看看吧!", "py": "Lái kànkan ba!"},
+  {"id": "idle_guest", "speaker": "guest", "mode": "say", "vi": "Món súp này nhạt quá.", "pt": "Esta sopa está sem sal.", "zh": "这个汤太淡了。", "py": "Zhège tāng tài dàn le."},
+  {"id": "idle_guest_ok", "speaker": "guest", "mode": "say", "vi": "Ngon tuyệt!", "pt": "Está uma delícia!", "zh": "太好吃了!", "py": "Tài hǎochī le!"}
 ]
