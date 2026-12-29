@@ -36,33 +36,54 @@ export const hush = () => { if (current) synth?.cancel(); };
 
 /* ---------- nghe ---------- */
 
-interface Recognizer {
-  lang: string; maxAlternatives: number;
-  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-  onerror: (e: { error: string }) => void;
-  onend: () => void;
+interface Recognizer extends EventTarget {
+  lang: string; maxAlternatives: number; interimResults: boolean;
   start(): void; abort(): void; stop(): void;
 }
+type ResultEvent = Event & { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> };
 const SR = (typeof window === "undefined" ? undefined
   : ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition)) as (new () => Recognizer) | undefined;
 
 export const canListen = !!SR;
 
-/** Gọi ngay trong sự kiện bấm nút. Trả về các cách nghe được, hoặc ném lỗi có mã. */
-export function listen(l: Lang): Promise<string[]> {
+const STEPS = ["start", "audiostart", "soundstart", "speechstart", "speechend", "soundend", "audioend", "nomatch"];
+
+/**
+ * Gọi ngay trong sự kiện bấm nút. Trả về các cách nghe được, hoặc ném lỗi có mã.
+ * Safari có khi chỉ gửi kết quả tạm rồi kết thúc, nên giữ lại kết quả mới nhất thay vì chờ isFinal.
+ * `trace` nhận tên từng bước, dùng cho trang thử mic.
+ */
+export function listen(l: Lang, trace: (step: string) => void = () => {}): Promise<string[]> {
   hush();
   return new Promise((resolve, reject) => {
     if (!SR) return reject(new Error("unsupported"));
     const r = new SR();
-    const timer = setTimeout(() => r.stop(), 8000);
-    const giveUp = setTimeout(() => { reject(new Error("no-speech")); r.abort(); }, 11000);
-    const end = () => { clearTimeout(timer); clearTimeout(giveUp); };
+    let heard: string[] = [], quiet: ReturnType<typeof setTimeout> | undefined, over = false;
+    const finish = (code: string) => {
+      if (over) return;
+      over = true;
+      [quiet, stopAt, giveUp].forEach(clearTimeout);
+      if (heard.length) resolve(heard);
+      else reject(new Error(code));
+    };
+    const stopAt = setTimeout(() => { trace("stop"); r.stop(); }, 8000);
+    const giveUp = setTimeout(() => { finish("timeout"); r.abort(); }, 11000);
     r.lang = CODE[l];
     r.maxAlternatives = 5;
-    r.onresult = (e) => { end(); resolve(Array.from(e.results[0], (a) => a.transcript)); };
-    r.onerror = (e) => { end(); reject(new Error(e.error)); };
-    r.onend = () => { end(); reject(new Error("no-speech")); }; // không ảnh hưởng nếu đã có kết quả
-    try { r.start(); } catch (e) { end(); reject(e); }
+    r.interimResults = true;
+    for (const s of STEPS) r.addEventListener(s, () => trace(s));
+    r.addEventListener("result", (e) => {
+      const rs = Array.from((e as ResultEvent).results), last = rs[rs.length - 1];
+      const texts = rs.length === 1 ? Array.from(rs[0], (a) => a.transcript) : [rs.map((x) => x[0].transcript).join(" ")];
+      if (texts.some((x) => x.trim())) heard = texts.filter((x) => x.trim());
+      trace(last?.isFinal ? "result" : "interim");
+      clearTimeout(quiet);
+      if (last?.isFinal && heard.length) { finish("empty"); r.stop(); }
+      else quiet = setTimeout(() => { finish("empty"); r.stop(); }, 1500); // im 1,5 giây thì lấy những gì đã nghe
+    });
+    r.addEventListener("error", (e) => { const c = (e as Event & { error: string }).error; trace(`error:${c}`); finish(c); });
+    r.addEventListener("end", () => { trace("end"); finish("ended"); });
+    try { r.start(); } catch (e) { finish(e instanceof Error ? e.name : "start"); }
   });
 }
 

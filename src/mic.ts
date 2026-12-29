@@ -10,7 +10,7 @@ import { $, button, el } from "./ui/dom";
 /* Trang riêng để thử trên iPhone trước khi đưa mic vào game. Không lưu, không gửi kết quả đi đâu. */
 
 const app = $("app");
-const log: string[] = [`Máy: ${navigator.userAgent}`, `Nhận giọng nói: ${canListen ? "có" : "không"}`];
+const log: string[] = [`Máy: ${navigator.userAgent}`, `Bản thử: 2`, `Nhận giọng nói: ${canListen ? "có" : "không"}`];
 const out = el("pre", log.join("\n"));
 const add = (s: string) => { log.push(s); out.textContent = log.join("\n"); };
 
@@ -33,15 +33,15 @@ for (const [l, text, more] of tests) {
   const talk = button("Nói", async () => {
     talk.disabled = true;
     res.textContent = "Đang nghe…";
-    const t0 = performance.now(), secs = () => ((performance.now() - t0) / 1000).toFixed(1);
+    const steps: string[] = [], t0 = performance.now(), secs = () => ((performance.now() - t0) / 1000).toFixed(1);
     try {
-      const heard = await listen(l), v = await judge(heard, [text, ...more], l);
+      const heard = await listen(l, (s) => { steps.push(`${s}@${secs()}`); if (s === "audiostart") res.textContent = "Mic đã mở, nói đi!"; }), v = await judge(heard, [text, ...more], l);
       res.textContent = `${v.good ? "Đúng" : "Chưa khớp"}: “${heard[0]}”`;
-      add(`[${l}] ${text} → ${v.good ? "đúng" : "sai"} (${secs()} giây): ${heard.join(" | ")}`);
+      add(`[${l}] ${text} → ${v.good ? "đúng" : "sai"} (${secs()} giây): ${heard.join(" | ")}\n   ${steps.join(" ")}`);
     } catch (e) {
       const code = e instanceof Error ? e.message : String(e);
       res.textContent = `Lỗi: ${code}`;
-      add(`[${l}] ${text} → lỗi ${code} (${secs()} giây)`);
+      add(`[${l}] ${text} → lỗi ${code} (${secs()} giây)\n   ${steps.join(" ")}`);
     }
     talk.disabled = false;
   }, "big");
