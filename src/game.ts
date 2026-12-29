@@ -8,11 +8,15 @@ import { bell, chime, plop, song, whistle } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
 import { chooseOne, chooseShirt } from "./ui/choose";
 import { pickOne } from "./ui/pick";
+import { photoPicture, placeCard, press } from "./ui/place";
 import { chapterEnd, settings } from "./ui/dialogs";
 import { $, ICON, button, el, say, setUiLang, soundButton, t, type Key } from "./ui/dom";
 import { Panels, fillLine, meaningLang } from "./ui/panels";
 import { CORNER, CafeBo, POT } from "./world/cafe";
-import type { Area, Door, Thing } from "./world/area";
+import type { Area, Door, Spot, Thing } from "./world/area";
+import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
+import { ITEMS, type Item } from "./world/furniture";
+import { HomeShop } from "./world/homeshop";
 import { ball, box, fadeMat, MAT, grp, put, type Part } from "./world/kit";
 import { backpack, basket, food, oneShoe, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
@@ -23,8 +27,9 @@ import { View } from "./world/view";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const COINS = { name: 5, chapter: 30 };
-type Near = Npc | Thing | Door;
+type Near = Npc | Thing | Door | Spot;
 const isDoor = (n: Near | null): n is Door => !!n && "door" in n;
+const isSpot = (n: Near | null): n is Spot => !!n && "spot" in n;
 const isThing = (n: Near | null): n is Thing => !!n && "mats" in n;
 const BIG = 1.5; // cái áo rộng thùng thình dì Hoa đưa thử
 interface Anchor { x: number; y: number; z: number }
@@ -115,6 +120,7 @@ export class Game {
     this.syncCook();
     this.syncSchool();
     this.syncFest();
+    this.syncRoom();
     const prints = two && st.step >= 2 && st.step <= chase;
     this.town.paws(prints);
     this.town.openGate(st.chapter > 2 || (two && st.step > chase), st.step !== chase + 1);
@@ -198,6 +204,23 @@ export class Game {
     this.town.letter(st.chapter === 5 && night && past("show"));
     this.mood();
   }
+  /** Chương 6: đồ đã đặt trong phòng, đèn đã bật chưa, tủ và tấm ảnh. */
+  private syncRoom() {
+    if (!(this.area instanceof Bedroom)) return;
+    const st = this.store.data.story, six = st.chapter === 6, steps = CHAPTERS.find((c) => c.chapter === 6)!.steps, r = this.area;
+    const past = (test: (s: Step) => boolean) => st.chapter > 6 || (six && st.step > steps.findIndex(test));
+    const seen = (name: string) => past((s) => s.type === "event" && s.event === name);
+    // đang giữa chương mà bản lưu thiếu món đã đặt thì bày lại vào chỗ gợi ý
+    if (six) for (const id of ITEMS) if (past((s) => s.type === "place" && s.item === id) && !this.store.data.room.some((x) => x.item === id)) this.store.data.room.push(r.hint(id));
+    r.arrange(this.store.data.room, st.chapter > 6, this.stored().length);
+    r.push(seen("stuck") ? 1 : 0);
+    r.showPhoto(seen("photo") ? "wall" : seen("stuck") ? "floor" : "none");
+    r.light(seen("light") ? 1 : 0);
+    this.town.indoor(r.lit);
+  }
+  /** Những món đã mua nhưng đang cất trong tủ đồ. */
+  private stored(): Item[] { return ITEMS.filter((id) => !this.store.data.room.some((x) => x.item === id)); }
+
   private dressed = new WeakMap<Npc, string>();
   private dressLinh(n: Npc, outfit: string[], book: boolean, sing = false) {
     const key = `${outfit.filter((x) => /^(lip|ear)_/.test(x))}|${book}|${sing}`;
@@ -238,6 +261,7 @@ export class Game {
 
   private replay() {
     this.store.data.story = { chapter: 1, step: 0, colored: [] };
+    this.store.data.room = [];
     const p = this.store.data.player;
     p.outfit = p.outfit.filter((x) => !/^(lip|ear)_/.test(x));
     this.store.replace(this.store.data);
@@ -280,6 +304,7 @@ export class Game {
   private async run(s: Step, area: AreaId) {
     switch (s.type) {
       case "say":
+        await this.reach(area, () => {}, () => true);
         this.setGoal("goalStory", null);
         if (s.lines[0] === "c5_08") this.noteView(true);
         await this.talk(s.lines);
@@ -306,7 +331,8 @@ export class Game {
         } else await this.reach(area, () => {}, () => true);
         this.setGoal("goalStory", null);
         return { sender: () => this.senderScene(), chase: () => this.chaseScene(), cat_down: () => this.catDownScene(), try_big: () => this.bigShirtScene(), cook: () => this.cookScene(), corner: () => this.cornerScene(), clock: () => this.clockScene(), signs: () => this.signScene(), lesson: () => this.lessonScene(), window: () => this.windowScene(), reunite: () => this.reuniteScene(),
-          ahead: () => this.aheadScene(), lips: () => this.lipScene(), ears: () => this.earScene(), dogbow: () => this.bowScene(), show: () => this.showScene() }[s.event]();
+          ahead: () => this.aheadScene(), lips: () => this.lipScene(), ears: () => this.earScene(), dogbow: () => this.bowScene(), show: () => this.showScene(),
+          light: () => this.lightScene(), stuck: () => this.stuckScene(), photo: () => this.photoScene() }[s.event]();
       case "speak": {
         const dog = s.dog, near = s.near;
         if (dog) {
@@ -329,11 +355,14 @@ export class Game {
         return;
       }
       case "buy": {
-        const th = this.town.thing(s.stall)!;
-        await this.reach(area, () => this.setGoal("goalBuy", () => ({ x: th.x, y: th.h, z: th.z }), () => wordText(word(th.word), meaningLang(this.store.lang))),
+        const th = this.town.thing(s.stall) ?? { x: 0, z: 0, r: 0, h: 0 };
+        await this.reach(area, () => { Object.assign(th, this.area.things.find((x) => x.id === s.stall)); this.setGoal(area === "town" ? "goalBuy" : "goalBuyHere", () => ({ x: th.x, y: th.h, z: th.z }), () => wordText(word(s.stall), meaningLang(this.store.lang))); },
           () => this.dist(th.x, th.z) < th.r + 1.5);
         return this.buyScene(s);
       }
+      case "place":
+        await this.reach(area, () => {}, () => true);
+        return this.placeScene(s.item);
       case "follow": {
         const path = map.trails[s.trail as keyof typeof map.trails] as [number, number][];
         return this.reach(area, () => {
@@ -355,7 +384,7 @@ export class Game {
         this.lock(false);
         // từ một tiệm sang tiệm khác luôn phải qua phố
         const door = this.area.doors.find((d) => d.to === area) ?? this.area.doors[0];
-        this.setGoal(door.to === "town" ? "goalLeave" : "goalEnter", () => ({ x: door.x, y: 1.6, z: door.z }), () => (door.to === "town" ? "" : t(door.to).replace(/^[TQ](?=iệm|uán)/, (c) => c.toLowerCase())));
+        this.setGoal(door.to === "town" ? "goalLeave" : "goalEnter", () => ({ x: door.x, y: 1.6, z: door.z }), () => (door.to === "town" ? "" : t(door.to).replace(/^[TQP](?=iệm|uán|hòng)/, (c) => c.toLowerCase())));
         await this.until(() => this.area.id !== from && !this.busy);
       }
       setup();
@@ -378,14 +407,15 @@ export class Game {
     const old = this.area;
     if (old === this.town) this.town.root.visible = false;
     else old.dispose();
-    this.area = this.view.area = to === "town" ? this.town : new { shop_hoa: HoaShop, shop_son: SonShop, cafe_bo: CafeBo, school: Classroom }[to](this.scene, this.still);
+    this.area = this.view.area = to === "town" ? this.town : new { shop_hoa: HoaShop, shop_son: SonShop, cafe_bo: CafeBo, school: Classroom, shop_home: HomeShop, room: Bedroom }[to](this.scene, this.still);
     this.area.root.visible = true;
     this.store.data.story.colored.forEach((id) => this.area.color(id, true));
     // ra phố thì đứng trước đúng cửa vừa bước ra, quay lưng lại cửa
     const out = to === "town", door = out && this.town.doors.find((d) => d.to === old.id), east = door && door.x > 0 ? -1 : 1;
-    const [x, z] = door ? [door.x + 1.4 * east, door.z] : this.area.entry;
+    const side = door && door.out; // cửa ở dãy nhà phía nam thì bước ra về hướng bắc
+    const [x, z] = side ? [door.x + side[0], door.z + side[1]] : door ? [door.x + 1.4 * east, door.z] : this.area.entry;
     this.me.pos.set(x, 0, z);
-    this.me.heading = out ? (Math.PI / 2) * east : Math.PI;
+    this.me.heading = out && !side ? (Math.PI / 2) * east : Math.PI;
     this.dog.place(x + (out ? 0.6 * east : 1), z + (out ? 1 : 0.5));
     this.view.cut((door && door.yaw) || 0);
     this.sync();
@@ -645,6 +675,14 @@ export class Game {
     this.pay(price);
     await this.talk(["c3_09"]);
     this.busy = true;
+    if (s.area === "shop_home") {
+      this.caption("capStored", { n: price, m: wordText(word(s.stall), meaningLang(this.store.lang)).replace(/^./, (c) => c.toUpperCase()) });
+      await wait(2600);
+      if (s.stall === "dog_bed") { this.caption("capAllBought"); await wait(1800); }
+      this.caption(null);
+      this.busy = false;
+      return;
+    }
     const steps = this.chapter!.steps.slice(0, this.store.data.story.step + 1);
     this.holdBasket(steps.flatMap((x) => (x.type === "buy" ? [x.stall as Food] : [])));
     this.caption("capPaid", { n: price });
@@ -1199,12 +1237,214 @@ export class Game {
     this.busy = false;
   }
 
+  /* ---------- chương 6 ---------- */
+
+  /** Nhìn phòng từ trên cao để kéo một món tới chỗ mới. Trả về false nếu người chơi cất nó vào tủ đồ. */
+  private async drag(id: Item, canStore: boolean) {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const r = this.area as Bedroom, tall = this.view.cam.aspect < 1, name = wordText(word(id), meaningLang(this.store.lang)), data = this.store.data;
+    await this.fade(true);
+    this.me.pos.set(0, 0, 2.3); // đứng ở lối ra cửa, chỗ không đặt đồ được
+    this.me.heading = Math.PI;
+    this.dog.place(-0.2, 3.1);
+    // màn dọc thì lùi xa cho thấy đủ bề ngang căn phòng
+    this.view.focus = { x: 0, y: 0, z: tall ? -1.4 : 1, dist: tall ? 14.8 : 10.6, yaw: 0, pitch: tall ? 1.2 : 1.05 };
+    this.view.cut(0);
+    let p: Placed = r.at(id) ?? r.hint(id);
+    if (!r.fits(p)) p = this.freeSpot(r, p);
+    const card = placeCard({
+      title: t("placeTitle", { m: name }), how: t("placeHow") + (matchMedia("(hover: hover)").matches ? ` ${t("placeKeys")}` : ""), canTurn: id !== "blanket", canStore,
+      move: (dx, dz) => show({ ...p, x: p.x + dx * 0.5, z: p.z + dz * 0.5 }),
+      turn: () => show({ ...p, ry: (p.ry + Math.PI / 2) % (Math.PI * 2) }),
+    });
+    const show = (to: Placed) => {
+      p = r.snap(to);
+      card.state(r.preview(p), t(id === "blanket" ? "placeBed" : "placeNo"));
+    };
+    show(p);
+    this.view.aim = (x, z) => show({ ...p, x, z });
+    await this.fade(false);
+    const end = await card.done;
+    this.view.aim = null;
+    r.dropped();
+    data.room = data.room.filter((x) => x.item !== id);
+    if (end === "ok") data.room.push(p);
+    this.store.save();
+    this.syncRoom();
+    plop();
+    this.view.focus = null;
+    return end === "ok";
+  }
+  /** Chỗ gợi ý đang vướng món khác thì tìm ô trống gần đó. */
+  private freeSpot(r: Bedroom, p: Placed) {
+    for (let d = 0.5; d < 8; d += 0.5) for (let a = 0; a < 16; a++) {
+      const q = r.snap({ ...p, x: p.x + Math.cos((a * Math.PI) / 8) * d, z: p.z + Math.sin((a * Math.PI) / 8) * d });
+      if (r.fits(q)) return q;
+    }
+    return p;
+  }
+
+  /** Đặt một món theo truyện, rồi nói nó đang nằm ở đâu. */
+  private async placeScene(id: Item) {
+    this.setGoal("goalStory", null);
+    await this.drag(id, false);
+    const r = this.area as Bedroom, p = r.at(id)!, tall = this.view.cam.aspect < 1;
+    const say = id === "lamp" ? { bed: "c6_02", desk: "c6_12", closet: "c6_13", middle: "c6_14" }[r.where(id)]
+      : id === "rug" ? { desk: "c6_03", bed: "c6_15", closet: "c6_16", middle: "c6_16" }[r.where(id)] : id === "blanket" ? "c6_17" : "c6_18";
+    this.view.focus = { x: p.x * 0.85, y: 0.8, z: p.z * 0.85, dist: tall ? 6.4 : 5.6, yaw: p.x > 0 ? -0.75 : 0.75, pitch: 0.42 };
+    this.me.heading = Math.atan2(p.x - this.me.pos.x, p.z - this.me.pos.z);
+    await this.talk([say], false, true);
+    this.busy = true;
+    if (id === "dog_bed") {
+      const d = this.dog;
+      this.caption("capNest");
+      d.mode = "run";
+      d.runTo = [p.x, p.z];
+      await this.animate(() => Math.hypot(d.pos.x - p.x, d.pos.z - p.z) < 0.1);
+      d.pos.y = 0.12;
+      d.stay(p.x, p.z);
+      d.jump();
+      await wait(2800);
+      this.caption(null);
+      d.pos.y = 0;
+      d.mode = "follow";
+    }
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Bật đèn: căn phòng lên màu lần đầu. */
+  private async lightScene() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const r = this.area as Bedroom, p = r.at("lamp")!, tall = this.view.cam.aspect < 1;
+    this.view.focus = { x: p.x * 0.8, y: 1, z: p.z * 0.8, dist: tall ? 6.4 : 5.4, yaw: p.x > 0 ? 0.3 : -0.3, pitch: 0.26 };
+    await press(t("lightTitle"), t("lightYes"));
+    plop();
+    await wait(250);
+    chime();
+    this.view.focus = { x: 0, y: 0.7, z: -0.2, dist: tall ? 11 : 8.4, yaw: 0.12, pitch: 0.42 };
+    this.caption("capLit");
+    this.dog.jump();
+    let k = 0;
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / 1.6);
+      const e = k * k * (3 - 2 * k);
+      r.light(e);
+      this.town.indoor(e);
+      return k >= 1;
+    });
+    await wait(2200);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Cún chui sau tủ lấy bánh rồi kẹt mông; đẩy tủ ba lần thì nó thoát và tấm ảnh rơi ra. */
+  private async stuckScene() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const r = this.area as Bedroom, d = this.dog, tall = this.view.cam.aspect < 1, left = CLOSET.x - CLOSET.w, hole: [number, number] = [left - 0.1, -3.35];
+    await this.fade(true);
+    this.me.pos.set(left - 0.42, 0, CLOSET.z + 0.72);
+    this.me.heading = Math.PI / 2 + 0.5;
+    d.place(hole[0] - 1.6, hole[1] + 0.35);
+    d.heading = Math.PI / 2;
+    this.view.focus = { x: hole[0] - 0.1, y: 0.75, z: hole[1] + 0.4, dist: tall ? 4.8 : 4.2, yaw: -1.05, pitch: 0.34 };
+    this.view.cut(0);
+    d.mode = "run";
+    d.runTo = [d.pos.x, d.pos.z];
+    await this.fade(false);
+    this.caption("capBite");
+    d.runTo = hole;
+    await this.animate(() => Math.hypot(d.pos.x - hole[0], d.pos.z - hole[1]) < 0.08);
+    d.stuck = true;
+    await wait(2600);
+    this.caption(null);
+    await this.talk(["c6_04"], false, true);
+    this.busy = true;
+    for (let n = 1; n <= 3; n++) {
+      await press(t("pushTitle"), t("pushYes", { n }));
+      plop();
+      let k = 0;
+      const x0 = this.me.pos.x;
+      await this.animate((dt) => {
+        k = Math.min(1, k + dt / 0.45);
+        r.push((n - 1 + k) / 3);
+        this.me.pos.x = x0 + 0.3 * k;
+        return k >= 1;
+      });
+    }
+    // cún lùi ra, miệng vẫn ngậm bánh
+    d.stuck = false;
+    d.mode = "follow";
+    const bite = put(d.body.hd, "", [[ball(0.1, 16, 10), "#e0a860", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 0.35, 1]], ...[0, 1, 2].map((i): Part => [ball(0.018, 8, 6), "#7a4a3a", [Math.cos(i * 2.1) * 0.05, Math.sin(i * 2.1) * 0.05, 0.035]])], [0, -0.14, 0.42]);
+    d.place(hole[0] - 1.35, hole[1] + 0.8);
+    d.heading = 0.3;
+    d.jump();
+    r.showPhoto("floor");
+    chime();
+    this.caption("capFree");
+    this.view.focus = { x: PHOTO[0] - 0.2, y: 0.4, z: PHOTO[1], dist: tall ? 4.6 : 3.8, yaw: -0.1, pitch: 0.6 };
+    await wait(2800);
+    this.caption(null);
+    await this.talk(["c6_05"], false, true);
+    bite.removeFromParent();
+    bite.geometry.dispose();
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Mặt trước tấm ảnh, rồi mặt sau có nét chữ của người gửi thư. */
+  private async photoScene() {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    const l = this.store.lang, m = meaningLang(l), name = this.store.data.player.name, b = $("bubble");
+    const side = (title: string, id: string, next: string, cls: string, before: HTMLElement[], after: HTMLElement[]) => new Promise<void>((resolve) => {
+      const x = line(id), text = fillLine(x, l, name), row = el("div", "", "row");
+      row.append(soundButton(text, l), button(next, resolve, "big"));
+      b.replaceChildren(el("b", title), ...before, el("p", text, "", l), ...(l === "zh" ? [el("small", fillLine({ ...x, zh: x.py }, "zh", name))] : []), el("small", fillLine(x, m, name), "", m), ...after, row,
+        Object.assign(el("p", "", "vmsg"), { ariaLive: "polite" }));
+      b.className = `card letter ${cls}`;
+      b.style.transform = "";
+      b.hidden = false;
+      this.bubbleAt = null;
+      void say(text, l);
+      row.querySelector<HTMLElement>(".big")!.focus({ preventScroll: true });
+    });
+    await side(t("photoFront"), "c6_06", t("photoFlip"), "front", [photoPicture(t("photoFade")), el("small", t("photoFade"))], []);
+    await side(t("photoBack"), "c6_07", t("next"), "back", [], [el("p", t("photoHand"), "same")]);
+    this.hideBubble();
+    this.busy = false;
+  }
+
+  /** Sau chương 6: dời một món trong phòng, hoặc lấy món đang cất trong tủ đồ ra. */
+  private async redecorate(n: Spot) {
+    this.busy = true;
+    this.lock(true);
+    let id = n.item as Item;
+    if (n.item === "closet") {
+      const all = this.stored(), m = meaningLang(this.store.lang), i = await pickOne({ title: t("closetPick"), items: [...all.map((x) => ({ text: wordText(word(x), m) })), { text: t("cancel") }] });
+      id = all[i];
+    }
+    if (id) await this.drag(id, true);
+    this.near = null;
+    this.busy = false;
+    this.lock(false);
+  }
+
   /* ---------- gọi tên ---------- */
 
   private act() {
     const n = this.near;
     if (this.busy || this.view.locked || !n) return;
     if (isDoor(n)) void this.enter(n.to);
+    else if (isSpot(n)) void this.redecorate(n);
     else if (isThing(n) && !n.on && !n.locked) void this.name(n);
   }
 
@@ -1353,8 +1593,8 @@ export class Game {
     $("bag").innerHTML = ICON.marked;
     $("bag").append(el("span", t("khoN", { n: k })));
     const act = $("act");
-    act.textContent = t(!isDoor(n) ? "name" : n.to === "town" ? "leaveShop" : n.to === "cafe_bo" ? "enterCafe" : n.to === "school" ? "enterSchool" : "enterShop");
-    act.hidden = locked || !!this.panels?.open || !(isDoor(n) || (isThing(n) && !n.on));
+    act.textContent = t(isSpot(n) ? (n.item === "closet" ? "openCloset" : "moveIt") : !isDoor(n) ? "name" : n.to === "town" ? "leaveShop" : n.to === "cafe_bo" ? "enterCafe" : n.to === "school" ? "enterSchool" : n.to === "room" ? "enterRoom" : "enterShop");
+    act.hidden = locked || !!this.panels?.open || !(isDoor(n) || isSpot(n) || (isThing(n) && !n.on));
     document.body.classList.toggle("locked", locked);
     $("langs").querySelectorAll("button").forEach((b) => (b.disabled = locked));
     ($("bag") as HTMLButtonElement).disabled = ($("gear") as HTMLButtonElement).disabled = locked;
@@ -1366,11 +1606,12 @@ export class Game {
     const p = this.me.pos;
     let best: Near | null = null, d = 1.5;
     const doors = this.area.doors.filter((d) => this.store.data.story.chapter >= (d.from ?? 1) && !(d.to === "school" && this.schoolShut)); // cửa mở dần theo chương
-    for (const o of [...this.area.npcs.filter((n) => n.shown), ...this.area.things, ...doors]) {
+    for (const o of [...this.area.npcs.filter((n) => n.shown), ...this.area.things, ...doors, ...(this.area.spots ?? [])]) {
       if (isThing(o) && (o.id === "fountain" || o.locked)) continue; // đài phun nước tự lên màu, không gọi tên
       const e = Math.hypot(p.x - o.x, p.z - o.z) - o.r;
       if (e >= 1.5) continue;
-      const rank = isThing(o) && !o.on ? e - 1.5 : e; // món cần gọi tên được ưu tiên hơn người đứng cạnh nó
+      // món cần gọi tên được ưu tiên hơn người đứng cạnh nó; món đã có màu thì nhường chỗ (cái tủ còn là tủ đồ)
+      const rank = isThing(o) ? (o.on ? e + 1 : e - 1.5) : e;
       if (rank < d) { d = rank; best = o; }
     }
     if (best === this.near) return;

@@ -121,7 +121,8 @@ Tỉ lệ chibi: cao khoảng 1,5 m, đầu gần bằng một nửa chiều cao
 | Chú Bo | Nâu đen `#4a342c` | Áo trắng, quần `#4a6272`, mũ đầu bếp | Ria mép, to hơn người khác 16% |
 | Linh | Xanh đen `#33324a`, hai bím | Áo vàng `#ffe08a`, váy xanh `#5b72c0` | Kính tròn, ôm sách tím |
 | Mèo Đậu | Nâu `#c5a68b`, vằn `#8b6b53` | | Đuôi cong có khoang |
-| Người gửi thư (nữ) | Đen `#2b2430`, ngắn ngang vai | Áo khoác dài màu be `#dcc3a1`, khăn len đỏ `#d8343f` | Chỉ thấy lưng tới chương 8, luôn có chiếc khăn len |
+| Cô bán đồ gia dụng | Xám `#b9b0b8`, búi | Áo kem `#fff4e0`, tạp dề xanh `#5f93b8` | Kính tròn |
+| Người gửi thư (nữ) | Đen `#2b2430`, luôn dài, nơ đỏ nhỏ | Áo khoác dài màu be `#dcc3a1`, khăn len đỏ `#d8343f` quàng ngoài tóc | Chỉ thấy lưng tới chương 8, luôn có chiếc khăn len |
 
 ### Bé cún
 
@@ -163,6 +164,7 @@ Tôn trọng `prefers-reduced-motion`: tắt các động tác tự chạy, gi�
 | Dì Hoa | `#4fa79a` | `#f0657d` | Váy, mũ, giày |
 | Son và trang sức | `#a77bd0` | `#a77bd0` | Son, gương, nơ |
 | Chú Bo | `#e98a4b` | `#f2b13e` | Nồi, bánh mì, cà chua |
+| Đồ gia dụng | `#5f93b8` | `#8fc3e8` | Cốc nhiều màu |
 
 Trang trí theo tiếng đang học, không đổi bản đồ:
 
@@ -189,7 +191,8 @@ Món chưa gọi tên hiện màu xám ấm. Gọi đúng thì chuyển dần v�
 | Ánh sáng trời | Hemisphere `#e6f3ff` / `#c9a68f`, cường độ 0,72 |
 | Bóng | PCF mềm, shadow map 2048, `normalBias` 0,09 |
 | Sương xa | `#d5ecef`, từ 38 đến 95 m |
-| Đêm hội (chương 5) | Trời và nắng dịu xuống nhưng vẫn phải thấy rõ mặt nhân vật; đèn dây và đèn sân khấu bật khi Linh hát |
+| Đêm hội (chương 5) | Trời và nắng dịu xuống nhưng vẫn phải thấy rõ mặt nhân vật; đèn dây và đèn sân khấu bật khi Linh hát. Đèn chiếu chỉ có trên sân khấu; dưới khán đài tối, chỉ có quầng sáng dưới chân người gửi thư |
+| Phòng (chương 6) | Trước khi bật đèn: tối, ngả xanh tím, vẫn thấy rõ hình các món đồ. Bật đèn: sáng ấm dần trong 1,6 giây |
 
 Các cường độ trên dành cho Three.js r128. Bản mới hơn tính ánh sáng khác nên phải chỉnh lại bằng mắt.
 

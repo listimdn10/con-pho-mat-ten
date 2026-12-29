@@ -25,16 +25,17 @@ Bản xem hình chỉ để tham khảo phần nhìn và cách điều khiển. 
 | Tính năng | Hiện có | Việc còn lại |
 | --- | --- | --- |
 | Đi lại, camera, cún đi theo và đánh hơi dẫn đường | Có | Cún nghe lệnh "Ngồi xuống!" |
-| Bảng từ, 61 từ trong `words.json` | Có | 8 từ của các chương sau, ví dụ cái đèn |
+| Bảng từ, 68 từ trong `words.json` | Có | Cái ô của chương 7 |
 | Gọi tên và câu nói bằng chọn đáp án | Có | |
 | Mic | Nút "Nói" hiện sẵn, hỏi đồng ý ở lần đầu, tắt được trong Cài đặt. Đã chạy trên iPhone 14 | Thử trên iPhone 12 |
 | Kho từ, giới hạn 10 từ | Có | |
-| Nhiệm vụ | Chương 1 đến 5, có loại bước `buy` | Chương 6 đến 8; loại bước `place` |
+| Nhiệm vụ | Chương 1 đến 6, có loại bước `buy` và `place` | Chương 7 và 8 |
 | Lưu, tải, nạp tiến độ | Có | |
 | Lịch ôn | Đã ghi hộp và ngày | Trộn từ đến hạn vào phố, mục 8 |
 | Giọng đọc | Giọng của trình duyệt | mp3 thu sẵn |
-| Xu | Có cộng xu | Mua sắm, trang trí phòng, mục 9 |
-| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo, lớp học, tiệm son | Các khu còn lại |
+| Xu, mua sắm | Mua đồ theo truyện bằng hội thoại | Mua thêm đồ ngoài truyện, mục 9 |
+| Trang trí phòng | Kéo thả, xoay, cất vào tủ đồ, lấy ra. Lưu trong `room` | Thêm món mới |
+| Cảnh bên trong | Tiệm dì Hoa, quán chú Bo, lớp học, tiệm son, tiệm đồ gia dụng, phòng | Các khu còn lại |
 | Tự chọn tóc và quần áo | Chọn màu và cỡ áo ở chương 2. Son và bông tai của Linh cũng lưu trong `outfit`, dạng `lip_<màu>` và `ear_<cỡ>` | Mục 9 |
 
 ## 3. Công nghệ và thư mục
@@ -191,7 +192,7 @@ Mỗi chương là danh sách bước chạy lần lượt.
 | `choose` | Chọn xong; mọi lựa chọn đều đi tiếp được |
 | `event` | Cảnh dựng sẵn chạy xong |
 | `buy` | Mua đúng món và đúng giá |
-| `place` | Chưa làm: đặt đồ vào phòng |
+| `place` | Đặt món đồ vào phòng và nói đúng nó đang ở đâu |
 
 Nhiệm vụ không bao giờ được kẹt: bước nào cũng có cách qua mà không cần mic.
 

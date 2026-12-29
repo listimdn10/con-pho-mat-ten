@@ -97,5 +97,31 @@
       {"type": "event", "event": "show"},
       {"type": "say", "lines": ["c5_08"]}
     ]
+  },
+  {
+    "id": "ch6",
+    "chapter": 6,
+    "steps": [
+      {"type": "say", "area": "room", "lines": ["c6_08"]},
+      {"type": "talk", "area": "shop_home", "npc": "seller_home", "lines": ["c6_09"], "goal": "goalSeller"},
+      {"type": "name", "area": "shop_home", "object": "lamp"},
+      {"type": "buy", "area": "shop_home", "stall": "lamp", "line": "c6_01", "reply": ["c3_10"], "price": 20},
+      {"type": "name", "area": "shop_home", "object": "rug"},
+      {"type": "buy", "area": "shop_home", "stall": "rug", "line": "c3_04", "reply": ["c3_05"], "price": 10},
+      {"type": "name", "area": "shop_home", "object": "blanket"},
+      {"type": "buy", "area": "shop_home", "stall": "blanket", "line": "c6_10", "reply": ["c3_05"], "price": 10},
+      {"type": "name", "area": "shop_home", "object": "dog_bed"},
+      {"type": "buy", "area": "shop_home", "stall": "dog_bed", "line": "c6_11", "reply": ["c6_19"], "price": 5},
+      {"type": "name", "area": "room", "object": "bed"},
+      {"type": "place", "area": "room", "item": "lamp"},
+      {"type": "event", "area": "room", "event": "light"},
+      {"type": "place", "area": "room", "item": "rug"},
+      {"type": "place", "area": "room", "item": "blanket"},
+      {"type": "place", "area": "room", "item": "dog_bed"},
+      {"type": "name", "area": "room", "object": "wardrobe"},
+      {"type": "event", "area": "room", "event": "stuck"},
+      {"type": "name", "area": "room", "object": "photo"},
+      {"type": "event", "area": "room", "event": "photo"}
+    ]
   }
 ]

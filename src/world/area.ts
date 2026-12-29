@@ -4,8 +4,11 @@ import type { AreaId } from "../systems/types";
 import type { FadeMaterial } from "./kit";
 
 export interface Thing { id: string; word: string; zone: Zone; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number; /** chưa tới lúc gọi tên */ locked?: boolean }
-export type Zone = "square" | "park" | "market" | "shop_hoa" | "shop_son" | "cafe_bo" | "school";
-export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; /** hướng camera khi vừa bước ra */ yaw?: number; x: number; z: number; r: number }
+export type Zone = "square" | "park" | "market" | "shop_hoa" | "shop_son" | "cafe_bo" | "school" | "shop_home" | "room";
+export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; /** hướng camera khi vừa bước ra */ yaw?: number; /** đứng cách cửa bao xa khi vừa bước ra, mặc định theo hướng đông tây */ out?: [number, number]; x: number; z: number; r: number }
+
+/** Chỗ dời hoặc lấy đồ trong phòng, chỉ có sau chương 6. `item` là mã món đồ, hoặc "closet" là tủ đồ. */
+export interface Spot { spot: true; item: string; x: number; z: number; r: number }
 
 /** Một nơi đi lại được: phố, hoặc một cảnh bên trong tải khi mở cửa. */
 export interface Area {
@@ -15,6 +18,7 @@ export interface Area {
   things: Thing[];
   npcs: Npc[];
   doors: Door[];
+  spots?: Spot[];
   /** chỗ đứng khi vừa bước vào; ngoài phố thì tùy cửa vừa ra */
   entry: [number, number];
   free(x: number, z: number, pad?: number): boolean;

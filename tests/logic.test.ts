@@ -99,13 +99,13 @@ describe("chấm giọng nói", () => {
 
 describe("nội dung", () => {
   it("mọi mã trong nhiệm vụ đều tồn tại", () => {
-    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", "lipstick", "earring", "bow", "lights", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher"];
+    const things = [...map.things.map((t) => t.id), "shoe_left", "soup", "pencil", "window", "lipstick", "earring", "bow", "lights", "lamp", "rug", "blanket", "dog_bed", "bed", "wardrobe", "photo", ...map.school.items.map((s) => s.id), ...map.market.stalls.map((s) => s.id)], npcs = [...map.npcs.map((n) => n.id), "teacher", "seller_home"];
     for (const c of CHAPTERS) for (const s of c.steps) {
       if (s.type === "say" || s.type === "talk") s.lines.forEach(line);
       if (s.type === "speak") line(s.line);
       if (s.type === "buy") {
         [s.line, ...s.reply, ...(s.bargain ? [s.bargain.line, ...s.bargain.reply] : [])].forEach(line);
-        expect(map.market.stalls.map((x) => x.id)).toContain(s.stall);
+        expect([...map.market.stalls.map((x) => x.id), "lamp", "rug", "blanket", "dog_bed"]).toContain(s.stall);
       }
       if (s.type === "talk") expect(npcs).toContain(s.npc);
       if (s.type === "name") { expect(things).toContain(s.object); word(s.object === "shoe_left" ? "shoe" : s.object); }

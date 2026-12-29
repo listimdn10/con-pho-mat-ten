@@ -27,7 +27,9 @@
     { "to": "shop_hoa", "x": -14.6, "z": -3.1, "from": 2, "yaw": 0.35 },
     { "to": "cafe_bo", "x": 14.6, "z": 3.1, "from": 3, "yaw": -2.5 },
     { "to": "shop_son", "x": -14.6, "z": 8.5, "from": 5, "yaw": 0.35 },
-    { "to": "school", "x": -17.8, "z": -25, "from": 4, "yaw": 0.6 }
+    { "to": "school", "x": -17.8, "z": -25, "from": 4, "yaw": 0.6 },
+    { "to": "room", "x": 0, "z": 17.4, "from": 6, "yaw": 2.7, "out": [0, -2.6] },
+    { "to": "shop_home", "x": 8.5, "z": 17.4, "from": 6, "yaw": 2.6, "out": [0, -2] }
   ],
   "school": {
     "gate": [-14.6, -25], "half": 1.7, "end": 6,

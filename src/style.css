@@ -159,3 +159,13 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #pane { position: fixed; inset: 0; pointer-events: none; border: clamp(18px, 5vmin, 44px) solid #fff8ea; box-shadow: inset 0 0 0 4px #d9b98c; background: linear-gradient(90deg, transparent 10%, #fff8ea 10% calc(10% + 12px), transparent calc(10% + 12px) calc(90% - 12px), #fff8ea calc(90% - 12px) 90%, transparent 90%), linear-gradient(transparent 16%, #fff8ea 16% calc(16% + 12px), transparent calc(16% + 12px)); }
 #pane[hidden] { display: none; }
 body:has(#pane:not([hidden])) #hud { visibility: hidden; }
+
+/* kéo đồ trong phòng, tấm ảnh cũ */
+#ask .how { font-size: 15px; color: var(--soft); margin-top: 4px; }
+#ask.placing .result:empty { display: none; }
+.place-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px; }
+#ask > .big:disabled { opacity: .5; }
+.photo { width: min(250px, 62vw); margin: 10px auto 4px; padding: 10px 10px 30px; background: #fffaf0; border-radius: 4px; box-shadow: 0 3px 12px #3d2a2e33; rotate: -1.5deg; }
+.photo svg { display: block; width: 100%; }
+#bubble.letter.back p:not(.vmsg):not(.same) { padding: 14px 0; border-block: 1px solid #ead5b3; }
+#bubble.letter p.same { font-size: 16px; font-weight: 600; color: var(--deep); }

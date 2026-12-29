@@ -34,7 +34,7 @@ Lông cún lúc đầu phai nhạt, mỗi chương vàng lên một chút, đế
 
 | Khu | Nằm ở đâu | Mở từ chương |
 | --- | --- | --- |
-| Phòng của cô ấy | Phía nam quảng trường | 1 |
+| Phòng của cô ấy | Phía nam quảng trường | 6 |
 | Quảng trường, đài phun nước | Giữa bản đồ | 1 |
 | Tiệm quần áo của dì Hoa | Phía tây quảng trường | 2 |
 | Công viên | Phía bắc quảng trường | 2 |
@@ -181,13 +181,14 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 
 ### Chương 6. Căn phòng có đèn
 
-**Đường đi:** tiệm đồ gia dụng → phòng.
+**Đường đi:** phòng → tiệm đồ gia dụng → phòng.
 
-1. Phòng vẫn trống và tối. Cô ấy dùng xu mua đèn, thảm, chăn và ổ cho cún.
-2. Cô ấy tự kéo từng món vào chỗ mình thích, vừa đặt vừa nói vị trí.
-3. Cún chui sau tủ lấy bánh rồi kẹt mông. Cô ấy đẩy tủ ra.
-4. Một tấm ảnh cũ rơi ra: có người bế một cục bông vàng nhỏ xíu, mặt người đó bị phai.
-5. Lật mặt sau, nét chữ giống hệt những lá thư.
+1. Cô ấy vào phòng, phòng trống và tối. Phải đi mua đèn.
+2. Ở tiệm đồ gia dụng, cô ấy gọi tên rồi mua đèn (20 xu), thảm (10 xu), chăn (10 xu) và ổ cho cún (5 xu).
+3. Về phòng, cô ấy tự kéo từng món vào chỗ mình thích rồi nói vị trí. Câu nói đổi theo chỗ vừa đặt: cạnh giường, cạnh bàn, cạnh tủ, dưới bàn hay giữa phòng. Đặt đèn xong thì bật đèn. Có ổ mới là cún chui vào nằm ngay.
+4. Cún chui sau tủ lấy bánh rồi kẹt mông. Cô ấy đẩy tủ ba lần, cún mới thoát.
+5. Một tấm ảnh cũ rơi ra: có người bế một cục bông vàng nhỏ xíu, mặt người đó bị phai.
+6. Lật mặt sau, nét chữ giống hệt những lá thư. Tấm ảnh được treo ở đầu giường. Từ đó cô ấy dời, cất hoặc lấy đồ trong phòng lúc nào cũng được.
 
 **Khoảnh khắc chính:** bật đèn, căn phòng lên màu lần đầu.\
 **Bóng người gửi thư:** chính là người trong ảnh.
@@ -201,6 +202,18 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | c6_05 | Cô ấy | Sau tủ có một tấm ảnh. | Tem uma foto atrás do armário. | 柜子后面有一张照片。(Guìzi hòumiàn yǒu yì zhāng zhàopiàn.) |
 | c6_06 | Cô ấy | Người này quen quá... | Esta pessoa me parece familiar... | 这个人好眼熟……(Zhège rén hǎo yǎnshú...) |
 | c6_07 | Lá thư | Cảm ơn vì đã chăm nó. | Obrigada por cuidar dele. | 谢谢你照顾它。(Xièxie nǐ zhàogù tā.) |
+| c6_08 | Cô ấy | Phòng tối quá. Phải mua đèn thôi. | O quarto está muito escuro. Preciso de uma luminária. | 房间太暗了,得买一盏灯。(Fángjiān tài àn le, děi mǎi yì zhǎn dēng.) |
+| c6_09 | Người bán | Chào cháu! Cháu tìm gì nào? | Olá! O que você procura? | 你好!想买什么?(Nǐ hǎo! Xiǎng mǎi shénme?) |
+| c6_10 | Cô ấy (nói) | Cái chăn này bao nhiêu tiền ạ? | Quanto custa este cobertor? | 这条被子多少钱?(Zhè tiáo bèizi duōshao qián?) |
+| c6_11 | Cô ấy (nói) | Cái này là cho cún của cháu. | Isto é para o meu cachorro. | 这是给我的小狗的。(Zhè shì gěi wǒ de xiǎo gǒu de.) |
+| c6_12 | Cô ấy (nói) | Cái đèn ở cạnh bàn. | A luminária fica ao lado da mesa. | 灯在桌子旁边。(Dēng zài zhuōzi pángbiān.) |
+| c6_13 | Cô ấy (nói) | Cái đèn ở cạnh tủ. | A luminária fica ao lado do armário. | 灯在柜子旁边。(Dēng zài guìzi pángbiān.) |
+| c6_14 | Cô ấy (nói) | Cái đèn ở giữa phòng. | A luminária fica no meio do quarto. | 灯在房间中间。(Dēng zài fángjiān zhōngjiān.) |
+| c6_15 | Cô ấy (nói) | Tấm thảm ở cạnh giường. | O tapete fica ao lado da cama. | 地毯在床旁边。(Dìtǎn zài chuáng pángbiān.) |
+| c6_16 | Cô ấy (nói) | Tấm thảm ở giữa phòng. | O tapete fica no meio do quarto. | 地毯在房间中间。(Dìtǎn zài fángjiān zhōngjiān.) |
+| c6_17 | Cô ấy (nói) | Cái chăn ở trên giường. | O cobertor fica em cima da cama. | 被子在床上。(Bèizi zài chuáng shàng.) |
+| c6_18 | Cô ấy (nói) | Đây là ổ của cún. | Esta é a caminha do cachorro. | 这是小狗的窝。(Zhè shì xiǎo gǒu de wō.) |
+| c6_19 | Người bán | Dễ thương quá! Năm xu thôi. | Que fofo! São só cinco moedas. | 真可爱!只要五块。(Zhēn kě'ài! Zhǐ yào wǔ kuài.) |
 
 ### Chương 7. Đêm mưa
 

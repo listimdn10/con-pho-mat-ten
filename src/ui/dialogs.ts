@@ -115,7 +115,7 @@ export function chapterEnd(store: Store, chapter: number): Promise<void> {
   return new Promise((resolve) => {
     const go = el("div", "", "go");
     go.append(button(t("stroll"), close, "big"), button(t("download"), () => store.download()));
-    const d = modal(el("h1", t("endTitle", { n: chapter })), el("p", t(`endText${chapter as 1 | 2 | 3 | 4 | 5}`)), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
+    const d = modal(el("h1", t("endTitle", { n: chapter })), el("p", t(`endText${chapter as 1 | 2 | 3 | 4 | 5 | 6}`)), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
     d.addEventListener("close", () => resolve(), { once: true });
   });
 }

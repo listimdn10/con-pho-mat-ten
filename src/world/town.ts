@@ -5,14 +5,16 @@ import { person } from "../actors/models";
 import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
 import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
+import { homeGoods } from "./furniture";
 import * as P from "./props";
 
-type Sign = "hoa" | "son" | "bo" | "school";
+type Sign = "home" | "hoa" | "son" | "bo" | "school";
 
 const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
   hoa: { front: "#4fa79a", text: { pt: "Loja da Tia Hoa", zh: "花阿姨服装店" } },
   son: { front: "#a77bd0", text: { pt: "Cosméticos", zh: "口红店" } },
   bo: { front: "#e98a4b", text: { pt: "Bar do Tio Bo", zh: "阿波小吃店" } },
+  home: { front: "#5f93b8", text: { pt: "Casa e Conforto", zh: "家居店" } },
   school: { front: "#7b8fd6", text: { pt: "Escola", zh: "学校" } },
 };
 
@@ -35,7 +37,7 @@ export class Town implements Area {
   id = "town" as const;
   root = new THREE.Group();
   npcs: Npc[];
-  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as AreaId, from: d.from, yaw: d.yaw, x: d.x, z: d.z, r: 0 }));
+  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as AreaId, from: d.from, yaw: d.yaw, out: d.out as [number, number] | undefined, x: d.x, z: d.z, r: 0 }));
   entry: [number, number] = [-13.2, -3.1];
   gateOpen = false;
   private gate: THREE.Group[] = [];
@@ -147,7 +149,7 @@ export class Town implements Area {
     at(P.house(root, 8, "#e3d8f3", "#9b7fc4", "#9b7fc4"), 16, -12.4, W);
     at(P.house(root, 11, "#cfe9e2", "#7d8fc4", "#5aa39a"), 16, 11.6, W);
     at(P.house(root, 11, "#ffd9c9", "#d9705c", "#a32f3c"), 0, 19.2, N); // phòng của cô ấy
-    at(P.house(root, 11, "#ffe7c8", "#d9705c", "#dd9360"), 11.6, 19.2, N);
+    at(P.shop(root, { wall: "#ffe7c8", roof: "#d9705c", shutter: "#dd9360", front: SIGNS.home.front, awning: "#8fc3e8" }, sign("home"), homeGoods), 11.6, 19.2, N);
     at(P.house(root, 11, "#d3e8f5", "#7d8fc4", "#6a93c9"), -11.6, 19.2, N);
     at(P.house(root, 14, "#ffd9e0", "#9b7fc4", "#c878a0"), 29, -7, W);
     // phía sau công viên
@@ -346,6 +348,17 @@ export class Town implements Area {
     this.evening(true);
   }
 
+  /** Ánh sáng trong phòng cô ấy: `k` = 0 là tối om, 1 là đèn đã bật. */
+  indoor(k: number) {
+    const mix = (a: string, b: string) => new THREE.Color(a).lerp(new THREE.Color(b), k);
+    this.scene.background = this.skies[1];
+    this.hemi.color.copy(mix("#8f9ad6", "#fff0dc"));
+    this.hemi.groundColor.copy(mix("#4a4468", "#d9a582"));
+    this.hemi.intensity = (0.4 + 0.4 * k) * Math.PI;
+    this.sun.color.copy(mix("#8f9ee0", "#ffd9a8"));
+    this.sun.intensity = (0.16 + 0.5 * k) * Math.PI;
+  }
+
   /** Trời tối dần về đêm hội. */
   evening(on: boolean) {
     this.scene.background = this.skies[on ? 1 : 0];
@@ -506,7 +519,7 @@ export class Town implements Area {
       cam.z = p.z + this.slide * Math.sqrt(Math.max(0, far * far - (x - p.x) ** 2));
     }
     // lùi hết cỡ thì nâng cao lên
-    const z = Math.max(this.gateOpen ? -34 : -12.6, Math.min(18.2, cam.z));
+    const z = Math.max(this.gateOpen ? -34 : -12.6, Math.min(p.x > 5 && p.z > 6 ? 15.6 : 18.2, cam.z)); // mái hiên tiệm đồ gia dụng nhô ra phố
     cam.y += Math.min(3, Math.abs(cam.z - z) * 0.6);
     cam.x = x;
     cam.z = z;

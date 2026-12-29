@@ -17,6 +17,8 @@ export class View {
   goal: { x: number; z: number; stuck: number } | null = null;
   private seen = 0;
   trail: [number, number][] = [];
+  /** đang kéo đồ trong phòng: chạm hoặc kéo tới đâu thì báo điểm đó trên sàn */
+  aim: ((x: number, z: number) => void) | null = null;
   focus: { x: number; y: number; z: number; dist: number; yaw: number; pitch?: number } | null = null;
   private pitch = 0.24;
   private dist = 6.2;
@@ -77,10 +79,12 @@ export class View {
       this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY, moved: false };
       s.setPointerCapture(e.pointerId);
       s.focus({ preventScroll: true });
+      if (this.aim) this.drop(e.clientX, e.clientY);
     });
     s.addEventListener("pointermove", (e) => {
       const d = this.drag;
       if (!d || e.pointerId !== d.id) return;
+      if (this.aim) return this.drop(e.clientX, e.clientY);
       if (Math.hypot(e.clientX - d.X, e.clientY - d.Y) > 7) d.moved = true;
       if (d.moved) {
         this.yaw -= (e.clientX - d.x) * 0.006;
@@ -102,9 +106,18 @@ export class View {
     }, { passive: false });
   }
 
-  private tap(cx: number, cy: number) {
+  private ray(cx: number, cy: number) {
     const r = this.stage.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), this.cam);
+    return ray;
+  }
+  private drop(cx: number, cy: number) {
+    const p = this.ray(cx, cy).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+    if (p) this.aim?.(p.x, p.z);
+  }
+
+  private tap(cx: number, cy: number) {
+    const ray = this.ray(cx, cy);
     const shown = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
     const hit = ray.intersectObjects(this.scene.children, true).find((h) => shown(h.object) && (h.object.userData.w || h.object === this.area.ground));
     if (!hit) return;

@@ -165,6 +165,8 @@ export class Dog {
   /** vểnh tai, ngẩng đầu nghe ngóng về phía một điểm */
   hear: [number, number] | null = null;
   private perk = 0;
+  /** kẹt mông: cả người lắc qua lắc lại tại chỗ */
+  stuck = false;
   private spot: [number, number] | null = null;
   private idle = 0;
   private phase = 0;
@@ -243,6 +245,7 @@ export class Dog {
     b.b.position.y = (moving ? Math.abs(Math.cos(this.phase)) * 0.05 : 0) + (this.still ? 0 : Math.abs(Math.sin(this.hop * Math.PI * 2)) * 0.3);
     const roll = this.tumble * Math.PI * 2;
     b.b.rotation.z = s * 0.07 + roll;
+    b.b.rotation.y = this.stuck && !this.still ? Math.sin(t * 13) * 0.13 : 0;
     b.b.position.x = Math.sin(roll) * 0.5; // lăn quanh giữa thân chứ không quanh bàn chân
     b.b.position.y += 0.5 - Math.cos(roll) * 0.5;
     // ngồi: mông hạ sát đất, thân nhổm lên quanh hông, đầu đi theo cổ
@@ -304,6 +307,7 @@ export const LOOKS = {
   linh: { w: "student", hair: "#33324a", style: "braid", top: "#ffe08a", collar: "#fff6e8", skirt: "#5b72c0", shoe: "#4a4a6a", glass: true },
   linh_out: { w: "student", hair: "#33324a", style: "braid", top: "#ffe08a", collar: "#fff6e8", skirt: "#5b72c0", shoe: "#4a4a6a", glass: true, book: true },
   seller_son: { w: "seller", hair: "#8a4a5a", style: "bun", top: "#fce0da", collar: "#a77bd0", skirt: "#a77bd0", shoe: "#7a55a8", lip: "#e8453c", ear: "small" },
+  seller_home: { w: "seller", hair: "#b9b0b8", style: "bun", top: "#fff4e0", apron: "#5f93b8", pants: "#6b5a7a", shoe: "#a9714b", glass: true },
   pupil_a: { w: "student", hair: "#8a5a3c", style: "short", top: "#8fcf9b", pants: "#4a6272", shoe: "#5b3a48" },
   pupil_b: { w: "student", hair: "#3b2a2a", style: "long", top: "#ff9db0", collar: "#fff6e8", skirt: "#e8a95c", shoe: "#e8453c" },
   pupil_c: { w: "student", hair: "#d9a05c", style: "short", top: "#8fc3e8", pants: "#6b5a7a", shoe: "#4a4a6a", glass: true },
