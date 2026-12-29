@@ -82,9 +82,9 @@ export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => 
   msg.setAttribute("role", "status");
   const mic = el("input");
   mic.type = "checkbox";
-  mic.checked = s.mic && canListen;
+  mic.checked = s.mic !== "off" && canListen;
   mic.disabled = !canListen;
-  mic.onchange = () => { s.mic = mic.checked; store.save(); };
+  mic.onchange = () => { s.mic = mic.checked ? "ask" : "off";  store.save(); };
   const micRow = el("label", "", "check");
   micRow.append(mic, el("span", t("mic")));
 
@@ -111,11 +111,11 @@ export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => 
     micRow, el("small", t(canListen ? "micNote" : "micNone")), save, msg);
 }
 
-export function chapterEnd(store: Store): Promise<void> {
+export function chapterEnd(store: Store, chapter: number): Promise<void> {
   return new Promise((resolve) => {
     const go = el("div", "", "go");
     go.append(button(t("stroll"), close, "big"), button(t("download"), () => store.download()));
-    const d = modal(el("h1", t("endTitle")), el("p", t("endText")), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
+    const d = modal(el("h1", t("endTitle", { n: chapter })), el("p", t(chapter === 1 ? "endText1" : "endText2")), el("p", t("plusCoins", { n: 30 }), "coins"), el("small", t("endBackup")), go);
     d.addEventListener("close", () => resolve(), { once: true });
   });
 }

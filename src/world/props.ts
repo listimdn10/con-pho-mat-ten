@@ -527,3 +527,76 @@ export const cloud = (parent: O, p: V3) =>
     p,
     0,
   );
+
+/* ---------- đồ trong tiệm và công viên ---------- */
+
+export const shirt = (parent: O, color: string, pos: V3) =>
+  put(parent, "shirt", [
+    [rbox(0.5, 0.6, 0.16, 0.09), color, [0, 0, 0]],
+    [caps(0.09, 0.24), color, [-0.32, 0.12, 0], [0, 0, -0.55]],
+    [caps(0.09, 0.24), color, [0.32, 0.12, 0], [0, 0, 0.55]],
+    [ring(0.1, 0.03, 18), mix(color, "#ffffff", 0.5), [0, 0.3, 0.03], [Math.PI / 2, 0, 0]],
+    ...[0.12, -0.02, -0.16].map((y): Part => [ball(0.022, 8, 6), "#ffffff", [0, y, 0.1]]),
+    [cyl(0.014, 0.014, 0.2, 6), "#4a6272", [0, 0.42, 0]],
+  ], pos);
+
+export const pants = (parent: O, color: string, pos: V3) =>
+  put(parent, "pants", [
+    [rbox(0.4, 0.2, 0.16, 0.07), color, [0, 0.26, 0]],
+    [caps(0.1, 0.46), color, [-0.1, -0.05, 0], [0, 0, -0.06]],
+    [caps(0.1, 0.46), color, [0.1, -0.05, 0], [0, 0, 0.06]],
+    [cyl(0.014, 0.014, 0.2, 6), "#4a6272", [0, 0.42, 0]],
+  ], pos);
+
+export const sneakers = (parent: O, pos: V3) =>
+  put(parent, "sneakers", [-0.14, 0.14].flatMap((x): Part[] => [
+    [rbox(0.2, 0.06, 0.44, 0.03), "#8fc3d6", [x, 0.03, 0.02]],
+    [ball(0.12), "#ffffff", [x, 0.11, 0.09], [0, 0, 0], [0.8, 0.7, 1.4]],
+    [cyl(0.09, 0.1, 0.14, 14), "#ffffff", [x, 0.16, -0.09]],
+    [box(0.12, 0.02, 0.12), "#2459b8", [x, 0.19, 0.08], [0.35, 0, 0]],
+  ]), pos);
+
+export const slippers = (parent: O, pos: V3) =>
+  put(parent, "slippers", [-0.13, 0.13].flatMap((x): Part[] => [
+    [cyl(0.11, 0.11, 0.045, 18), "#ffd98a", [x, 0.025, 0], [0, 0, 0], [0.9, 1, 1.9]],
+    [ring(0.09, 0.03, 14, Math.PI), "#f2607d", [x, 0.04, 0.06], [0, 0, 0], [1, 0.8, 1.8]],
+  ]), pos);
+
+export const oneShoe = (parent: O, pos: V3, mat?: THREE.Material) =>
+  put(parent, "shoe", [
+    [ball(0.13), "#e8453c", [0, 0.1, 0.08], [0, 0, 0], [0.85, 0.75, 1.35]],
+    [cyl(0.1, 0.11, 0.16, 14), "#e8453c", [0, 0.14, -0.08]],
+    [box(0.18, 0.04, 0.42), "#fff4e0", [0, 0.02, 0.03]],
+  ], pos, 3, mat);
+
+export function fishStand(parent: O) {
+  put(parent, "", [
+    [rbox(0.8, 0.5, 0.6, 0.06), "#c98f62", [0, 0.25, 0]],
+    [cyl(0.4, 0.3, 0.07, 26), "#ffffff", [0, 0.54, 0]],
+  ]);
+  put(parent, "fish", [
+    [ball(0.2), "#5aa9d6", [0.03, 0.68, 0], [0, 0, 0], [1.5, 0.7, 0.55]],
+    [new THREE.ConeGeometry(0.15, 0.22, 4), "#3d86b8", [-0.34, 0.7, 0], [0, 0, -Math.PI / 2], [1, 1, 0.4]],
+    [new THREE.ConeGeometry(0.09, 0.14, 4), "#3d86b8", [0.02, 0.84, 0], [0, 0, 0.3], [1, 1, 0.3]],
+    [ball(0.028, 8, 6), "#38222b", [0.21, 0.72, 0.075]],
+    [ball(0.13), "#d5f0f7", [0.05, 0.63, 0.02], [0, 0, 0], [1.6, 0.5, 0.75]],
+  ]);
+}
+
+/** Dấu chân mèo dọc theo một đường. */
+export function paws(parent: O, points: number[][]) {
+  const p: Part[] = [];
+  for (let i = 0; i + 1 < points.length; i++) {
+    const [x, z] = points[i], [x2, z2] = points[i + 1], d = Math.hypot(x2 - x, z2 - z), n = Math.max(1, Math.round(d / 0.55));
+    const ux = (x2 - x) / d, uz = (z2 - z) / d;
+    for (let k = 0; k < n; k++) {
+      const s = k % 2 ? 0.12 : -0.12, X = x + ux * (k / n) * d - uz * s, Z = z + uz * (k / n) * d + ux * s;
+      p.push([cyl(0.08, 0.08, 0.012, 12), "#8b6b53", [X, 0.02, Z]]);
+      for (const a of [-0.7, 0, 0.7]) {
+        const c = Math.cos(a), q = Math.sin(a), dx = ux * c - uz * q, dz = uz * c + ux * q;
+        p.push([cyl(0.032, 0.032, 0.012, 8), "#8b6b53", [X + dx * 0.13, 0.02, Z + dz * 0.13]]);
+      }
+    }
+  }
+  return put(parent, "", p, [0, 0, 0], 2);
+}

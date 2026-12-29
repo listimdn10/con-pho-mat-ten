@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { fadeMat } from "../world/kit";
-import { dogMake, person, type Person } from "./models";
+import { fadeMat, grp } from "../world/kit";
+import { oneShoe } from "../world/props";
+import { catMake, dogMake, person, type Person, type PersonLook } from "./models";
 
 export const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
@@ -9,7 +10,17 @@ export class Walker {
   body: Person;
   heading = Math.PI;
   private phase = 0;
-  constructor(scene: THREE.Object3D, look: Parameters<typeof person>[1], private still: boolean) { this.body = person(scene, look); }
+  constructor(private scene: THREE.Object3D, look: PersonLook, private still: boolean) { this.body = person(scene, look); }
+  /** Thay đồ: dựng lại thân với trang phục mới, giữ nguyên chỗ đứng. */
+  wear(look: PersonLook) {
+    const old = this.body.g;
+    this.body = person(this.scene, look);
+    this.body.g.position.copy(old.position);
+    this.body.g.rotation.copy(old.rotation);
+    this.body.g.visible = old.visible;
+    old.removeFromParent();
+    old.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+  }
   get pos() { return this.body.g.position; }
   animate(dt: number, t: number, moving: boolean) {
     const b = this.body;
@@ -27,16 +38,31 @@ export class Walker {
 
 export class Npc {
   body: Person;
-  constructor(scene: THREE.Object3D, look: Parameters<typeof person>[1], public id: string, public x: number, public z: number,
-    private ry: number, public h: number, public idle: string, private still: boolean) {
+  constructor(scene: THREE.Object3D, look: PersonLook, public id: string, public x: number, public z: number,
+    private ry: number, public h: number, public idle: string, private still: boolean, private pace = 0) {
+    this.home = x;
     this.body = person(scene, look);
     this.body.g.position.set(x, 0, z);
     this.body.g.rotation.y = ry;
   }
   readonly r = 0.45;
+  private home: number;
+  /** đang cuống lên chạy qua chạy lại */
+  worried = false;
+  get shown() { return this.body.g.visible; }
+  set shown(on: boolean) { this.body.g.visible = on; }
   update(dt: number, t: number, p: THREE.Vector3) {
     const near = Math.hypot(p.x - this.x, p.z - this.z) < 3.2, b = this.body;
     b.g.rotation.y = turn(b.g.rotation.y, near ? Math.atan2(p.x - this.x, p.z - this.z) : this.ry, dt * 4);
+    const run = this.worried && !near && !this.still;
+    if (run) {
+      const x = this.home + Math.sin(t * 2.2) * this.pace;
+      b.g.rotation.y = turn(b.g.rotation.y, x > this.x ? Math.PI / 2 : -Math.PI / 2, dt * 14);
+      this.x = b.g.position.x = x;
+    }
+    const s = run ? Math.sin(t * 13) * 0.8 : 0;
+    b.l1.rotation.x = s;
+    b.l2.rotation.x = -s;
     if (this.still) return;
     b.hd.rotation.z = Math.sin(t * 1.3 + this.x) * 0.05;
     b.a2.rotation.z = near ? 2.3 + Math.sin(t * 9) * 0.35 : turn(b.a2.rotation.z, 0, dt * 6);
@@ -48,7 +74,10 @@ export class Dog {
   body: ReturnType<typeof dogMake>;
   heading = 0;
   /** follow: đi theo; stay: ngồi ì tại chỗ; come: đang chạy lại */
-  mode: "follow" | "stay" | "come" = "follow";
+  /** lead: dẫn đường, đợi nếu cô ấy cách quá 4 m; run: chạy theo điểm do cảnh dựng sẵn đặt ra */
+  mode: "follow" | "stay" | "come" | "lead" | "run" = "follow";
+  private path: [number, number][] = [];
+  runTo: [number, number] = [0, 0];
   private spot: [number, number] | null = null;
   private idle = 0;
   private phase = 0;
@@ -60,6 +89,9 @@ export class Dog {
   coat(chapter: number) { this.mat.userData.sat.value = Math.min(1, chapter / 8); }
   stay(x: number, z: number) { this.mode = "stay"; this.spot = [x, z]; }
   come() { this.mode = "come"; this.spot = null; }
+  lead(path: [number, number][]) { this.mode = "lead"; this.path = [...path]; }
+  get arrived() { return !this.path.length; }
+  place(x: number, z: number) { this.pos.set(x, 0, z); this.mode = "follow"; this.path = []; }
   jump() { this.hop = 1; }
 
   update(dt: number, t: number, p: THREE.Vector3, trail: [number, number][], cam: THREE.Vector3) {
@@ -70,12 +102,17 @@ export class Dog {
       aim = [p.x, p.z];
       speed = 4.6;
       if (far < 1.3) { this.mode = "follow"; this.jump(); trail.length = 0; aim = null; }
-    } else if (far > 1.75 && trail.length) aim = trail[0];
+    } else if (this.mode === "lead") {
+      trail.length = 0;
+      speed = 3.3;
+      if (far < 4) aim = this.path[0] ?? null;
+    } else if (this.mode === "run") { trail.length = 0; aim = this.runTo; speed = 5.4; }
+    else if (far > 1.75 && trail.length) aim = trail[0];
 
     let moving = false;
     if (aim) {
       const dx = aim[0] - q.x, dz = aim[1] - q.z, d = Math.hypot(dx, dz), v = speed * dt;
-      if (d <= v) { if (this.mode === "follow") trail.shift(); else if (this.mode === "stay") this.spot = null; }
+      if (d <= v) { if (this.mode === "follow") trail.shift(); else if (this.mode === "stay") this.spot = null; else if (this.mode === "lead") this.path.shift(); }
       if (d > 1e-4) {
         const k = Math.min(1, v / d);
         q.x += dx * k;
@@ -84,11 +121,12 @@ export class Dog {
         moving = true;
       }
     }
+    if (this.mode === "run") moving = true; // tai bay phấp phới suốt cuộc rượt đuổi
     if (moving) this.idle = 0;
     else {
       this.idle += dt;
       while (trail.length > 90) trail.shift();
-      const look = this.mode === "stay" ? Math.atan2(p.x - q.x, p.z - q.z) : Math.atan2(cam.x - q.x, cam.z - q.z) - 0.35;
+      const look = this.mode === "stay" || this.mode === "lead" ? Math.atan2(p.x - q.x, p.z - q.z) : Math.atan2(cam.x - q.x, cam.z - q.z) - 0.35;
       if (this.idle > 0.5) this.heading = turn(this.heading, look, Math.min(1, dt * 2.5));
     }
 
@@ -115,9 +153,50 @@ export class Dog {
   }
 }
 
+/** Mèo Đậu. Chạy bằng những cú nhảy, có thể ngậm giày. */
+export class Cat {
+  body;
+  shoe: THREE.Group;
+  running = false;
+  constructor(scene: THREE.Object3D, private still: boolean) {
+    this.body = catMake(scene);
+    this.shoe = grp(this.body.hd, 0, -0.17, 0.3);
+    this.shoe.rotation.y = Math.PI / 2;
+    const s = oneShoe(this.shoe, [0, 0, 0]);
+    s.scale.setScalar(0.9);
+    this.body.g.visible = false;
+  }
+  get pos() { return this.body.g.position; }
+  set shown(on: boolean) { this.body.g.visible = on; }
+  update(t: number) {
+    const b = this.body;
+    b.b.position.y = this.running ? Math.abs(Math.sin(t * 9)) * 0.28 : 0;
+    b.b.rotation.x = this.running ? 0.35 + Math.sin(t * 18) * 0.18 : 0;
+    if (!this.still) b.tail.rotation.y = Math.sin(t * (this.running ? 12 : 2)) * 0.4;
+  }
+}
+
 export const LOOKS = {
-  girl: { w: "girl", hair: "#7a4a3a", style: "long", top: "#fff4e8", collar: "#f2607d", skirt: "#f2607d", shoe: "#e8453c", bow: "#ffd257" },
+  girl: { w: "girl", topWord: "shirt", hair: "#7a4a3a", style: "long", top: "#fff4e8", collar: "#f2607d", skirt: "#f2607d", shoe: "#e8453c", bow: "#ffd257" },
   hoa: { w: "seller", hair: "#4d3a55", style: "bun", top: "#2f9aa0", apron: "#e84f6e", pants: "#4a4a6a", shoe: "#a77bd0" },
   bo: { w: "cook", hair: "#4a342c", style: "cook", top: "#fffaf4", apron: "#f2b13e", pants: "#4a6272", shoe: "#5b3a48", tache: true, scale: 1.16 },
   sender: { w: "", hair: "#2b2430", style: "short", top: "#dcc3a1", coat: "#dcc3a1", scarf: "#d8343f", pants: "#4a3f4a", shoe: "#5b3a48" },
-} satisfies Record<string, Parameters<typeof person>[1]>;
+} satisfies Record<string, PersonLook>;
+
+export const SHIRTS = [
+  { id: "cream", hex: "#fff4e8", vi: "kem", pt: "creme", zh: "米色", py: "mǐsè" },
+  { id: "yellow", hex: "#ffd46b", vi: "vàng", pt: "amarelo", zh: "黄色", py: "huángsè" },
+  { id: "blue", hex: "#7fb2e6", vi: "xanh dương", pt: "azul", zh: "蓝色", py: "lánsè" },
+  { id: "green", hex: "#8fcf9b", vi: "xanh lá", pt: "verde", zh: "绿色", py: "lǜsè" },
+] as const;
+export const SIZES = [
+  { id: "s", fit: 0.94, vi: "nhỏ", pt: "pequeno", zh: "小号", py: "xiǎo hào" },
+  { id: "m", fit: 1, vi: "vừa", pt: "médio", zh: "中号", py: "zhōng hào" },
+  { id: "l", fit: 1.1, vi: "lớn", pt: "grande", zh: "大号", py: "dà hào" },
+] as const;
+
+/** Trang phục lưu dạng "shirt_<màu>" hoặc "shirt_<màu>_<cỡ>". */
+export function girlLook(outfit: string[]): PersonLook {
+  const [, color, size] = (outfit.find((x) => x.startsWith("shirt_")) ?? "").split("_");
+  return { ...LOOKS.girl, top: SHIRTS.find((s) => s.id === color)?.hex ?? LOOKS.girl.top, fit: SIZES.find((s) => s.id === size)?.fit ?? 1 };
+}

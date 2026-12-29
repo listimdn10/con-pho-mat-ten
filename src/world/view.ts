@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Walker } from "../actors/cast";
 import { turn } from "../actors/cast";
-import type { Town } from "./town";
+import type { Area } from "./area";
 
 const KEYS: Record<string, "u" | "d" | "l" | "r"> = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 
@@ -30,7 +30,7 @@ export class View {
   private turnTo: number | null = null;
   private lift = 0;
 
-  constructor(private stage: HTMLElement, stick: HTMLElement, private scene: THREE.Scene, private town: Town, private taps: Taps) {
+  constructor(private stage: HTMLElement, stick: HTMLElement, private scene: THREE.Scene, public area: Area, private taps: Taps) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
@@ -105,9 +105,9 @@ export class View {
     const r = this.stage.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), this.cam);
     const shown = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-    const hit = ray.intersectObjects(this.scene.children, true).find((h) => shown(h.object) && (h.object.userData.w || h.object === this.town.ground));
+    const hit = ray.intersectObjects(this.scene.children, true).find((h) => shown(h.object) && (h.object.userData.w || h.object === this.area.ground));
     if (!hit) return;
-    if (hit.object === this.town.ground) {
+    if (hit.object === this.area.ground) {
       this.taps.walk();
       this.goal = { x: hit.point.x, z: hit.point.z, stuck: 0 };
     } else this.taps.word(hit.object.userData.w, hit.object.userData.thing);
@@ -157,7 +157,7 @@ export class View {
     // Vướng vật cản thì lách dần sang một bên, giữ nguyên bên đã chọn để không giật qua lại.
     for (const off of [0, 0.5, 1, 1.45]) for (const side of off ? [this.side, -this.side] : [1]) {
       const a = base + off * side, x = p.x + Math.sin(a) * v, z = p.z + Math.cos(a) * v;
-      if (!this.town.free(x, z)) continue;
+      if (!this.area.free(x, z)) continue;
       if (off) this.side = side;
       p.x = x;
       p.z = z;
@@ -186,11 +186,7 @@ export class View {
       this.tgt.z + Math.cos(yaw) * Math.cos(pitch) * D,
     );
     if (!f) {
-      // không để camera chui vào nhà: lùi hết cỡ thì nâng cao lên
-      const x = Math.max(-13.6, Math.min(13.6, w.x)), z = Math.max(-12.6, Math.min(18.2, w.z));
-      w.y += Math.min(3, (Math.abs(w.x - x) + Math.abs(w.z - z)) * 0.6);
-      w.x = x;
-      w.z = z;
+      this.area.clamp(w, p);
     }
     const k = this.first ? 1 : 1 - Math.exp(-dt * (f ? 4 : 9));
     this.first = false;
@@ -205,6 +201,9 @@ export class View {
     else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.renderer.render(this.scene, this.cam);
   }
+
+  /** Nhảy thẳng tới góc nhìn mới, dùng khi đổi cảnh. */
+  cut(yaw: number) { this.yaw = yaw; this.first = true; this.trail.length = 0; this.stop(); }
 
   /** Mục tiêu đang khuất bên nào của màn hình, null nếu đang thấy. */
   hiddenSide(x: number, y: number, z: number): "left" | "right" | null {

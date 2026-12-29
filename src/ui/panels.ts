@@ -1,6 +1,7 @@
 import { WORDS, exampleText, shuffle, word, wordRead, wordText, wrongWords } from "../systems/content";
 import { MAX_KHO, NEED, khoAdd, khoAnswer, khoRemove, type Store } from "../systems/store";
 import type { Lang, Learn, Line, Word } from "../systems/types";
+import { micButton, micReady } from "./mic";
 import { $, ICON, button, el, getUiLang, header, note, say, soundButton, t } from "./dom";
 
 /** Nghĩa hiện theo ngôn ngữ giao diện; nếu trùng tiếng đang học thì dùng tiếng Việt. */
@@ -173,7 +174,9 @@ export class Panels {
         if (r.queue.length > 1) r.queue.push(r.queue.shift()!);
       }
     }
-    const k = r.queue.shift()!, w = word(k), item = S.kho.items.find((x) => x.k === k)!, toMeaning = item.ok % 2 === 0;
+    const k = r.queue.shift()!, w = word(k), item = S.kho.items.find((x) => x.k === k)!;
+    const speaking = item.ok === NEED - 1 && micReady(this.store); // chấm cuối: nhìn nghĩa rồi nói
+    const toMeaning = !speaking && item.ok % 2 === 0;
     r.last = k;
     const ask = el("div", "", "ask"), dots = el("div"), opts = el("div", "", "opts"), foot = el("div", "", "go");
     dots.append(this.dots(item.ok));
@@ -183,20 +186,17 @@ export class Panels {
     const back = button(t("backKho"), () => this.kho());
     foot.append(back);
     let used = false;
-    for (const x of shuffle([w, ...wrongWords(k, l)])) {
-      const b = button(wordText(x, toMeaning ? m : l), () => {
-        if (used) return;
+    const status = el("p", "", "result");
+    status.setAttribute("role", "status");
+    const answered = (good: boolean, text = "") => {
         used = true;
-        const good = x.id === k;
-        opts.querySelector(`[data-k="${k}"]`)!.classList.add("ok");
-        if (!good) b.classList.add("no");
         const res = khoAnswer(S, k, good);
         this.store.save();
         this.changed();
         dots.replaceChildren(this.dots(res.ok));
         void say(wordText(w, l), l);
         const W = wordText(w, l), free = MAX_KHO - S.kho.items.length;
-        const msg = el("p", res.learnt ? t("learnt", { w: W, n: free }) : good ? t("right") : t("wrongIs", { w: W, m: wordText(w, m) }), "result");
+        const msg = el("p", res.learnt ? t("learnt", { w: W, n: free }) : text || (good ? t("right") : t("wrongIs", { w: W, m: wordText(w, m) })), "result");
         msg.setAttribute("role", "status");
         const next = button(t(S.kho.items.length ? "nextQ" : "finish"), () => this.question(), "big");
         const row: HTMLElement[] = [msg];
@@ -216,6 +216,14 @@ export class Panels {
         foot.replaceChildren(...row, next, back);
         next.focus({ preventScroll: true });
         foot.scrollIntoView({ block: "nearest" });
+    };
+    for (const x of shuffle([w, ...wrongWords(k, l)])) {
+      const b = button(wordText(x, toMeaning ? m : l), () => {
+        if (used) return;
+        const good = x.id === k;
+        opts.querySelector(`[data-k="${k}"]`)!.classList.add("ok");
+        if (!good) b.classList.add("no");
+        answered(good);
       });
       b.dataset.k = x.id;
       if (!toMeaning) {
@@ -224,7 +232,19 @@ export class Panels {
       }
       opts.append(b);
     }
-    this.show("kho", header(t("studyHead", { n: S.kho.items.length }), this.close), ask, opts, foot);
+    if (speaking) {
+      opts.hidden = true;
+      ask.firstElementChild!.textContent = t("sayIt");
+      const mic = micButton({
+        store: this.store, learn: l, wants: [wordText(w, l)], status,
+        good: (v) => { status.textContent = ""; answered(true, v.missingArticle ? t("article", { w: wordText(w, l) }) : ""); },
+        bad: () => {}, // nghe nhầm không trừ chấm: máy có thể nghe sai, không phải người chơi sai
+      });
+      mic.classList.add("big");
+      const pick = button(t("pickInstead"), () => { opts.hidden = false; mic.remove(); pick.remove(); status.textContent = ""; });
+      foot.replaceChildren(mic, pick, back);
+    }
+    this.show("kho", header(t("studyHead", { n: S.kho.items.length }), this.close), ask, opts, status, foot);
     if (toMeaning) void say(wordText(w, l), l);
   }
 

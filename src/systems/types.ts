@@ -23,12 +23,19 @@ export interface Line {
   wrong?: string[];
 }
 
-export type Step =
+export type AreaId = "town" | "shop_hoa";
+
+/** `area`: nơi bước này diễn ra, mặc định là ngoài phố. Người chơi đang ở chỗ khác thì game dẫn tới cửa trước. */
+export type Step = { area?: AreaId } & (
   | { type: "say"; lines: string[] }
   | { type: "name"; object: string }
   | { type: "talk"; npc: string; lines: string[] }
-  | { type: "event"; event: "sender" }
-  | { type: "speak"; line: string; dog?: "stay" };
+  | { type: "event"; event: "sender" | "chase" | "cat_down" | "try_big" }
+  /** dog: chỗ cún ngồi ì, nói đúng thì nó chạy lại. near: chỗ phải đứng để nói. known: bỏ bước nghe và nhớ. */
+  | { type: "speak"; line: string; dog?: [number, number]; near?: [number, number]; goal?: string; known?: boolean }
+  | { type: "follow"; trail: string }
+  | { type: "choose"; choice: "shirt" }
+);
 
 export interface Chapter {
   id: string;

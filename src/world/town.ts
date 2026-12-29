@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import map from "../data/map.json";
+import { LOOKS, Npc } from "../actors/cast";
 import type { Learn } from "../systems/types";
+import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
 import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part } from "./kit";
 import * as P from "./props";
 
-export interface Thing { id: string; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number }
 type Sign = "hoa" | "son" | "bo";
 
 const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
@@ -25,7 +26,18 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => 
 }
 
 /** Phố nhìn từ trên: +x là đông, +z là nam. Đài phun nước ở gốc tọa độ. */
-export class Town {
+export class Town implements Area {
+  id = "town" as const;
+  root = new THREE.Group();
+  npcs: Npc[];
+  doors: Door[] = map.doors.map((d) => ({ door: true, to: d.to as "shop_hoa", x: d.x, z: d.z, r: 0 }));
+  entry: [number, number] = [-13.2, -3.1];
+  gateOpen = false;
+  private gate: THREE.Group[] = [];
+  private posts: THREE.Mesh[] = [];
+  private pawsMesh: THREE.Mesh;
+  private parkTrees: THREE.Group;
+  private sun = new THREE.DirectionalLight("#ffe6bd", 0.92 * Math.PI);
   things: Thing[] = [];
   /** vật cản tròn [x, z, bán kính] */
   solids: [number, number, number][] = [];
@@ -41,6 +53,8 @@ export class Town {
   private squareSat = { now: 1, goal: 1 };
 
   constructor(private scene: THREE.Scene, private still: boolean) {
+    scene.add(this.root);
+    this.parkTrees = grp(this.root);
     this.light();
     const pave = canvasTex(512, 512, (g) => {
       g.fillStyle = "#c7a491";
@@ -57,7 +71,7 @@ export class Town {
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), this.paveMat);
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
-    scene.add(this.ground);
+    this.root.add(this.ground);
 
     this.buildings();
     this.park();
@@ -67,11 +81,14 @@ export class Town {
     this.drops = this.makeDrops();
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
-      const m = P.cloud(scene, [x, y, z]);
+      const m = P.cloud(this.root, [x, y, z]);
       m.scale.setScalar(s);
       m.lookAt(0, y, 0);
       this.clouds.push(m);
     }
+    this.pawsMesh = P.paws(this.root, map.paws);
+    this.pawsMesh.visible = false;
+    this.npcs = map.npcs.map((n) => new Npc(this.root, LOOKS[n.id as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, still));
   }
 
   private light() {
@@ -87,18 +104,18 @@ export class Town {
     s.fog = new THREE.Fog("#d5ecef", 38, 95);
     // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
     s.add(new THREE.HemisphereLight("#e6f3ff", "#c9a68f", 0.72 * Math.PI));
-    const sun = new THREE.DirectionalLight("#ffe6bd", 0.92 * Math.PI);
+    const sun = this.sun;
     sun.position.set(-17, 24, 17);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 27, bottom: -27, near: 1, far: 80 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.09;
-    s.add(sun);
+    s.add(sun, sun.target);
   }
 
   private buildings() {
-    const root = grp(this.scene) as THREE.Group;
+    const root = grp(this.root) as THREE.Group;
     const at = (g: THREE.Object3D, x: number, z: number, ry: number) => { g.position.set(x, 0, z); g.rotation.y = ry; };
     const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI;
     const sign = (key: Sign) => {
@@ -129,7 +146,7 @@ export class Town {
   }
 
   private park() {
-    const root = grp(this.scene);
+    const root = grp(this.root);
     put(root, "", [
       [rbox(44, 0.24, 20, 0.2), "#f3e2d2", [0, 0.02, -24.6]],
       [rbox(20, 0.3, 19.4, 0.2), "#a8d882", [-12, 0.05, -24.6]],
@@ -142,9 +159,14 @@ export class Town {
       hedge.push([ball(0.62, 12, 9), i % 2 ? "#7cc36a" : "#6fb560", [x, 0.45, -13.4], [0, i, 0], [1, 0.95, 0.75]]);
     }
     // cổng công viên, còn đóng ở chương 1
-    for (const x of [-1.9, 1.9]) hedge.push([rbox(0.4, 2.6, 0.4, 0.08), "#fff6e8", [x, 1.3, -13.4]], [ball(0.27), "#ffd98a", [x, 2.8, -13.4]]);
-    for (let i = 0; i < 9; i++) hedge.push([cyl(0.045, 0.045, 1.5 + Math.sin((i / 8) * Math.PI) * 0.5, 8), "#4a6272", [-1.5 + i * 0.375, 0.85, -13.4]]);
-    for (const y of [0.4, 1.35]) hedge.push([box(3.5, 0.08, 0.08), "#4a6272", [0, y, -13.4]]);
+    for (const x of [-1.9, 1.9]) this.posts.push(put(this.root, "", [[rbox(0.4, 2.6, 0.4, 0.08), "#fff6e8", [0, 1.3, 0]], [ball(0.27), "#ffd98a", [0, 2.8, 0]]], [x, 0, -13.4], 2, this.far));
+    for (const s of [-1, 1]) {
+      const g = grp(this.root, s * 1.7, 0, -13.4), p: Part[] = [];
+      for (let i = 0; i < 5; i++) p.push([cyl(0.045, 0.045, 1.5 + i * 0.11, 8), "#4a6272", [-s * (0.12 + i * 0.36), 0.8 + i * 0.055, 0]]);
+      for (const y of [0.35, 1.3]) p.push([box(1.66, 0.08, 0.08), "#4a6272", [-s * 0.84, y, 0]]);
+      put(g, "", p);
+      this.gate.push(g);
+    }
     put(root, "", hedge);
     // sân khấu ở phía đông công viên
     put(root, "", [
@@ -157,13 +179,20 @@ export class Town {
     const school = P.house(root, 12, "#fff6e8", "#d9705c", "#5b72c0");
     school.position.set(-22, 0, -25);
     school.rotation.y = 1.2;
-    for (const [x, z, s] of map.parkTrees) P.tree(grp(root, x, 0.1, z), s).rotation.y = rnd() * 6;
-    root.traverse((o) => (o.castShadow = false)); // ngoài tầm vùng bóng, bỏ để nhẹ máy
+    root.traverse((o) => (o.castShadow = false));
     merge(root, this.far);
+    const trees = this.parkTrees, [cx, cz] = map.catTree;
+    for (const [x, z, s] of map.parkTrees) P.tree(grp(trees, x, 0.1, z), s).rotation.y = rnd() * 6;
+    P.tree(grp(trees, cx, 0.1, cz), 1.15);
+    put(trees, "tree", [[cyl(0.09, 0.14, 1.9, 10), "#a9714b", [cx + 0.95, 2.05, cz + 0.55], [0, -0.5, -1.45]]]); // cành cho Mèo Đậu ngồi
+    trees.traverse((o) => (o.receiveShadow = true));
+    merge(trees, this.far);
+    this.parkSolids = [...map.parkTrees.map(([x, z]) => [x, z, 0.5]), [cx, cz, 0.5], [15, -28, 4.2]] as [number, number, number][];
+    this.shade(false);
   }
 
   private street() {
-    const root = grp(this.scene);
+    const root = grp(this.root);
     put(root, "", [
       [ring(4.3, 0.22, 56), "#f6b8a8", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
       [ring(5.1, 0.14, 56), "#fff1df", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
@@ -180,21 +209,21 @@ export class Town {
   }
 
   private makeThings() {
-    const make: Record<string, (g: THREE.Group) => void> = { tree: (g) => P.tree(g), bench: (g) => P.bench(g), flower: (g) => P.flowers(g), fountain: (g) => P.fountain(g) };
+    const make: Record<string, (g: THREE.Group) => void> = { tree: (g) => P.tree(g), bench: (g) => P.bench(g), flower: (g) => P.flowers(g), fountain: (g) => P.fountain(g), fish: (g) => P.fishStand(g) };
     for (const t of map.things) {
-      const g = grp(this.scene, t.x, 0, t.z);
+      const g = grp(this.root, t.x, t.zone === "park" ? 0.2 : 0, t.z);
       g.rotation.y = t.ry;
       make[t.id](g);
       const mat = fadeMat(0);
       merge(g, mat);
       g.traverse((o) => { o.userData.thing = t.id; });
-      this.things.push({ id: t.id, x: t.x, z: t.z, r: t.r, h: t.h, mats: [mat], on: false, t: 0 });
+      this.things.push({ id: t.id, word: t.id, zone: (t.zone ?? "square") as Zone, x: t.x, z: t.z, r: t.r, h: t.h, mats: [mat], on: false, t: 0 });
       this.solids.push([t.x, t.z, t.r]);
     }
   }
 
   private makePalms() {
-    const root = grp(this.scene);
+    const root = grp(this.root);
     for (const [x, z, s] of map.palms) P.palm(grp(root, x, 0, z), s).rotation.y = rnd() * 6;
     merge(root, this.square);
     return root;
@@ -206,13 +235,13 @@ export class Town {
     const d = new THREE.InstancedMesh(ball(0.055, 8, 6), mat, 132);
     d.frustumCulled = false;
     d.visible = false; // chưa có tên thì đài cũng chưa phun nước
-    this.scene.add(d);
+    this.root.add(d);
     return d;
   }
 
   /** Dây trang trí theo tiếng đang học: cờ cho tiếng Bồ, đèn lồng cho tiếng Trung. */
   private strings(l: Learn) {
-    const root = grp(this.scene);
+    const root = grp(this.root);
     const p: Part[] = [];
     for (const z of [5.4, -5.2]) {
       const n = 26, x0 = -15.8, x1 = 15.8;
@@ -240,10 +269,7 @@ export class Town {
 
   /** Tô màu một món. instant dùng khi nạp lại tiến độ. */
   color(id: string, instant = false) {
-    const t = this.thing(id);
-    if (!t) return;
-    t.on = true;
-    if (instant) { t.t = 1; t.mats.forEach((m) => (m.userData.sat.value = 1)); }
+    colorThing(this.thing(id), instant);
     if (id === "fountain") this.drops.visible = true;
   }
 
@@ -276,17 +302,47 @@ export class Town {
   }
 
   free(x: number, z: number, pad = 0.38) {
-    const b = map.bounds;
-    return x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && this.solids.every((c) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad);
+    const inside = (b: { x0: number; x1: number; z0: number; z1: number }) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1;
+    if (!inside(map.bounds) && !(this.gateOpen && (inside(map.gate) || inside(map.park)))) return false;
+    const clear = (c: [number, number, number]) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad;
+    if (this.palms.visible && !map.palms.every(([px, pz]) => clear([px, pz, 0.25]))) return false; // cây cọ chỉ có khi học tiếng Bồ
+    return this.solids.every(clear) && this.parkSolids.every(clear) && this.npcs.every((n) => !n.shown || clear([n.x, n.z, n.r]));
   }
+  private parkSolids: [number, number, number][] = [];
+
+  zone(z: number): Zone { return z < -13.4 ? "park" : "square"; }
+
+  clamp(cam: THREE.Vector3, p: THREE.Vector3) {
+    // lùi hết cỡ thì nâng cao lên, để camera không chui vào nhà
+    const park = p.z < -13, x = Math.max(park ? -17 : -13.6, Math.min(park ? 17 : 13.6, cam.x));
+    const z = Math.max(this.gateOpen ? -34 : -12.6, Math.min(18.2, cam.z));
+    cam.y += Math.min(3, (Math.abs(cam.x - x) + Math.abs(cam.z - z)) * 0.6);
+    cam.x = x;
+    cam.z = z;
+    // cột và cánh cổng nằm giữa camera với nhân vật thì tạm ẩn
+    const k = (-13.4 - p.z) / (cam.z - p.z || 1e-6), cross = p.x + (cam.x - p.x) * k;
+    this.posts.forEach((m, i) => (m.visible = this.gate[i].visible = !(k > 0 && k < 1.15 && Math.abs(cross - m.position.x) < 1)));
+  }
+
+  openGate(on: boolean, instant = false) {
+    this.gateOpen = on;
+    if (instant) this.gate.forEach((g, i) => (g.rotation.y = on ? (i ? -1.5 : 1.5) : 0));
+  }
+  paws(on: boolean) { this.pawsMesh.visible = on; }
+
+  /** Vùng đổ bóng chỉ phủ được một nơi: quảng trường hoặc công viên. */
+  shade(park: boolean) {
+    const z = park ? -24 : 0;
+    this.sun.position.set(-17, 24, 17 + z);
+    this.sun.target.position.set(0, 0, z);
+    this.parkTrees.traverse((o) => (o.castShadow = park && o instanceof THREE.Mesh));
+  }
+  dispose() {} // phố luôn ở trong bộ nhớ, chỉ ẩn đi
 
   private m4 = new THREE.Matrix4();
   update(dt: number, t: number) {
-    for (const h of this.things) {
-      if (!h.on || h.t >= 1) continue;
-      h.t = Math.min(1, h.t + dt / 0.7);
-      h.mats.forEach((m) => (m.userData.sat.value = h.t));
-    }
+    fadeThings(this.things, dt);
+    if (this.gateOpen) this.gate.forEach((g, i) => (g.rotation.y += ((i ? -1.5 : 1.5) - g.rotation.y) * Math.min(1, dt * 3)));
     const s = this.squareSat, far = this.far.userData.sat;
     s.now += Math.sign(s.goal - s.now) * Math.min(Math.abs(s.goal - s.now), dt * 0.5);
     far.value += Math.sign(this.farGoal - far.value) * Math.min(Math.abs(this.farGoal - far.value), dt * 0.4);

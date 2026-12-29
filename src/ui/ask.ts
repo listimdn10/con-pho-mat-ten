@@ -1,7 +1,9 @@
 import { CODE, shuffle } from "../systems/content";
 import type { Lang, Learn } from "../systems/types";
-import { canListen, chime, judge, listen } from "../systems/voice";
-import { $, ICON, button, el, header, iconButton, note, say, soundButton, t } from "./dom";
+import type { Store } from "../systems/store";
+import { chime } from "../systems/voice";
+import { $, button, el, header, note, say, soundButton, t } from "./dom";
+import { micButton, micReady } from "./mic";
 
 export interface Choice { text: string; read?: string; meaning: string; right: boolean }
 export interface AskOptions {
@@ -16,7 +18,7 @@ export interface AskOptions {
   silly: (chosen: Choice) => string;
   /** bỏ qua bước nghe và nhớ nếu đã biết */
   known: boolean;
-  mic: boolean;
+  store: Store;
   canClose: boolean;
 }
 
@@ -69,29 +71,15 @@ export function ask(o: AskOptions): Promise<number | null> {
       }
       const row = el("div", "", "row");
       row.append(soundButton(o.model.text, l, t("listen")));
-      if (o.mic && canListen) row.append(micButton(status));
+      if (micReady(o.store)) {
+        row.append(micButton({
+          store: o.store, learn: l, wants: o.wants, status,
+          good: (v) => success(v.missingArticle ? t("article", { w: o.model.text }) : t("right")),
+          bad: () => { wrong++; void say(o.model.text, l, 0.7); },
+        }));
+      }
       box.replaceChildren(head(), el("p", o.meaning.text, "mean", o.meaning.lang), opts, status, row, msg());
       opts.querySelector("button")!.focus({ preventScroll: true });
-    };
-
-    const micButton = (status: HTMLElement) => {
-      const b = iconButton(ICON.mic, t("speakBtn"), async () => {
-        b.disabled = true;
-        note("");
-        status.textContent = t("hearing");
-        try {
-          const heard = await listen(l), v = await judge(heard, o.wants, l);
-          if (!b.isConnected) return; // đã chọn đáp án hoặc đóng lại trong lúc nghe
-          if (v.good) return success(v.missingArticle ? t("article", { w: o.model.text }) : t("right"));
-          wrong++;
-          status.textContent = t("heard", { h: heard[0] ?? "" });
-          void say(o.model.text, l, 0.7);
-        } catch (e) {
-          status.textContent = t(/not-allowed|service-not-allowed/.test(String(e)) ? "micDenied" : "micFail");
-        }
-        b.disabled = false;
-      }, t("speakBtn"));
-      return b;
     };
 
     note("");

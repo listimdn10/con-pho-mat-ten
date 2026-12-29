@@ -115,4 +115,5 @@ function tone(points: [number, number][], volume = 0.12) {
   } catch { /* không có âm thanh thì thôi */ }
 }
 export const chime = () => tone([[0, 660], [0.12, 660], [0.14, 990], [0.4, 990]]);
+export const bell = () => tone([[0, 1560], [0.09, 1560], [0.1, 1240], [0.22, 1240], [0.23, 1560], [0.5, 1560]], 0.07);
 export const whistle = () => tone([[0, 1100], [0.35, 1700], [0.6, 1300], [0.95, 1900], [1.3, 1450]], 0.09);

@@ -24,17 +24,18 @@ Bản xem hình chỉ để tham khảo phần nhìn và cách điều khiển. 
 
 | Tính năng | Hiện có | Việc còn lại |
 | --- | --- | --- |
-| Đi lại, camera, cún đi theo | Có | Cún đánh hơi, nghe lệnh "Ngồi xuống!" |
-| Bảng từ, 44 từ trong `words.json` | Có | 24 từ của các chương sau, ví dụ cái đèn, cửa sổ |
+| Đi lại, camera, cún đi theo và đánh hơi dẫn đường | Có | Cún nghe lệnh "Ngồi xuống!" |
+| Bảng từ, 49 từ trong `words.json` | Có | 19 từ của các chương sau, ví dụ cái đèn, cửa sổ |
 | Gọi tên và câu nói bằng chọn đáp án | Có | |
-| Mic | Có, mặc định tắt, bật trong Cài đặt | Thử `mic.html` trên iPhone 12 rồi quyết định |
+| Mic | Nút "Nói" hiện sẵn, hỏi đồng ý ở lần đầu, tắt được trong Cài đặt. Đã chạy trên iPhone 14 | Thử trên iPhone 12 |
 | Kho từ, giới hạn 10 từ | Có | |
-| Nhiệm vụ | Chương 1 | Chương 2 đến 8; loại bước `enter`, `follow`, `buy`, `place`, `choose`, `give` |
+| Nhiệm vụ | Chương 1 và 2 | Chương 3 đến 8; loại bước `buy`, `place` |
 | Lưu, tải, nạp tiến độ | Có | |
 | Lịch ôn | Đã ghi hộp và ngày | Trộn từ đến hạn vào phố, mục 8 |
 | Giọng đọc | Giọng của trình duyệt | mp3 thu sẵn |
 | Xu | Có cộng xu | Mua sắm, trang trí phòng, mục 9 |
-| Tự chọn tóc và quần áo, cảnh bên trong | Chưa | Mục 9 |
+| Cảnh bên trong | Tiệm dì Hoa | Các khu còn lại |
+| Tự chọn tóc và quần áo | Chọn màu và cỡ áo ở chương 2 | Mục 9 |
 
 ## 3. Công nghệ và thư mục
 
@@ -49,7 +50,7 @@ public/
 src/
   main.ts, game.ts          khởi tạo; chạy nhiệm vụ và nối các phần
   mic.ts                    trang thử mic (mic.html)
-  world/                    kit (dựng hình), props, town, view (camera, điều khiển)
+  world/                    kit (dựng hình), props, area (khung chung), town, shop, view (camera)
   actors/                   models (hình), cast (cử động)
   systems/                  store (lưu, kho, lịch ôn), voice, grade, content, types
   data/                     words, lines, quests, map, ui (chữ giao diện 3 thứ tiếng)
@@ -107,7 +108,7 @@ Nơi giữ những từ đang học. **Tối đa 10 từ cho mỗi ngôn ngữ**
 - Xen kẽ hai kiểu câu, mỗi câu 3 đáp án: nghe và nhìn từ rồi chọn nghĩa; nhìn nghĩa rồi chọn từ.
 - Học theo nhóm 3 từ, ưu tiên từ sắp thuộc. Không hỏi một từ hai lần liền nếu kho còn từ khác.
 - Trả lời xong luôn đọc to từ đúng.
-- Khi đã có mic thì thêm kiểu câu thứ ba: nhìn nghĩa rồi nói.
+- Có mic thì chấm thứ ba là nhìn nghĩa rồi nói. Nghe nhầm không trừ chấm, và luôn có nút "Chọn đáp án".
 - Từ đã thuộc chuyển sang mục "Đã thuộc", nhường chỗ trong kho và vào lịch ôn ở mục 8.
 
 **Phải kiểm tra**
@@ -168,28 +169,28 @@ Mỗi chương là danh sách bước chạy lần lượt.
 ```json
 {
   "id": "ch2",
+  "chapter": 2,
   "steps": [
-    { "type": "enter", "area": "shop_hoa" },
-    { "type": "talk", "npc": "hoa", "lines": ["c2_01", "c2_02"] },
-    { "type": "name", "object": "shoe_left", "word": "shoe" },
-    { "type": "follow", "trail": "paws_to_park" },
-    { "type": "speak", "line": "c2_04" },
-    { "type": "give", "npc": "hoa", "reward": ["shirt", "letter2"] }
+    { "type": "talk", "area": "shop_hoa", "npc": "hoa", "lines": ["c2_01", "c2_02"] },
+    { "type": "name", "area": "shop_hoa", "object": "shoe_left" },
+    { "type": "follow", "trail": "to_bread" },
+    { "type": "speak", "line": "c1_06", "dog": [13.2, -2.4], "goal": "goalBread" }
   ]
 }
 ```
 
+`area` là nơi bước diễn ra, mặc định ngoài phố. Người chơi đang ở chỗ khác thì game tự dẫn tới cửa, nên không cần bước "vào khu" riêng.
+
 | Loại bước | Xong khi |
 | --- | --- |
-| `enter` | Người chơi bước vào khu |
-| `talk` | Nghe hết các câu |
+| `say` | Nghe hết các câu |
+| `talk` | Tới gần nhân vật và nghe hết các câu |
 | `name` | Gọi đúng tên món đồ |
 | `speak` | Nói hoặc chọn đúng câu |
 | `follow` | Tới cuối đường cún dẫn |
-| `buy` | Mua đúng món |
-| `place` | Đặt đồ vào phòng |
 | `choose` | Chọn xong; mọi lựa chọn đều đi tiếp được |
-| `give` | Nhận thưởng |
+| `event` | Cảnh dựng sẵn chạy xong |
+| `buy`, `place` | Chưa làm: mua đúng món, đặt đồ vào phòng |
 
 Nhiệm vụ không bao giờ được kẹt: bước nào cũng có cách qua mà không cần mic.
 
@@ -242,7 +243,7 @@ Khóa `localStorage`: `conpho.save`.
   "dogName": null,
   "ui": "vi",
   "learning": "pt",
-  "mic": false,
+  "mic": "ask",
   "story": { "chapter": 2, "step": 3, "colored": ["tree", "bench"] },
   "learn": {
     "pt": {

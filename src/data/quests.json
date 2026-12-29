@@ -11,8 +11,31 @@
       { "type": "name", "object": "flower" },
       { "type": "talk", "npc": "bo", "lines": ["c1_05"] },
       { "type": "event", "event": "sender" },
-      { "type": "speak", "line": "c1_06", "dog": "stay" },
+      { "type": "speak", "line": "c1_06", "dog": [0, 7.2], "goal": "goalDog" },
       { "type": "say", "lines": ["c1_07"] }
+    ]
+  },
+  {
+    "id": "ch2",
+    "chapter": 2,
+    "steps": [
+      { "type": "talk", "area": "shop_hoa", "npc": "hoa", "lines": ["c2_01", "c2_02"] },
+      { "type": "name", "area": "shop_hoa", "object": "shoe_left" },
+      { "type": "speak", "line": "c2_03" },
+      { "type": "follow", "trail": "to_bread" },
+      { "type": "speak", "line": "c1_06", "dog": [13.2, -2.4], "goal": "goalBread", "known": true },
+      { "type": "follow", "trail": "to_cafe" },
+      { "type": "speak", "line": "c1_06", "dog": [9.4, 3.7], "goal": "goalBread", "known": true },
+      { "type": "follow", "trail": "to_fountain" },
+      { "type": "event", "event": "chase" },
+      { "type": "name", "object": "fish" },
+      { "type": "speak", "line": "c2_04", "near": [-6.2, -19.8], "goal": "goalCat" },
+      { "type": "event", "event": "cat_down" },
+      { "type": "talk", "area": "shop_hoa", "npc": "hoa", "lines": ["c2_05"] },
+      { "type": "event", "area": "shop_hoa", "event": "try_big" },
+      { "type": "speak", "area": "shop_hoa", "line": "c2_06" },
+      { "type": "choose", "area": "shop_hoa", "choice": "shirt" },
+      { "type": "say", "area": "shop_hoa", "lines": ["c2_07"] }
     ]
   }
 ]

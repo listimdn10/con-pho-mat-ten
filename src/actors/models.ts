@@ -18,6 +18,10 @@ export interface PersonLook {
   glass?: boolean;
   book?: boolean;
   scale?: number;
+  /** mã từ của áo, nếu áo chạm được để học */
+  topWord?: string;
+  /** độ rộng của áo: 1 là vừa */
+  fit?: number;
 }
 export interface Person {
   g: THREE.Group;
@@ -40,6 +44,8 @@ export interface DogBody {
   sit: number;
 }
 
+export interface CatBody { g: THREE.Group; b: THREE.Group; hd: THREE.Group; tail: THREE.Group }
+
 /* Mọi nhân vật quay mặt về +z. */
 const SK = "#ffdcc2";
 export function person(root: THREE.Object3D, o: PersonLook): Person {
@@ -49,7 +55,8 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
     a = { g, b, hd } as Person;
   const h = o.hair,
     h2 = mix(h, "#ffffff", 0.14);
-  put(b, o.w, [
+  const fit = o.fit ?? 1;
+  put(b, o.topWord ?? o.w, [
     [
       lathe(
         [
@@ -63,6 +70,9 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
         22,
       ),
       o.top,
+      [0, 0.8 * (1 - (fit + 1) / 2), 0],
+      [0, 0, 0],
+      [fit, (fit + 1) / 2, fit],
     ],
     ...(o.collar ? [[ring(0.14, 0.035, 20), o.collar, [0, 0.75, 0], [1.5708, 0, 0]] as Part] : []),
   ]);
@@ -129,7 +139,7 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
     arm = (s: number) => {
       const l = grp(b, s * 0.17, 0.69, 0);
       put(l, o.w, [
-        [caps(0.058, 0.2), o.top, [s * 0.035, -0.1, 0], [0, 0, s * 0.24]],
+        [caps(0.058, 0.2), o.top, [s * 0.035, -0.1 * fit, 0], [0, 0, s * 0.24], [fit, fit, fit]],
         [ball(0.064), SK, [s * 0.082, -0.26, 0]],
       ]);
       return l;
@@ -324,3 +334,5 @@ export function dogMake(root: THREE.Object3D, mat: THREE.Material): DogBody {
   g.scale.setScalar(1.05);
   return a;
 }
+
+export function catMake(root:THREE.Object3D):CatBody{const g=grp(root),b=grp(g),A='#c5a68b',D='#8b6b53',K='#fff4e0',a={g,b} as CatBody;put(b,'cat',[[lathe([[.02,0],[.24,.02],[.26,.15],[.17,.42],[.02,.52]],20),A],[ball(.13),K,[0,.2,.16],[0,0,0],[1,1.4,.6]],[ball(.075),K,[-.09,.04,.22]],[ball(.075),K,[.09,.04,.22]],...[.14,.25,.36].map((y):Part=>[ring(.245-y*.17,.022,24,3.1416),D,[0,y,0],[1.5708,0,3.1416]])]);const h=a.hd=grp(b,0,.66,.05),p:Part[]=[[ball(.25,24,18),A,[0,0,0],[0,0,0],[1.1,.92,.95]],[ball(.075),K,[-.045,-.08,.21]],[ball(.075),K,[.045,-.08,.21]],[ball(.025),'#e8788a',[0,-.045,.28]]];for(const s of[-1,1])p.push([new THREE.ConeGeometry(.095,.2,4),A,[s*.16,.25,0],[0,.7854,-s*.22]],[new THREE.ConeGeometry(.055,.13,4),'#f4b6b0',[s*.16,.24,.035],[0,.7854,-s*.22]],[ball(.042),'#38222b',[s*.11,.02,.215],[0,s*.4,0],[.85,1.2,.5]],[ball(.013,8,6),'#ffffff',[s*.11+.012,.042,.238]]);for(let i=-1;i<2;i++)p.push([box(.03,.1,.03),D,[i*.06,.2,.12],[-.8,0,0]]);put(h,'cat',p);a.tail=grp(b,.18,.08,-.14);put(a.tail,'cat',[0,1,2,3,4,5].map((i):Part=>[ball(.062,10,8),i%2?D:A,[.06+i*.05,.02+i*i*.017,-.02]]));g.scale.setScalar(1.05);return a}

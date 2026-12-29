@@ -1,20 +1,28 @@
 import * as THREE from "three";
-import { Dog, LOOKS, Npc, Walker } from "./actors/cast";
+import { Cat, Dog, LOOKS, Npc, Walker, girlLook } from "./actors/cast";
 import map from "./data/map.json";
 import { CHAPTERS, line, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
 import { review, type Store } from "./systems/store";
-import type { Chapter, Lang, Learn, Line, Step } from "./systems/types";
-import { whistle } from "./systems/voice";
+import type { AreaId, Chapter, Lang, Learn, Line, Step } from "./systems/types";
+import { bell, whistle } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
+import { chooseShirt } from "./ui/choose";
 import { chapterEnd, settings } from "./ui/dialogs";
 import { $, ICON, button, el, say, setUiLang, soundButton, t, type Key } from "./ui/dom";
 import { Panels, fillLine, meaningLang } from "./ui/panels";
-import { fadeMat, put, type Part } from "./world/kit";
-import { Town, type Thing } from "./world/town";
+import type { Area, Door, Thing } from "./world/area";
+import { fadeMat, grp, put, type Part } from "./world/kit";
+import { oneShoe } from "./world/props";
+import { HoaShop } from "./world/shop";
+import { Town } from "./world/town";
 import { View } from "./world/view";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const COINS = { name: 5, chapter: 30 };
+type Near = Npc | Thing | Door;
+const isDoor = (n: Near | null): n is Door => !!n && "door" in n;
+const isThing = (n: Near | null): n is Thing => !!n && "mats" in n;
+const BIG = 1.5; // cái áo rộng thùng thình dì Hoa đưa thử
 interface Anchor { x: number; y: number; z: number }
 
 export class Game {
@@ -23,13 +31,17 @@ export class Game {
   view: View;
   me: Walker;
   dog: Dog;
-  npcs: Npc[];
+  cat: Cat;
+  area: Area;
+  private carried: THREE.Group | null = null;
+  /** cảnh dựng sẵn đang điều khiển nhân vật */
+  private script: ((dt: number) => boolean) | null = null;
   private sender: Walker;
   private senderGo = false;
   private panels: Panels;
   private marker: THREE.Mesh;
   private target: (() => Anchor) | null = null;
-  private near: Npc | Thing | null = null;
+  private near: Near | null = null;
   private bubbleAt: (() => Anchor) | null = null;
   private busy = false;
   private objective: { key: Key; name?: () => string } = { key: "goalStory" };
@@ -38,19 +50,19 @@ export class Game {
 
   constructor(private store: Store) {
     this.town = new Town(this.scene, this.still);
+    this.area = this.town;
     this.view = new View($("stage"), $("stick"), this.scene, this.town, {
       walk: () => this.panels.close(),
       word: (id, thing) => this.openWord(id, thing),
       action: () => this.act(),
       escape: () => { escapeAsk(); this.panels.close(); },
     });
-    this.me = new Walker(this.scene, LOOKS.girl, this.still);
+    this.me = new Walker(this.scene, girlLook(store.data.player.outfit), this.still);
     this.me.pos.set(map.start[0], 0, map.start[1]);
     this.me.heading = Math.PI;
     this.dog = new Dog(this.scene, this.still);
     this.dog.pos.set(map.dogStart[0], 0, map.dogStart[1]);
-    this.npcs = map.npcs.map((n) => new Npc(this.scene, LOOKS[n.id as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, this.still));
-    for (const n of this.npcs) this.town.solids.push([n.x, n.z, n.r]);
+    this.cat = new Cat(this.scene, this.still);
     this.sender = new Walker(this.scene, LOOKS.sender, this.still);
     this.sender.body.g.visible = false;
     const arrow: Part[] = [[new THREE.ConeGeometry(0.24, 0.42, 20), "#ffd46b", [0, 0, 0], [Math.PI, 0, 0]]];
@@ -82,6 +94,42 @@ export class Game {
     st.colored.forEach((id) => this.town.color(id, true));
     this.dog.coat(st.chapter);
     this.mood(true);
+    this.sync();
+  }
+
+  /** Bày cảnh cho khớp với bước đang chơi, kể cả khi vừa tải lại trang. */
+  private sync() {
+    const st = this.store.data.story, two = st.chapter === 2, steps = CHAPTERS.find((c) => c.chapter === 2)!.steps;
+    const at = (name: string) => steps.findIndex((s) => s.type === "event" && s.event === name);
+    const chase = at("chase"), down = at("cat_down"), big = at("try_big");
+    const hoa = this.town.npcs.find((n) => n.id === "hoa")!;
+    hoa.shown = st.chapter === 1; // từ chương 2, dì Hoa ở trong tiệm
+    const prints = two && st.step >= 2 && st.step <= chase;
+    this.town.paws(prints);
+    this.town.openGate(st.chapter > 2 || (two && st.step > chase), st.step !== chase + 1);
+    if (this.area instanceof HoaShop) {
+      this.area.paws(prints);
+      this.area.npcs[0].worried = two && st.step < 2;
+    }
+    const c = this.cat, inTree = two && st.step > chase && st.step <= down;
+    c.running = false;
+    c.shown = this.area === this.town && (st.chapter > 2 || (two && st.step > chase));
+    c.shoe.visible = inTree;
+    if (inTree) { c.pos.set(...this.branch()); c.body.g.rotation.y = 0.6; }
+    else if (st.chapter > 2) { c.pos.set(map.catHome[0], 0, map.catHome[1]); c.body.g.rotation.y = 0.9; }
+    else { c.pos.set(...this.byFish()); c.body.g.rotation.y = 0.9; }
+    this.carry(two && st.step === down + 1);
+    if (two && st.step === big + 1) this.me.wear({ ...girlLook(this.store.data.player.outfit), fit: BIG });
+  }
+  private branch(): [number, number, number] { return [map.catTree[0] + 1.6, 2.33, map.catTree[1] + 0.95]; }
+  private byFish(): [number, number, number] { return [-5.1, 0.2, -18.2]; }
+
+  private carry(on: boolean) {
+    this.carried?.removeFromParent();
+    this.carried = null;
+    if (!on) return;
+    this.carried = grp(this.me.body.a2, 0.1, -0.42, 0.06);
+    oneShoe(this.carried, [0, 0, 0]);
   }
 
   private mood(instant = false) {
@@ -108,17 +156,19 @@ export class Game {
       if (!c) break;
       const step = c.steps[st.step];
       if (step) {
-        await this.run(step);
+        await this.run(step, step.area ?? "town");
         st.step++;
+        this.sync();
       } else {
-        st.chapter++;
+        const done = st.chapter++;
         st.step = 0;
         this.addCoins(COINS.chapter);
         this.store.save();
         this.dog.coat(st.chapter);
         this.dog.jump();
         this.lock(true);
-        await chapterEnd(this.store);
+        this.sync();
+        await chapterEnd(this.store, done);
       }
       this.store.save();
     }
@@ -126,43 +176,105 @@ export class Game {
     this.setGoal("goalFree", null);
   }
 
-  private async run(s: Step) {
+  private async run(s: Step, area: AreaId) {
     switch (s.type) {
       case "say":
         this.setGoal("goalStory", null);
         return this.talk(s.lines);
       case "name": {
-        const th = this.town.thing(s.object)!;
-        if (th.on) return;
-        this.lock(false);
-        this.setGoal("goalName", () => ({ x: th.x, y: Math.min(th.h, 2.5), z: th.z }), () => wordText(word(s.object), meaningLang(this.store.lang)));
-        return this.until(() => th.on && !this.busy);
+        if (this.store.data.story.colored.includes(s.object)) return;
+        return this.reach(area, () => {
+          const th = this.area.things.find((x) => x.id === s.object)!;
+          this.setGoal("goalName", () => ({ x: th.x, y: Math.min(th.h, 2.5), z: th.z }), () => wordText(word(th.word), meaningLang(this.store.lang)));
+        }, () => this.store.data.story.colored.includes(s.object));
       }
       case "talk": {
-        const n = this.npcs.find((x) => x.id === s.npc)!;
-        this.lock(false);
-        this.setGoal("goalTalk", () => ({ x: n.x, y: n.h + 0.35, z: n.z }), () => t(n.id as Key));
-        await this.until(() => !this.busy && this.dist(n.x, n.z) < 2.1);
+        const npc = () => this.area.npcs.find((x) => x.id === s.npc)!;
+        await this.reach(area, () => this.setGoal("goalTalk", () => ({ x: npc().x, y: npc().h + 0.35, z: npc().z }), () => t(s.npc as Key)),
+          () => this.dist(npc().x, npc().z) < 2.1);
         return this.talk(s.lines);
       }
       case "event":
-        return this.senderScene();
+        await this.reach(area, () => {}, () => true);
+        this.setGoal("goalStory", null);
+        return { sender: () => this.senderScene(), chase: () => this.chaseScene(), cat_down: () => this.catDownScene(), try_big: () => this.bigShirtScene() }[s.event]();
       case "speak": {
-        if (s.dog === "stay") {
-          this.dog.stay(map.dogSit[0], map.dogSit[1]);
-          this.lock(false);
-          this.setGoal("goalDog", () => ({ x: this.dog.pos.x, y: 1.75, z: this.dog.pos.z }));
-          await this.until(() => !this.busy && this.dist(...(map.dogSit as [number, number])) < 5 && Math.hypot(this.dog.pos.x - map.dogSit[0], this.dog.pos.z - map.dogSit[1]) < 0.5);
-        }
-        await this.talk([s.line]);
-        if (s.dog === "stay") {
+        const dog = s.dog, near = s.near;
+        if (dog) {
+          await this.reach(area, () => {
+            this.dog.stay(...dog);
+            this.setGoal(s.goal as Key, () => ({ x: this.dog.pos.x, y: 1.75, z: this.dog.pos.z }));
+          }, () => this.dist(...dog) < 5 && Math.hypot(this.dog.pos.x - dog[0], this.dog.pos.z - dog[1]) < 0.5);
+        } else if (near) {
+          await this.reach(area, () => this.setGoal(s.goal as Key, () => ({ x: near[0], y: 1.6, z: near[1] })), () => this.dist(...near) < 2.6);
+          this.me.heading = Math.atan2(this.cat.pos.x - this.me.pos.x, this.cat.pos.z - this.me.pos.z);
+        } else await this.reach(area, () => {}, () => true);
+        await this.talk([s.line], s.known);
+        if (dog) {
           this.dog.come();
           this.lock(true);
           await this.until(() => this.dog.mode === "follow");
           await wait(700);
         }
+        return;
       }
+      case "follow": {
+        const path = map.trails[s.trail as keyof typeof map.trails] as [number, number][];
+        return this.reach(area, () => {
+          this.dog.lead(path);
+          this.setGoal("goalFollow", () => ({ x: this.dog.pos.x, y: 1.75, z: this.dog.pos.z }));
+        }, () => this.dog.arrived && this.dist(this.dog.pos.x, this.dog.pos.z) < 4);
+      }
+      case "choose":
+        await this.reach(area, () => {}, () => true);
+        return this.shirtScene();
     }
+  }
+
+  /** Cho đi lại tới khi `done`. Rời khỏi nơi diễn ra bước này thì dẫn về cửa rồi bày lại từ đầu. */
+  private async reach(area: AreaId, setup: () => void, done: () => boolean) {
+    for (;;) {
+      if (this.area.id !== area) {
+        this.lock(false);
+        // từ một tiệm sang tiệm khác luôn phải qua phố
+        const door = this.area.doors.find((d) => d.to === area) ?? this.area.doors[0];
+        this.setGoal(door.to === "town" ? "goalLeave" : "goalEnter", () => ({ x: door.x, y: 1.6, z: door.z }), () => (door.to === "town" ? "" : t(door.to).replace(/^T(?=iệm)/, "t")));
+        await this.until(() => this.area.id === area && !this.busy);
+      }
+      setup();
+      if (done()) return;
+      this.lock(false);
+      await this.until(() => !this.busy && (this.area.id !== area || done()));
+      if (this.area.id === area) return;
+    }
+  }
+
+  /** Bước qua cửa: tối màn hình, đổi cảnh, giải phóng cảnh cũ. */
+  private async enter(to: AreaId) {
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    this.near = null;
+    bell();
+    $("fade").classList.add("on");
+    await wait(280);
+    const old = this.area;
+    if (old === this.town) this.town.root.visible = false;
+    else old.dispose();
+    this.area = this.view.area = to === "town" ? this.town : new HoaShop(this.scene, this.still);
+    this.area.root.visible = true;
+    this.store.data.story.colored.forEach((id) => this.area.color(id, true));
+    const [x, z] = this.area.entry, out = to === "town";
+    this.me.pos.set(x, 0, z);
+    this.me.heading = out ? Math.PI / 2 : Math.PI;
+    this.dog.place(x + (out ? 0.6 : 1), z + (out ? 1 : 0.5));
+    this.view.cut(out ? 0.35 : 0);
+    this.sync();
+    this.hud();
+    await wait(120);
+    $("fade").classList.remove("on");
+    this.busy = false;
+    this.lock(false);
   }
 
   private until(test: () => boolean) { return new Promise<void>((done) => this.checks.push({ test, done })); }
@@ -182,21 +294,21 @@ export class Game {
 
   /* ---------- thoại ---------- */
 
-  private async talk(ids: string[]) {
+  private async talk(ids: string[], known = false) {
     this.busy = true;
     this.hideBubble();
     this.lock(true);
     for (const id of ids) {
       const x = line(id);
-      const n = this.npcs.find((k) => k.id === x.speaker) ?? this.npcs.find((k) => this.dist(k.x, k.z) < 3);
+      const n = this.area.npcs.find((k) => k.id === x.speaker) ?? this.area.npcs.find((k) => k.shown && this.dist(k.x, k.z) < 3);
       if (n) this.me.heading = Math.atan2(n.x - this.me.pos.x, n.z - this.me.pos.z);
-      if (x.mode === "speak") await this.speakLine(x);
+      if (x.mode === "speak") await this.speakLine(x, known);
       await this.sayLine(x);
     }
     this.busy = false;
   }
 
-  private async speakLine(x: Line) {
+  private async speakLine(x: Line, known: boolean) {
     const l = this.store.lang, m = meaningLang(l), name = this.store.data.player.name;
     const read = (y: Line) => (l === "zh" ? fillLine({ ...y, zh: y.py }, "zh", name) : undefined);
     const text = (y: Line) => fillLine(y, l, name);
@@ -205,13 +317,13 @@ export class Game {
       learn: l, meaning: { text: t("sayTo", { m: meaning }), lang: m }, model: { text: text(x), read: read(x) }, question: t("whatSay"),
       choices: [x, ...wrongLines(x.id, l)].map((y) => ({ text: text(y), read: read(y), meaning: fillLine(y, m, name), right: y === x })),
       wants: [text(x), ...(x.accept?.[l] ?? [])], silly: (c) => t("sillySay", { chosen: c.meaning }),
-      known: false, mic: this.store.data.mic, canClose: false,
+      known, store: this.store, canClose: false,
     });
   }
 
   private sayLine(x: Line) {
     return new Promise<void>((resolve) => {
-      const letter = x.speaker === "letter", n = this.npcs.find((k) => k.id === x.speaker);
+      const letter = x.speaker === "letter", n = this.area.npcs.find((k) => k.id === x.speaker);
       this.bubble(x, () => (n ? { x: n.x, y: n.h, z: n.z } : { x: this.me.pos.x, y: 1.85, z: this.me.pos.z }), letter, () => {
         this.hideBubble();
         resolve();
@@ -248,8 +360,7 @@ export class Game {
     s.heading = Math.PI / 2; // quay lưng về phía quảng trường
     s.body.g.visible = true;
     this.view.focus = { x: x + 0.5, y: 1.1, z, dist: 6, yaw: -1.35 };
-    $("caption").textContent = t("someone");
-    $("caption").hidden = false;
+    this.caption("someone");
     await wait(900);
     whistle();
     this.dog.jump();
@@ -257,7 +368,147 @@ export class Game {
     this.senderGo = true;
     await this.until(() => !this.senderGo);
     s.body.g.visible = false;
-    $("caption").hidden = true;
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  private caption(k: Key | null) {
+    $("caption").textContent = k ? t(k) : "";
+    $("caption").hidden = !k;
+  }
+
+  /** Chạy một cảnh dựng sẵn tới khi hàm trả về true. */
+  private animate(f: (dt: number) => boolean) {
+    this.script = f;
+    return this.until(() => this.script === null);
+  }
+
+  private async fade(on: boolean) { $("fade").classList.toggle("on", on); await wait(280); }
+
+  /** Mèo chạy một vòng rưỡi quanh đài phun nước, cô ấy đuổi theo, cún chạy sau cùng, rồi mèo phóng vào công viên. */
+  private async chaseScene() {
+    this.busy = true;
+    this.lock(true);
+    await this.fade(true);
+    const c = this.cat, R = 4.3, v = 5 / R, end = Math.PI * 3.5;
+    let a = Math.PI / 2;
+    const at = (o: THREE.Vector3, k: number) => o.set(Math.cos(k) * R, 0, Math.sin(k) * R);
+    const tangent = (k: number) => Math.atan2(-Math.sin(k), Math.cos(k));
+    c.shown = c.shoe.visible = c.running = true;
+    at(this.me.pos, a - 0.75);
+    at(this.dog.pos, a - 1.45);
+    this.dog.mode = "run";
+    const tall = this.view.cam.aspect < 1;
+    this.view.focus = { x: 0, y: 0.6, z: 0, dist: tall ? 14 : 11, yaw: tall ? 0 : 0.35 };
+    this.view.cut(this.view.yaw);
+    this.caption("capCat");
+    const run = this.animate((dt) => {
+      a = Math.min(end, a + dt * v);
+      at(c.pos, a);
+      c.body.g.rotation.y = tangent(a);
+      at(this.me.pos, a - 0.75);
+      this.me.heading = tangent(a - 0.75);
+      const d = a - 1.35;
+      this.dog.runTo = [Math.cos(d) * R, Math.sin(d) * R];
+      return a >= end;
+    });
+    await this.fade(false);
+    await run;
+    this.dog.mode = "follow";
+    this.town.openGate(true);
+    this.town.shade(true);
+    this.caption("capPark");
+    const path: [number, number][] = [[0, -9], [0, -15.5], [map.catTree[0] + 1.6, map.catTree[1] + 1.8]];
+    const f = (this.view.focus = { x: 0, y: 1.4, z: -9, dist: tall ? 9 : 8, yaw: 0.25 });
+    await this.animate((dt) => {
+      const [x, z] = path[0], dx = x - c.pos.x, dz = z - c.pos.z, d = Math.hypot(dx, dz), k = Math.min(1, (6.5 * dt) / (d || 1));
+      c.pos.x += dx * k;
+      c.pos.z += dz * k;
+      c.body.g.rotation.y = Math.atan2(dx, dz);
+      f.x = c.pos.x * 0.8;
+      f.z = c.pos.z;
+      if (d < 0.2) path.shift();
+      return !path.length;
+    });
+    await this.hop(this.branch());
+    c.running = false;
+    await wait(1400);
+    this.caption(null);
+    this.view.focus = null;
+    this.view.yaw = 0;
+    this.town.shade(false);
+    this.busy = false;
+  }
+
+  /** Mèo nhảy theo đường cong tới một điểm. */
+  private hop(to: [number, number, number]) {
+    const c = this.cat, from = c.pos.clone(), end = new THREE.Vector3(...to);
+    let k = 0;
+    return this.animate((dt) => {
+      k = Math.min(1, k + dt * 1.6);
+      c.pos.lerpVectors(from, end, k);
+      c.pos.y += Math.sin(k * Math.PI) * 0.9;
+      return k >= 1;
+    });
+  }
+
+  private async catDownScene() {
+    this.busy = true;
+    this.lock(true);
+    const c = this.cat;
+    await this.fade(true);
+    this.me.pos.set(-2.6, 0, -19.6); // nhường chỗ cho mèo nhảy xuống
+    this.me.heading = -0.9;
+    this.dog.place(-1.6, -18.9);
+    this.view.focus = { x: -5.2, y: 1.3, z: -19.4, dist: this.view.cam.aspect < 1 ? 7.5 : 6, yaw: 0.3 };
+    this.view.cut(this.view.yaw);
+    await this.fade(false);
+    await wait(500);
+    await this.hop(this.byFish());
+    c.body.g.rotation.y = 1.4;
+    c.shoe.visible = false;
+    this.carry(true);
+    this.caption("capDown");
+    await wait(2200);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  /** Camera quay ra trước mặt cô ấy để ngắm áo. */
+  private faceCamera() {
+    const p = this.me.pos.set(0, 0, 0.6); // giữa tấm thảm, không bị quầy che
+    this.dog.place(1.05, 0.5);
+    this.me.heading = 0;
+    this.view.focus = { x: p.x, y: 0.85, z: p.z, dist: 3.4, yaw: 0.15 };
+  }
+
+  private async bigShirtScene() {
+    this.busy = true;
+    this.lock(true);
+    this.carry(false);
+    this.me.wear({ ...girlLook(this.store.data.player.outfit), fit: BIG });
+    this.faceCamera();
+    this.caption("capBig");
+    await wait(2200);
+    this.caption(null);
+    this.view.focus = null;
+    this.busy = false;
+  }
+
+  private async shirtScene() {
+    this.busy = true;
+    this.lock(true);
+    this.faceCamera();
+    const s = this.store.data.player, others = s.outfit.filter((x) => !x.startsWith("shirt_"));
+    const pick = await chooseShirt(this.store.lang, (color, size) => this.me.wear(girlLook([`shirt_${color}_${size}`])));
+    s.outfit = [`shirt_${pick.color}_${pick.size}`, ...others];
+    this.me.wear(girlLook(s.outfit));
+    this.dog.jump();
+    this.caption("capLetter");
+    await wait(1800);
+    this.caption(null);
     this.view.focus = null;
     this.busy = false;
   }
@@ -266,8 +517,9 @@ export class Game {
 
   private act() {
     const n = this.near;
-    if (this.busy || this.view.locked || !n || n instanceof Npc || n.on) return;
-    void this.name(n);
+    if (this.busy || this.view.locked || !n) return;
+    if (isDoor(n)) void this.enter(n.to);
+    else if (isThing(n) && !n.on) void this.name(n);
   }
 
   private async name(th: Thing) {
@@ -275,20 +527,20 @@ export class Game {
     this.hideBubble();
     this.lock(true);
     this.me.heading = Math.atan2(th.x - this.me.pos.x, th.z - this.me.pos.z);
-    const l = this.store.lang, m = meaningLang(l), w = word(th.id), L = this.store.now;
+    const l = this.store.lang, m = meaningLang(l), w = word(th.word), L = this.store.now;
     const read = (id: string) => (l === "zh" ? wordRead(word(id), l) : undefined);
     const wrong = await ask({
       learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatName"),
       choices: [w, ...wrongWords(w.id, l)].map((x) => ({ text: wordText(x, l), read: read(x.id), meaning: wordText(x, m), right: x === w })),
       wants: [wordText(w, l)], silly: (c) => t("sillyName", { right: wordText(w, m), chosen: c.meaning }),
-      known: w.id in L.words, mic: this.store.data.mic, canClose: true,
+      known: w.id in L.words, store: this.store, canClose: true,
     });
     if (wrong !== null) {
       review(L, w.id, true, new Date(), wrong);
       this.paint(th.id);
       this.addCoins(COINS.name);
       this.dog.jump();
-      const c = CHAPTERS[0], st = this.store.data.story, extra = c.onColored;
+      const st = this.store.data.story, extra = this.chapter?.onColored;
       if (extra && !st.colored.includes(extra.color) && st.colored.length >= extra.count) await this.fountainScene(extra.color);
       this.store.save();
     }
@@ -299,7 +551,7 @@ export class Game {
   private paint(id: string) {
     const st = this.store.data.story;
     if (!st.colored.includes(id)) st.colored.push(id);
-    this.town.color(id);
+    this.area.color(id);
     this.hud();
   }
 
@@ -317,7 +569,7 @@ export class Game {
   }
 
   private openWord(id: string, thing?: string) {
-    const th = thing ? this.town.thing(thing) : undefined;
+    const th = thing ? this.area.things.find((x) => x.id === thing) : undefined;
     // các phần nhỏ của món còn xám (quả táo, chậu hoa) vẫn có bảng từ riêng
     this.panels.word(id, th && !th.on ? () => this.goName(th) : undefined);
   }
@@ -328,7 +580,7 @@ export class Game {
     const p = this.me.pos, a = Math.atan2(p.x - th.x, p.z - th.z);
     for (let i = 0; i < 12; i++) {
       const q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, x = th.x + Math.sin(q) * (th.r + 0.8), z = th.z + Math.cos(q) * (th.r + 0.8);
-      if (!this.town.free(x, z)) continue;
+      if (!this.area.free(x, z)) continue;
       this.view.goal = { x, z, stuck: 0 };
       return void this.until(() => this.near === th || !this.view.goal).then(() => this.near === th && (this.view.stop(), this.act()));
     }
@@ -376,16 +628,17 @@ export class Game {
   private hud() {
     if (!this.marker) return;
     const s = this.store.data, n = this.near, locked = this.view.locked;
-    $("place").textContent = t("square");
+    const zone = this.area.zone(this.me.pos.z), here = this.area.things.filter((x) => x.zone === zone);
+    $("place").textContent = t(zone);
     $("goal").hidden = this.objective.key === "goalStory";
     $("goal").textContent = t(this.objective.key, { m: this.objective.name?.() ?? "" });
-    $("count").textContent = `${t("colored", { n: this.town.things.filter((x) => x.on).length, all: this.town.things.length })} · ${t("coins", { n: s.player.coins })}`;
+    $("count").textContent = `${t("colored", { n: here.filter((x) => x.on).length, all: here.length })} · ${t("coins", { n: s.player.coins })}`;
     const k = this.store.now.kho.items.length;
     $("bag").innerHTML = ICON.marked;
     $("bag").append(el("span", t("khoN", { n: k })));
     const act = $("act");
-    act.textContent = t("name");
-    act.hidden = locked || !!this.panels?.open || !n || n instanceof Npc || n.on;
+    act.textContent = t(!isDoor(n) ? "name" : n.to === "town" ? "leaveShop" : "enterShop");
+    act.hidden = locked || !!this.panels?.open || !(isDoor(n) || (isThing(n) && !n.on));
     document.body.classList.toggle("locked", locked);
     $("langs").querySelectorAll("button").forEach((b) => (b.disabled = locked));
     ($("bag") as HTMLButtonElement).disabled = ($("gear") as HTMLButtonElement).disabled = locked;
@@ -395,9 +648,11 @@ export class Game {
 
   private findNear() {
     const p = this.me.pos;
-    let best: Npc | Thing | null = null, d = 1.5;
-    for (const o of [...this.npcs, ...this.town.things]) {
-      if (!(o instanceof Npc) && o.id === "fountain") continue; // đài phun nước tự lên màu, không gọi tên
+    let best: Near | null = null, d = 1.5;
+    // chương 1 chưa vào được bên trong nhà
+    const doors = this.store.data.story.chapter > 1 ? this.area.doors : [];
+    for (const o of [...this.area.npcs.filter((n) => n.shown), ...this.area.things, ...doors]) {
+      if (isThing(o) && o.id === "fountain") continue; // đài phun nước tự lên màu, không gọi tên
       const e = Math.hypot(p.x - o.x, p.z - o.z) - o.r;
       if (e < d) { d = e; best = o; }
     }
@@ -410,19 +665,25 @@ export class Game {
     this.hud();
   }
 
+  private lastZone = "square";
   private slow = { time: 0, frames: 0 };
   private step(dt: number, t: number) {
     const p = this.me.pos;
-    this.me.animate(dt, t, this.view.walk(this.me, dt));
+    const script = this.script;
+    if (script?.(dt)) this.script = null;
+    this.me.animate(dt, t, this.view.walk(this.me, dt) || (!!script && this.dog.mode === "run"));
     this.dog.update(dt, t, p, this.view.trail, this.view.cam.position);
-    this.npcs.forEach((n) => n.update(dt, t, p));
+    this.area.npcs.forEach((n) => n.update(dt, t, p));
+    if (this.area === this.town) this.cat.update(t);
+    const zone = this.area.zone(p.z);
+    if (zone !== this.lastZone) { this.lastZone = zone; this.town.shade(zone === "park"); this.hud(); }
     if (this.senderGo) {
       const s = this.sender;
       s.pos.x += dt * 2;
       s.animate(dt, t, true);
       if (s.pos.x > map.sender.to[0]) this.senderGo = false;
     } else if (this.sender.body.g.visible) this.sender.animate(dt, t, false);
-    this.town.update(dt, t);
+    this.area.update(dt, t);
     if (!this.busy && !this.view.locked) this.findNear();
     for (const c of [...this.checks]) if (c.test()) { this.checks.splice(this.checks.indexOf(c), 1); c.done(); }
 
