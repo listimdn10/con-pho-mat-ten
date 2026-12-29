@@ -1,0 +1,5 @@
+node_modules
+dist
+con-pho-tien-do*.json
+.env
+.env.*

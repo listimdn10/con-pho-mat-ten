@@ -1,0 +1,123 @@
+import { pinyin } from "pinyin-pro";
+import { describe, expect, it } from "vitest";
+import map from "../src/data/map.json";
+import { CHAPTERS, LINES, WORDS, line, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
+import { grade } from "../src/systems/grade";
+import { MAX_KHO, fresh, khoAdd, khoAnswer, parse, review, today } from "../src/systems/store";
+
+const known = (id: string) => WORDS.has(id);
+const ids = [...WORDS.keys()];
+const py = (s: string) => pinyin(s, { toneType: "none", nonZh: "consecutive" });
+
+describe("kho từ", () => {
+  it("không nhận từ thứ 11, kể cả sau khi tải lại", () => {
+    const s = fresh();
+    ids.slice(0, MAX_KHO).forEach((k) => expect(khoAdd(s.learn.pt, k)).toBe("ok"));
+    expect(khoAdd(s.learn.pt, ids[10])).toBe("full");
+    const again = parse(JSON.stringify(s), known);
+    expect(again.learn.pt.kho.items).toHaveLength(MAX_KHO);
+    expect(khoAdd(again.learn.pt, ids[10])).toBe("full");
+  });
+  it("kho Bồ đầy vẫn lưu được vào kho Trung", () => {
+    const s = fresh();
+    ids.slice(0, MAX_KHO).forEach((k) => khoAdd(s.learn.pt, k));
+    expect(khoAdd(s.learn.zh, ids[10])).toBe("ok");
+  });
+  it("đúng 3 lần thì thuộc, sai thì bớt một chấm nhưng không dưới 0", () => {
+    const l = fresh().learn.pt;
+    khoAdd(l, "dog");
+    expect(khoAnswer(l, "dog", false).ok).toBe(0);
+    khoAnswer(l, "dog", true);
+    khoAnswer(l, "dog", true);
+    expect(khoAnswer(l, "dog", false).ok).toBe(1);
+    khoAnswer(l, "dog", true);
+    expect(khoAnswer(l, "dog", true).learnt).toBe(true);
+    expect(l.kho).toEqual({ items: [], done: ["dog"] });
+    expect(l.words.dog.box).toBe(1);
+  });
+});
+
+describe("lưu tiến độ", () => {
+  it("giữ nguyên khi lưu rồi đọc lại", () => {
+    const s = fresh();
+    s.learning = "zh";
+    s.player.name = "An";
+    s.story = { chapter: 1, step: 4, colored: ["tree", "bench"] };
+    khoAdd(s.learn.zh, "cat");
+    khoAnswer(s.learn.zh, "cat", true);
+    review(s.learn.pt, "tree", true);
+    expect(parse(JSON.stringify(s), known)).toEqual(s);
+  });
+  it("từ chối file lạ", () => {
+    for (const bad of ["", "[]", "{}", '{"version":2}', '{"version":1,"player":{},"story":{},"learn":{"pt":{}}}']) expect(() => parse(bad, known)).toThrow();
+  });
+  it("bỏ giá trị vượt giới hạn trong file bị sửa tay", () => {
+    const s = fresh() as any;
+    s.player.coins = -5;
+    s.learn.pt.kho.items = [...ids.slice(0, 12), ids[0], "khong-co"].map((k) => ({ k, ok: 99 }));
+    const p = parse(JSON.stringify(s), known);
+    expect(p.player.coins).toBe(0);
+    expect(p.learn.pt.kho.items).toHaveLength(MAX_KHO);
+    expect(p.learn.pt.kho.items.every((x) => x.ok === 2)).toBe(true);
+  });
+  it("ngày tính theo giờ trên máy và qua được cuối tháng", () => {
+    expect(today(1, new Date(2026, 11, 31, 23, 59))).toBe("2027-01-01");
+  });
+  it("lịch ôn: 1, 3, 7 ngày; sai thì về hộp 1", () => {
+    const l = fresh().learn.pt, d = new Date(2026, 0, 1);
+    const seen = [true, true, true, true, false].map((g) => { review(l, "dog", g, d); return [l.words.dog.box, l.words.dog.next]; });
+    expect(seen).toEqual([[1, "2026-01-02"], [2, "2026-01-04"], [3, "2026-01-08"], [3, "2026-01-08"], [1, "2026-01-02"]]);
+  });
+});
+
+it("sai rồi mới đúng thì vẫn ở hộp 1", () => {
+  const l = fresh().learn.pt;
+  review(l, "tree", true);
+  review(l, "tree", true, new Date(), 2);
+  expect(l.words.tree).toMatchObject({ box: 1, ok: 2, wrong: 2 });
+});
+
+describe("chấm giọng nói", () => {
+  it("tiếng Bồ: gần đúng thì nhận, thiếu mạo từ thì nhắc", () => {
+    expect(grade(["A Árvore."], ["a árvore"], "pt")).toEqual({ good: true, missingArticle: false });
+    expect(grade(["árvore"], ["a árvore"], "pt")).toEqual({ good: true, missingArticle: true });
+    expect(grade(["o banco"], ["a árvore"], "pt").good).toBe(false);
+    expect(grade(["este cachorro é da senhora"], ["Este cachorro é da senhora?"], "pt").good).toBe(true);
+  });
+  it("từ dưới 5 chữ cái phải đúng hẳn", () => {
+    expect(grade(["pau"], ["pão"], "pt").good).toBe(false);
+  });
+  it("tiếng Trung: so theo pinyin nên chữ đồng âm vẫn đúng", () => {
+    expect(grade(["数"], ["树"], "zh", py).good).toBe(true);
+    expect(grade(["过来"], ["过来!"], "zh", py).good).toBe(true);
+    expect(grade(["长椅"], ["树"], "zh", py).good).toBe(false);
+  });
+});
+
+describe("nội dung", () => {
+  it("mọi mã trong nhiệm vụ đều tồn tại", () => {
+    const things = map.things.map((t) => t.id), npcs = map.npcs.map((n) => n.id);
+    for (const c of CHAPTERS) for (const s of c.steps) {
+      if (s.type === "say" || s.type === "talk") s.lines.forEach(line);
+      if (s.type === "speak") line(s.line);
+      if (s.type === "talk") expect(npcs).toContain(s.npc);
+      if (s.type === "name") { expect(things).toContain(s.object); word(s.object); }
+    }
+  });
+  it("mọi từ và câu có đủ ba thứ tiếng", () => {
+    for (const w of WORDS.values()) for (const l of ["vi", "pt", "zh"] as const) expect(wordText(w, l), w.id).toBeTruthy();
+    for (const x of LINES.values()) expect([x.vi, x.pt, x.zh, x.py].every(Boolean), x.id).toBe(true);
+  });
+  it("đáp án sai luôn có hai món và khác đáp án đúng", () => {
+    for (let round = 0; round < 100; round++) for (const l of ["pt", "zh"] as const) {
+      for (const k of ids) {
+        const texts = [word(k), ...wrongWords(k, l)].map((w) => wordText(w, l));
+        expect(new Set(texts).size, k).toBe(3);
+      }
+      for (const x of [...LINES.values()].filter((x) => x.mode === "speak")) {
+        const texts = [x, ...wrongLines(x.id, l)].map((y) => y[l]);
+        expect(new Set(texts).size, x.id).toBe(3);
+      }
+    }
+  });
+});

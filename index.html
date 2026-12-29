@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#bfe3ee" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f3b544'/><circle cx='11' cy='15' r='3' fill='%2338222b'/><circle cx='21' cy='15' r='3' fill='%2338222b'/><ellipse cx='16' cy='21' rx='3' ry='2' fill='%234a2d38'/></svg>" />
+    <title>Con phố mất tên</title>
+  </head>
+  <body class="locked">
+    <main id="stage" tabindex="0"><p id="load"></p></main>
+    <div id="hud">
+      <div class="place card">
+        <h1 id="place"></h1>
+        <p id="goal" aria-live="polite"></p>
+        <p id="count"></p>
+      </div>
+      <div class="right">
+        <div id="langs" class="card" role="group"></div>
+        <button id="bag" class="card chip"></button>
+        <button id="gear" class="card chip"></button>
+      </div>
+    </div>
+    <div id="bubble" class="card" hidden></div>
+    <p id="caption" class="card" role="status" hidden></p>
+    <div id="stick" aria-hidden="true"><i></i></div>
+    <button id="point" hidden></button>
+    <button id="act" class="big" hidden></button>
+    <aside id="panel" class="card" hidden></aside>
+    <aside id="ask" class="card" hidden></aside>
+    <dialog id="modal" class="card"></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

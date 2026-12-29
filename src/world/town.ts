@@ -1,0 +1,308 @@
+import * as THREE from "three";
+import map from "../data/map.json";
+import type { Learn } from "../systems/types";
+import { ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part } from "./kit";
+import * as P from "./props";
+
+export interface Thing { id: string; x: number; z: number; r: number; h: number; mats: FadeMaterial[]; on: boolean; t: number }
+type Sign = "hoa" | "son" | "bo";
+
+const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
+  hoa: { front: "#4fa79a", text: { pt: "Loja da Tia Hoa", zh: "花阿姨服装店" } },
+  son: { front: "#a77bd0", text: { pt: "Cosméticos", zh: "口红店" } },
+  bo: { front: "#e98a4b", text: { pt: "Bar do Tio Bo", zh: "阿波小吃店" } },
+};
+
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** Phố nhìn từ trên: +x là đông, +z là nam. Đài phun nước ở gốc tọa độ. */
+export class Town {
+  things: Thing[] = [];
+  /** vật cản tròn [x, z, bán kính] */
+  solids: [number, number, number][] = [];
+  ground: THREE.Mesh;
+  private square = fadeMat(1);
+  private far = fadeMat(1);
+  private paveMat: FadeMaterial;
+  private signs: { key: Sign; mat: FadeMaterial }[] = [];
+  private deco = {} as Record<Learn, THREE.Group>;
+  private palms: THREE.Group;
+  private clouds: THREE.Mesh[] = [];
+  private drops: THREE.InstancedMesh;
+  private squareSat = { now: 1, goal: 1 };
+
+  constructor(private scene: THREE.Scene, private still: boolean) {
+    this.light();
+    const pave = canvasTex(512, 512, (g) => {
+      g.fillStyle = "#c7a491";
+      g.fillRect(0, 0, 512, 512);
+      const c = ["#e3c6b4", "#dfbfad", "#e7ccbb", "#dabaa8", "#e4c3b5"];
+      for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) {
+        g.fillStyle = c[(x * 3 + y * 7 + 20) % 5];
+        g.fillRect(x * 128 + (y % 2) * 64 + 2, y * 64 + 2, 124, 60);
+      }
+    });
+    pave.wrapS = pave.wrapT = THREE.RepeatWrapping;
+    pave.repeat.set(26, 26);
+    this.paveMat = fadeMat(1, { map: pave, vertexColors: false, roughness: 0.95 });
+    this.ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), this.paveMat);
+    this.ground.rotation.x = -Math.PI / 2;
+    this.ground.receiveShadow = true;
+    scene.add(this.ground);
+
+    this.buildings();
+    this.park();
+    this.street();
+    this.makeThings();
+    this.palms = this.makePalms();
+    this.drops = this.makeDrops();
+    for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
+    for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
+      const m = P.cloud(scene, [x, y, z]);
+      m.scale.setScalar(s);
+      m.lookAt(0, y, 0);
+      this.clouds.push(m);
+    }
+  }
+
+  private light() {
+    const s = this.scene;
+    s.background = canvasTex(8, 256, (g) => {
+      const a = g.createLinearGradient(0, 0, 0, 256);
+      a.addColorStop(0, "#7fc4e8");
+      a.addColorStop(0.6, "#cdebf3");
+      a.addColorStop(1, "#fdeeda");
+      g.fillStyle = a;
+      g.fillRect(0, 0, 8, 256);
+    });
+    s.fog = new THREE.Fog("#d5ecef", 38, 95);
+    // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
+    s.add(new THREE.HemisphereLight("#e6f3ff", "#c9a68f", 0.72 * Math.PI));
+    const sun = new THREE.DirectionalLight("#ffe6bd", 0.92 * Math.PI);
+    sun.position.set(-17, 24, 17);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 27, bottom: -27, near: 1, far: 80 });
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.09;
+    s.add(sun);
+  }
+
+  private buildings() {
+    const root = grp(this.scene) as THREE.Group;
+    const at = (g: THREE.Object3D, x: number, z: number, ry: number) => { g.position.set(x, 0, z); g.rotation.y = ry; };
+    const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI;
+    const sign = (key: Sign) => {
+      const mat = fadeMat(1, { vertexColors: false });
+      this.signs.push({ key, mat });
+      return mat;
+    };
+    const hoa = P.shop(root, { wall: "#ffe2c4", roof: "#d9705c", shutter: "#7fb9ac", front: SIGNS.hoa.front, awning: "#f0657d" }, sign("hoa"), P.hoaGoods);
+    const son = P.shop(root, { wall: "#fbd3da", roof: "#9b7fc4", shutter: "#c89ad0", front: SIGNS.son.front, awning: "#a77bd0" }, sign("son"), P.sonGoods);
+    const bo = P.shop(root, { wall: "#fff0b8", roof: "#4f9b8f", shutter: "#e8a95c", front: SIGNS.bo.front, awning: "#f2b13e" }, sign("bo"), P.boGoods);
+    at(hoa, -16, 0, E);
+    at(son, -16, 11.6, E);
+    at(bo, 16, 0, W);
+    // Nhà thường, để phố kín bốn phía. Khe giữa quán chú Bo và nhà phía bắc là con hẻm của người gửi thư.
+    at(P.house(root, 8, "#cfe6f3", "#7d8fc4", "#5f86c0"), -16, -10, E);
+    at(P.house(root, 8, "#e3d8f3", "#9b7fc4", "#9b7fc4"), 16, -12.4, W);
+    at(P.house(root, 11, "#cfe9e2", "#7d8fc4", "#5aa39a"), 16, 11.6, W);
+    at(P.house(root, 11, "#ffd9c9", "#d9705c", "#a32f3c"), 0, 19.2, N); // phòng của cô ấy
+    at(P.house(root, 11, "#ffe7c8", "#d9705c", "#dd9360"), 11.6, 19.2, N);
+    at(P.house(root, 11, "#d3e8f5", "#7d8fc4", "#6a93c9"), -11.6, 19.2, N);
+    at(P.house(root, 14, "#ffd9e0", "#9b7fc4", "#c878a0"), 29, -7, W);
+    // phía sau công viên
+    at(P.house(root, 14, "#fff0c4", "#d9705c", "#e0a04a"), -24, -36, 0);
+    at(P.house(root, 14, "#dff0c8", "#4f9b8f", "#7bb07a"), -9, -38, 0);
+    at(P.house(root, 14, "#ffe7c8", "#d9705c", "#dd9360"), 7, -38, 0);
+    at(P.house(root, 14, "#d3e8f5", "#7d8fc4", "#6a93c9"), 23, -36, 0);
+    merge(root, this.far);
+  }
+
+  private park() {
+    const root = grp(this.scene);
+    put(root, "", [
+      [rbox(44, 0.24, 20, 0.2), "#f3e2d2", [0, 0.02, -24.6]],
+      [rbox(20, 0.3, 19.4, 0.2), "#a8d882", [-12, 0.05, -24.6]],
+      [rbox(20, 0.3, 19.4, 0.2), "#a8d882", [12, 0.05, -24.6]],
+    ], [0, 0, 0], 2);
+    const hedge: Part[] = [];
+    for (let i = 0; i < 30; i++) {
+      const x = -14.5 + i;
+      if (Math.abs(x) < 2) continue;
+      hedge.push([ball(0.62, 12, 9), i % 2 ? "#7cc36a" : "#6fb560", [x, 0.45, -13.4], [0, i, 0], [1, 0.95, 0.75]]);
+    }
+    // cổng công viên, còn đóng ở chương 1
+    for (const x of [-1.9, 1.9]) hedge.push([rbox(0.4, 2.6, 0.4, 0.08), "#fff6e8", [x, 1.3, -13.4]], [ball(0.27), "#ffd98a", [x, 2.8, -13.4]]);
+    for (let i = 0; i < 9; i++) hedge.push([cyl(0.045, 0.045, 1.5 + Math.sin((i / 8) * Math.PI) * 0.5, 8), "#4a6272", [-1.5 + i * 0.375, 0.85, -13.4]]);
+    for (const y of [0.4, 1.35]) hedge.push([box(3.5, 0.08, 0.08), "#4a6272", [0, y, -13.4]]);
+    put(root, "", hedge);
+    // sân khấu ở phía đông công viên
+    put(root, "", [
+      [rbox(7, 0.9, 4.4, 0.15), "#d98a6a", [15, 0.6, -28]],
+      [rbox(7.4, 4.2, 0.3, 0.1), "#b98be0", [15, 2.9, -30.2]],
+      [rbox(7.8, 0.6, 4.8, 0.15), "#f0657d", [15, 5, -28.2]],
+      ...[-3.4, 3.4].map((x): Part => [cyl(0.13, 0.13, 4.2, 12), "#fff6e8", [15 + x, 2.9, -26.2]]),
+    ]);
+    // trường học ở phía tây công viên
+    const school = P.house(root, 12, "#fff6e8", "#d9705c", "#5b72c0");
+    school.position.set(-22, 0, -25);
+    school.rotation.y = 1.2;
+    for (const [x, z, s] of map.parkTrees) P.tree(grp(root, x, 0.1, z), s).rotation.y = rnd() * 6;
+    root.traverse((o) => (o.castShadow = false)); // ngoài tầm vùng bóng, bỏ để nhẹ máy
+    merge(root, this.far);
+  }
+
+  private street() {
+    const root = grp(this.scene);
+    put(root, "", [
+      [ring(4.3, 0.22, 56), "#f6b8a8", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
+      [ring(5.1, 0.14, 56), "#fff1df", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
+      [rbox(3, 0.1, 1.3, 0.05), "#f2b7a6", [0, 0.03, 18.3]],
+    ], [0, 0, 0], 2);
+    for (const [x, z] of map.lamps) { P.streetLamp(root, x, z); this.solids.push([x, z, 0.25]); }
+    for (const [x, z, s] of map.trees) { P.tree(grp(root, x, 0, z), s).rotation.y = rnd() * 6; this.solids.push([x, z, 0.5]); }
+    for (const [x, z, ry] of map.benches) { const b = P.bench(root); b.position.set(x, 0, z); b.rotation.y = ry; this.solids.push([x, z, 1]); }
+    for (const [x, z, ry] of map.planters) { const f = P.flowers(root); f.position.set(x, 0, z); f.rotation.y = ry; this.solids.push([x, z, 1]); }
+    const [cx, cz] = map.cafe;
+    P.cafe(root).position.set(cx, 0, cz);
+    this.solids.push([cx, cz, 0.85], [cx - 1.15, cz + 0.2, 0.4], [cx + 1.15, cz + 0.1, 0.4]);
+    merge(root, this.square);
+  }
+
+  private makeThings() {
+    const make: Record<string, (g: THREE.Group) => void> = { tree: (g) => P.tree(g), bench: (g) => P.bench(g), flower: (g) => P.flowers(g), fountain: (g) => P.fountain(g) };
+    for (const t of map.things) {
+      const g = grp(this.scene, t.x, 0, t.z);
+      g.rotation.y = t.ry;
+      make[t.id](g);
+      const mat = fadeMat(0);
+      merge(g, mat);
+      g.traverse((o) => { o.userData.thing = t.id; });
+      this.things.push({ id: t.id, x: t.x, z: t.z, r: t.r, h: t.h, mats: [mat], on: false, t: 0 });
+      this.solids.push([t.x, t.z, t.r]);
+    }
+  }
+
+  private makePalms() {
+    const root = grp(this.scene);
+    for (const [x, z, s] of map.palms) P.palm(grp(root, x, 0, z), s).rotation.y = rnd() * 6;
+    merge(root, this.square);
+    return root;
+  }
+
+  private makeDrops() {
+    const mat = fadeMat(0, { vertexColors: false, color: "#8fdcec", roughness: 0.3, transparent: true, opacity: 0.85 });
+    this.thing("fountain")!.mats.push(mat);
+    const d = new THREE.InstancedMesh(ball(0.055, 8, 6), mat, 132);
+    d.frustumCulled = false;
+    d.visible = false; // chưa có tên thì đài cũng chưa phun nước
+    this.scene.add(d);
+    return d;
+  }
+
+  /** Dây trang trí theo tiếng đang học: cờ cho tiếng Bồ, đèn lồng cho tiếng Trung. */
+  private strings(l: Learn) {
+    const root = grp(this.scene);
+    const p: Part[] = [];
+    for (const z of [5.4, -5.2]) {
+      const n = 26, x0 = -15.8, x1 = 15.8;
+      const at = (i: number) => {
+        const t = i / n;
+        return [x0 + (x1 - x0) * t, 5.7 - Math.sin(t * Math.PI) * 1.1] as const;
+      };
+      for (let i = 0; i < n; i++) {
+        const [x, y] = at(i), [x2, y2] = at(i + 1);
+        p.push([cyl(0.018, 0.018, Math.hypot(x2 - x, y2 - y), 5), "#5b3a48", [(x + x2) / 2, (y + y2) / 2, z], [0, 0, Math.atan2(y2 - y, x2 - x) - Math.PI / 2]]);
+        if (i % 2 === 0) continue;
+        if (l === "pt") {
+          p.push([new THREE.ConeGeometry(0.24, 0.5, 3), ["#ffd257", "#3aa7a0", "#f2607d", "#fffaf2"][(i >> 1) % 4], [x, y - 0.27, z], [Math.PI, 0, 0], [1, 1, 0.2]]);
+        } else {
+          p.push([ball(0.27, 14, 10), "#e8453c", [x, y - 0.38, z], [0, 0, 0], [1, 0.85, 1]]);
+          for (const d of [0.14, 0.62]) p.push([cyl(0.12, 0.12, 0.07, 12), "#ffd257", [x, y - d, z]]);
+        }
+      }
+    }
+    put(root, l === "pt" ? "flags" : "lantern", p, [0, 0, 0], 1);
+    return root;
+  }
+
+  thing(id: string) { return this.things.find((t) => t.id === id); }
+
+  /** Tô màu một món. instant dùng khi nạp lại tiến độ. */
+  color(id: string, instant = false) {
+    const t = this.thing(id);
+    if (!t) return;
+    t.on = true;
+    if (instant) { t.t = 1; t.mats.forEach((m) => (m.userData.sat.value = 1)); }
+    if (id === "fountain") this.drops.visible = true;
+  }
+
+  /** Độ đậm của cả quảng trường, và của những khu chưa mở. */
+  mood(square: number, far: number, instant = false) {
+    this.squareSat.goal = square;
+    if (instant) this.squareSat.now = square;
+    this.farGoal = far;
+    if (instant) this.far.userData.sat.value = far;
+  }
+  private farGoal = 1;
+
+  dress(l: Learn) {
+    this.deco.pt.visible = l === "pt";
+    this.deco.zh.visible = l === "zh";
+    this.palms.visible = l === "pt";
+    for (const s of this.signs) {
+      s.mat.map?.dispose();
+      s.mat.map = canvasTex(1024, 158, (g) => {
+        g.fillStyle = mix(SIGNS[s.key].front, "#000000", 0.25);
+        g.fillRect(0, 0, 1024, 158);
+        g.fillStyle = "#fff6e4";
+        g.font = '700 92px "Be Vietnam Pro","PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif';
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(SIGNS[s.key].text[l], 512, 85);
+      });
+      s.mat.needsUpdate = true;
+    }
+  }
+
+  free(x: number, z: number, pad = 0.38) {
+    const b = map.bounds;
+    return x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && this.solids.every((c) => Math.hypot(x - c[0], z - c[1]) > c[2] + pad);
+  }
+
+  private m4 = new THREE.Matrix4();
+  update(dt: number, t: number) {
+    for (const h of this.things) {
+      if (!h.on || h.t >= 1) continue;
+      h.t = Math.min(1, h.t + dt / 0.7);
+      h.mats.forEach((m) => (m.userData.sat.value = h.t));
+    }
+    const s = this.squareSat, far = this.far.userData.sat;
+    s.now += Math.sign(s.goal - s.now) * Math.min(Math.abs(s.goal - s.now), dt * 0.5);
+    far.value += Math.sign(this.farGoal - far.value) * Math.min(Math.abs(this.farGoal - far.value), dt * 0.4);
+    this.square.userData.sat.value = this.paveMat.userData.sat.value = s.now;
+    this.signs.forEach((x) => (x.mat.userData.sat.value = far.value));
+    if (this.drops.visible) {
+      for (let i = 0; i < 132; i++) {
+        const top = i < 44, n = top ? 8 : 22, a = ((i % n) / n) * Math.PI * 2 + (top ? 0 : 0.1);
+        const k = this.still ? ((i * 7) % 22) / 22 : (t * 0.75 + i * 0.618) % 1;
+        const r0 = top ? 0.1 : 0.62, r1 = top ? 0.95 : 1.95, y0 = top ? 2.8 : 2.62, y1 = top ? 1.86 : 0.62;
+        const r = r0 + (r1 - r0) * k, y = y0 + (y1 - y0) * k * k + Math.sin(k * Math.PI) * (top ? 0.5 : 0.32);
+        this.drops.setMatrixAt(i, this.m4.makeTranslation(Math.cos(a) * r, y, Math.sin(a) * r));
+      }
+      this.drops.instanceMatrix.needsUpdate = true;
+    }
+    if (!this.still) this.clouds.forEach((c, i) => (c.position.x += dt * 0.12 * (i % 2 ? 1 : -1)));
+  }
+}
+

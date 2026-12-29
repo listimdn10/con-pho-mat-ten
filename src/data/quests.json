@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ch1",
+    "chapter": 1,
+    "onColored": { "count": 3, "color": "fountain" },
+    "steps": [
+      { "type": "say", "lines": ["c1_01", "c1_02"] },
+      { "type": "name", "object": "tree" },
+      { "type": "name", "object": "bench" },
+      { "type": "talk", "npc": "hoa", "lines": ["c1_03", "c1_04"] },
+      { "type": "name", "object": "flower" },
+      { "type": "talk", "npc": "bo", "lines": ["c1_05"] },
+      { "type": "event", "event": "sender" },
+      { "type": "speak", "line": "c1_06", "dog": "stay" },
+      { "type": "say", "lines": ["c1_07"] }
+    ]
+  }
+]
