@@ -332,4 +332,4 @@ Nên nhờ người rành tiếng Bồ và tiếng Trung đọc lại toàn bộ
 - [x] Tên cún: cô ấy tự gõ, tên nào cũng được.
 - [x] Máy chơi: chủ yếu iPhone 12, thỉnh thoảng laptop.
 - [x] Chương 8 xưng chị – em: người gửi thư là chị, cô ấy là em.
-- [ ] Nội dung lá thư cuối. Đang dùng tạm câu c8_07, sửa trong `src/data/lines.json`.
+- [x] Nội dung lá thư cuối: giữ câu c8_07 "Nhà là nơi có người gọi tên mình." (chốt 30/12/2026).
