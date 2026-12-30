@@ -1,4 +1,4 @@
-import { worn } from "./clothes";
+import { HOLD, worn } from "./clothes";
 import * as THREE from "three";
 import { ball, canvasTex, cyl, fadeMat, grp, put, ring, type Part } from "../world/kit";
 import { oneShoe } from "../world/props";
@@ -36,6 +36,12 @@ export class Walker {
     b.l2.rotation.x = -s * 0.75;
     b.a1.rotation.x = -s * 0.7;
     b.a2.rotation.x = this.hold ? -1.75 : s * 0.7;
+    if (b.hand) {
+      const h = HOLD[b.held!], up = b.hand.visible && !this.hold;
+      if (up) b.a2.rotation.x = h.reach + s * 0.15;
+      b.a2.rotation.z = up ? h.out : 0;
+      b.hand.rotation.set(-b.a2.rotation.x, 0, -b.a2.rotation.z); // túi và ví luôn đứng thẳng
+    }
     b.b.position.y = this.seated ? 0.2 : moving ? Math.abs(Math.cos(this.phase)) * 0.045 : 0;
     if (this.seated) b.l1.rotation.x = b.l2.rotation.x = -1.35;
     b.b.scale.y = moving || this.still ? 1 : 1 + Math.sin(t * 2.2) * 0.008;
@@ -408,5 +414,5 @@ export function linhLook(outfit: string[], more: Partial<PersonLook> = {}): Pers
 /** Trang phục lưu dạng "shirt_<màu>" hoặc "shirt_<màu>_<cỡ>", đồ mua ở tiệm dì Hoa dạng "wear_<mã từ>". */
 export function girlLook(outfit: string[]): PersonLook {
   const [, color, size] = (outfit.find((x) => x.startsWith("shirt_")) ?? "").split("_");
-  return { ...LOOKS.girl, top: SHIRTS.find((s) => s.id === color)?.hex ?? LOOKS.girl.top, fit: SIZES.find((s) => s.id === size)?.fit ?? 1, dress: worn(outfit, "dress"), bottom: worn(outfit, "bottom"), feet: worn(outfit, "feet") };
+  return { ...LOOKS.girl, top: SHIRTS.find((s) => s.id === color)?.hex ?? LOOKS.girl.top, fit: SIZES.find((s) => s.id === size)?.fit ?? 1, dress: worn(outfit, "dress"), bottom: worn(outfit, "bottom"), feet: worn(outfit, "feet"), neck: worn(outfit, "neck"), waist: worn(outfit, "waist"), back: worn(outfit, "back"), hand: worn(outfit, "hand") };
 }

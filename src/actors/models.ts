@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, type Part, type V3 } from "../world/kit";
 import { bowParts } from "../world/props";
-import { GOWNS, PANTS, feet } from "./clothes";
+import { GOWNS, HOLD, PANTS, carryParts, feet, packStraps, trim } from "./clothes";
 
 export interface PersonLook {
   w: string;
@@ -32,6 +32,10 @@ export interface PersonLook {
   /** mã từ của váy liền, quần và giày mua ở tiệm dì Hoa */
   dress?: string;
   bottom?: string;
+  neck?: string;
+  waist?: string;
+  back?: string;
+  hand?: string;
   feet?: string;
 }
 export interface Person {
@@ -42,6 +46,11 @@ export interface Person {
   l2: THREE.Group;
   a1: THREE.Group;
   a2: THREE.Group;
+  /** món đang cầm ở tay phải, balo sau lưng; tạm ẩn khi truyện cần chỗ đó */
+  hand?: THREE.Group;
+  back?: THREE.Group;
+  /** mã từ của món đang cầm */
+  held?: string;
 }
 export interface DogBody {
   g: THREE.Group;
@@ -277,6 +286,20 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
       [box(0.3, 0.21, 0.05), "#fff8ee", [0, 0.565, 0.345], [-0.35, 0, 0]],
       [rbox(0.34, 0.25, 0.02, 0.02), "#8f84e0", [0, 0.57, 0.375], [-0.35, 0, 0]],
     ]);
+  }
+  for (const id of [o.neck, o.waist]) if (id) put(b, id, trim(id, fit));
+  if (o.back) {
+    a.back = grp(b);
+    const pack = put(a.back, o.back, carryParts(o.back), [0, 0.3, -0.42]);
+    pack.rotation.y = Math.PI;
+    put(a.back, o.back, packStraps());
+  }
+  if (o.hand) {
+    const h = HOLD[o.hand];
+    a.held = o.hand;
+    a.hand = grp(a.a2, 0.082, -0.27, 0);
+    a.hand.rotation.order = "ZYX"; // gỡ đúng thứ tự góc xoay của tay để món luôn đứng thẳng
+    put(a.hand, o.hand, carryParts(o.hand), [0, h.drop, 0.03]).scale.setScalar(h.size);
   }
   if (o.scale) g.scale.setScalar(o.scale);
   return a;

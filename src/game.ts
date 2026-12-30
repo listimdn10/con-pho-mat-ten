@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WEAR, noDress, putOn, takeOff, wearing } from "./actors/clothes";
+import { WEAR, noDress, putOn, shirtOnly, takeOff, wearing } from "./actors/clothes";
 import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
 import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
@@ -155,7 +155,7 @@ export class Game {
     else if (st.chapter > 2) { c.pos.set(map.catHome[0], 0, map.catHome[1]); c.body.g.rotation.y = 0.9; }
     else { c.pos.set(...this.byFish()); c.body.g.rotation.y = 0.9; }
     this.carry(two && st.step === down + 1);
-    if (two && st.step === big + 1) this.me.wear({ ...girlLook(noDress(this.store.data.player.outfit)), fit: BIG });
+    if (two && st.step === big + 1) this.me.wear({ ...girlLook(shirtOnly(this.store.data.player.outfit)), fit: BIG });
   }
   /** Chương 3: giỏ trên tay đựng đúng những món đã mua, nồi súp chín hay chưa. */
   private syncCook() {
@@ -1421,7 +1421,7 @@ export class Game {
     this.busy = true;
     this.lock(true);
     this.carry(false);
-    this.me.wear({ ...girlLook(noDress(this.store.data.player.outfit)), fit: BIG });
+    this.me.wear({ ...girlLook(shirtOnly(this.store.data.player.outfit)), fit: BIG });
     this.faceCamera();
     this.caption("capBig");
     await wait(2200);
@@ -2169,6 +2169,8 @@ export class Game {
   private trying: string | null = null;
   /** còn bao nhiêu vòng xoay để khoe đồ mới */
   private twirl = 0;
+  /** hướng đứng sau khi xoay: balo thì quay lưng lại cho thấy */
+  private showing = 0;
 
   /** Thay đồ rồi gắn lại những thứ cầm trên tay (giỏ, cặp, ô). */
   private dress(outfit: string[]) {
@@ -2187,7 +2189,7 @@ export class Game {
     const c = (this.area as HoaShop).cabinet!, tall = innerWidth <= 700, low = WEAR[id].kind === "feet", z = c.z + 1.9;
     this.me.body.g.visible = this.dog.body.b.visible = true;
     this.me.pos.set(c.x, 0, z);
-    this.me.heading = 0;
+    this.me.heading = this.showing = WEAR[id].kind === "back" ? 2.35 : 0;
     this.dog.place(c.x - (tall ? 0.95 : 1.15), z + 0.1);
     this.view.trail.length = 0;
     this.view.focus = low ? { x: c.x + (tall ? 0 : 0.5), y: tall ? 0.02 : 0.34, z, dist: tall ? 2.7 : 2, yaw: 0.3, pitch: 0.3 } : { x: c.x + (tall ? 0 : 0.8), y: tall ? 0.45 : 0.8, z, dist: tall ? 5 : 3.4, yaw: 0.12, pitch: 0.12 };
@@ -2220,6 +2222,7 @@ export class Game {
     if (this.busy || this.view.locked || p.coins < WEAR[id].price || p.closet.includes(id)) return;
     this.busy = true;
     this.lock(true); // đóng bảng từ, nên phải mặc lại món đang thử
+    this.trying = id;
     this.dress(putOn(p.outfit, id));
     this.pose(id);
     const right = await this.quiz(id, () => { this.twirl = this.still ? 0 : 1; this.dog.jump(); }, t("speakHowBuy"));
@@ -2443,9 +2446,15 @@ export class Game {
     if (this.twirl > 0) {
       this.twirl = Math.max(0, this.twirl - dt / 0.9);
       const e = 1 - this.twirl;
-      this.me.heading = e * e * (3 - 2 * e) * Math.PI * 2;
-      if (!this.twirl) this.me.heading = 0;
+      this.me.heading = this.showing + e * e * (3 - 2 * e) * Math.PI * 2;
+      if (!this.twirl) this.me.heading = this.showing;
     }
+    const { hand, back } = this.me.body; // truyện cần tay hay lưng thì tạm cất đồ của cô ấy
+    const kind = this.trying ? WEAR[this.trying].kind : null, tools = [this.basket, this.carried, this.brolly]; // đang thử thì ngược lại, cất đồ của truyện
+    for (const o of tools) if (o) o.visible = kind !== "hand";
+    if (this.pack) this.pack.visible = kind !== "back";
+    if (hand) hand.visible = kind === "hand" || tools.every((o) => !o);
+    if (back) back.visible = kind === "back" || !this.pack;
     this.me.animate(dt, t, this.view.walk(this.me, dt) || (!!script && this.chasing));
     this.dog.update(dt, t, p, this.view.trail, this.view.cam.position);
     this.area.npcs.forEach((n) => n.update(dt, t, p));

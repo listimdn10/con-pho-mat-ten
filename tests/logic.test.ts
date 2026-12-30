@@ -182,6 +182,9 @@ describe("quần áo mặc thử", () => {
     expect([worn(o, "bottom"), worn(o, "feet")]).toEqual(["jeans", "boots"]);
     o = putOn(o, "dress");
     expect([worn(o, "dress"), worn(o, "bottom"), worn(o, "feet")]).toEqual(["dress", undefined, "boots"]);
+    const all = ["scarf", "belt", "knapsack", "handbag"].reduce(putOn, o);
+    expect((["dress", "feet", "neck", "waist", "back", "hand"] as const).map((k) => worn(all, k))).toEqual(["dress", "boots", "scarf", "belt", "knapsack", "handbag"]);
+    expect([worn(putOn(all, "tie"), "neck"), worn(putOn(all, "wallet"), "hand")]).toEqual(["tie", "wallet"]);
     expect(noDress(o)).toEqual(["shirt_blue_s", "lip_red", "wear_boots"]);
     expect(takeOff(o, "boots")).toEqual(["shirt_blue_s", "lip_red", "wear_dress"]);
   });
