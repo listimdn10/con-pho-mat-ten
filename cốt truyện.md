@@ -79,7 +79,8 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 **Đường đi:** tiệm dì Hoa → quảng trường → công viên → tiệm dì Hoa.
 
 1. Đi ngang tiệm, cô ấy nghe tiếng la. Bước vào, chuông cửa kêu leng keng, dì Hoa đang chạy qua chạy lại sau quầy.
-2. Cô ấy đi tới kệ, gọi tên chiếc giày còn lại. Nó đỏ lên và dấu chân mèo hiện ra trên sàn.
+   Vừa vào tiệm, dì Hoa vẫy tay, mèo Đậu ló đầu sau quầy rồi thụp xuống.
+2. Cô ấy đi tới bục nhỏ, gọi tên chiếc giày còn lại. Nó đỏ lên và dấu chân mèo hiện ra trên sàn.
 3. Cún đánh hơi dẫn đường nhưng cứ rẽ vào hàng bánh. Cô ấy gọi nó lại hai lần.
 4. Mèo Đậu ngậm giày chạy quanh đài phun nước rồi leo lên cây. Cô ấy nói đúng tên “con cá” để dụ xuống.
 5. Mang giày về, dì tặng một chiếc áo. Cô ấy chọn size, màu và mặc luôn từ đó.

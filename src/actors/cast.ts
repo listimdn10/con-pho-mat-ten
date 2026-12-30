@@ -1,3 +1,4 @@
+import { worn } from "./clothes";
 import * as THREE from "three";
 import { ball, canvasTex, cyl, fadeMat, grp, put, ring, type Part } from "../world/kit";
 import { oneShoe } from "../world/props";
@@ -56,7 +57,7 @@ export class Npc {
   goTo: [number, number] | null = null;
   /** cầm đèn đi theo cô ấy trong đêm mưa: không chặn đường, không bắt chuyện */
   follow = false;
-  act: "" | "shy" | "laugh" | "sing" = "";
+  act: "" | "shy" | "laugh" | "sing" | "wave" = "";
   place(x: number, z: number, ry: number, y = 0) {
     this.x = this.home = x;
     this.z = z;
@@ -143,6 +144,7 @@ export class Npc {
       b.hd.rotation.z = a === "shy" ? 0 : Math.sin(t * 2.15) * 0.08 * go;
       b.a1.rotation.set(a === "shy" ? -0.9 : 0, 0, a === "shy" ? 0.5 : a === "sing" ? -0.9 - Math.sin(t * 2.15) * 0.3 * go : -0.2);
       b.a2.rotation.set(a === "sing" ? -2.25 : a === "shy" ? -0.9 : 0, 0, a === "sing" || a === "shy" ? -0.45 : 0.2);
+      if (a === "wave") for (const [arm, k] of [[b.a1, -1], [b.a2, 1]] as const) arm.rotation.set(0, 0, k * (1.85 + Math.sin(t * 9) * 0.4 * go));
       return;
     }
     if (this.face !== null) {
@@ -403,8 +405,8 @@ export function linhLook(outfit: string[], more: Partial<PersonLook> = {}): Pers
   return { ...LOOKS.linh, lip: LIPS.find((x) => x.id === get("lip_"))?.hex, ear: EARS.find((x) => x.id === get("ear_"))?.id, ...more };
 }
 
-/** Trang phục lưu dạng "shirt_<màu>" hoặc "shirt_<màu>_<cỡ>". */
+/** Trang phục lưu dạng "shirt_<màu>" hoặc "shirt_<màu>_<cỡ>", đồ mua ở tiệm dì Hoa dạng "wear_<mã từ>". */
 export function girlLook(outfit: string[]): PersonLook {
   const [, color, size] = (outfit.find((x) => x.startsWith("shirt_")) ?? "").split("_");
-  return { ...LOOKS.girl, top: SHIRTS.find((s) => s.id === color)?.hex ?? LOOKS.girl.top, fit: SIZES.find((s) => s.id === size)?.fit ?? 1 };
+  return { ...LOOKS.girl, top: SHIRTS.find((s) => s.id === color)?.hex ?? LOOKS.girl.top, fit: SIZES.find((s) => s.id === size)?.fit ?? 1, dress: worn(outfit, "dress"), bottom: worn(outfit, "bottom"), feet: worn(outfit, "feet") };
 }

@@ -5,7 +5,7 @@ import type { Area } from "./area";
 
 const KEYS: Record<string, "u" | "d" | "l" | "r"> = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" };
 
-export interface Taps { word(id: string, thing?: string): void; walk(): void; action(): void; escape(): void }
+export interface Taps { word(id: string, thing?: string): void; mine(o: THREE.Object3D): boolean; walk(): void; action(): void; escape(): void }
 
 /** Camera, bàn phím, chuột, cảm ứng và việc đi lại của cô ấy. */
 export class View {
@@ -119,12 +119,20 @@ export class View {
   private tap(cx: number, cy: number) {
     const ray = this.ray(cx, cy);
     const shown = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-    const hit = ray.intersectObjects(this.scene.children, true).find((h) => shown(h.object) && (h.object.userData.w || h.object === this.area.ground));
+    const hits = ray.intersectObjects(this.scene.children, true).filter((h) => shown(h.object) && (h.object.userData.w || h.object === this.area.ground));
+    const hit = hits.find((h) => h.object.userData.w === "letter") ?? this.past(hits); // lá thư nhỏ, hay bị chính cô ấy đứng chắn
     if (!hit) return;
     if (hit.object === this.area.ground) {
       this.taps.walk();
       this.goal = { x: hit.point.x, z: hit.point.z, stuck: 0 };
-    } else this.taps.word(hit.object.userData.w, hit.object.userData.thing);
+    } else this.taps.word(hit.object.userData.at?.(hit.point) ?? hit.object.userData.w, hit.object.userData.thing);
+  }
+
+  /** Cô ấy và cún hay đứng chắn trước món đồ: món nằm ngay phía sau được ưu tiên hơn mái tóc hay bộ lông. */
+  private past(hits: THREE.Intersection[]) {
+    const mine = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (this.taps.mine(o)) return true; return false; };
+    const first = hits[0], next = hits.find((h) => !mine(h.object));
+    return first && next && next.object !== this.area.ground && next.distance - first.distance < 5 ? next : first;
   }
 
   private stick(el: HTMLElement) {

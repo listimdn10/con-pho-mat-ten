@@ -5,6 +5,10 @@ import { CHAPTERS, LINES, WORDS, line, word, wordText, wrongLines, wrongWords } 
 import { grade } from "../src/systems/grade";
 import { MAX_KHO, RAIN, fresh, khoAdd, khoAnswer, parse, pickRain, review, today } from "../src/systems/store";
 
+import { STOCK } from "../src/world/cabinet";
+import { GOWNS, PANTS, WEAR, noDress, putOn, takeOff, worn } from "../src/actors/clothes";
+import { goods } from "../src/world/goods";
+
 const known = (id: string) => WORDS.has(id);
 const ids = [...WORDS.keys()];
 const py = (s: string) => pinyin(s, { toneType: "none", nonZh: "consecutive" });
@@ -153,5 +157,37 @@ describe("nội dung", () => {
         expect(new Set(texts).size, x.id).toBe(3);
       }
     }
+  });
+  it("món nào trên kệ hàng cũng có từ và có mô hình, không món nào bày hai lần", () => {
+    for (const [shop, shelves] of Object.entries(STOCK)) {
+      const all = shelves.flatMap((x) => x.ids);
+      expect(new Set(all).size, shop).toBe(all.length);
+      for (const id of all) { word(id); expect(goods(id).length, id).toBeGreaterThan(0); }
+    }
+  });
+});
+
+describe("quần áo mặc thử", () => {
+  it("món nào thử được cũng có từ, có trên kệ dì Hoa và có mô hình", () => {
+    const shelf = STOCK.shop_hoa.flatMap((s) => s.ids) as string[];
+    for (const [id, w] of Object.entries(WEAR)) {
+      expect(WORDS.has(id), id).toBe(true);
+      expect(shelf, id).toContain(id);
+      if (w.kind === "dress") expect(GOWNS[id], id).toBeDefined();
+      if (w.kind === "bottom") expect(PANTS[id], id).toBeDefined();
+    }
+  });
+  it("váy và quần thay nhau, giày và áo giữ nguyên", () => {
+    let o = putOn(putOn(["shirt_blue_s", "lip_red"], "boots"), "jeans");
+    expect([worn(o, "bottom"), worn(o, "feet")]).toEqual(["jeans", "boots"]);
+    o = putOn(o, "dress");
+    expect([worn(o, "dress"), worn(o, "bottom"), worn(o, "feet")]).toEqual(["dress", undefined, "boots"]);
+    expect(noDress(o)).toEqual(["shirt_blue_s", "lip_red", "wear_boots"]);
+    expect(takeOff(o, "boots")).toEqual(["shirt_blue_s", "lip_red", "wear_dress"]);
+  });
+  it("bản lưu cũ chưa có tủ quần áo vẫn đọc được", () => {
+    const old = fresh() as unknown as { player: { closet?: string[] } };
+    delete old.player.closet;
+    expect(parse(JSON.stringify(old), (id) => WORDS.has(id)).player.closet).toEqual([]);
   });
 });

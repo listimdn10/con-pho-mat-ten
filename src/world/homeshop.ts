@@ -9,7 +9,7 @@ export class HomeShop extends Room {
   id = "shop_home" as const;
 
   constructor(scene: THREE.Scene, still: boolean) {
-    super(scene, 5.4, 4.2, { floor: "#e4c49c", plank: "#cda878", wall: "#fdf0d8", panel: "#86b6cf" });
+    super(scene, 5.4, 4.2, { floor: "#e4c49c", plank: "#cda878", wall: "#fdf0d8", panel: "#86b6cf" }, 5.3);
     const r = this.fixed, D = this.D, wood = "#c98f62", blue = "#5f93b8";
     put(r, "", [[cyl(1.7, 1.7, 0.03, 48), "#bcd9e6", [0, 0.012, 0.8]], [cyl(1.4, 1.4, 0.034, 48), "#fff6e8", [0, 0.014, 0.8]], [rbox(1.7, 0.05, 0.8, 0.03), blue, [0, 0.02, D - 0.45]]], [0, 0, 0], 2);
 
@@ -54,5 +54,6 @@ export class HomeShop extends Room {
 
     for (const x of [-2.9, 2.9]) put(r, "", [[caps(0.05, 0.1), "#ffd98a", [x, 3.1, -D + 0.2]], [ball(0.13, 14, 10), "#fff3c4", [x, 2.92, -D + 0.26]]]);
     merge(r, this.tone);
+    this.stock("shop_home", "#86b6cf", "#bcd9e6");
   }
 }

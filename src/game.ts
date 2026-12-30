@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { WEAR, noDress, putOn, takeOff, wearing } from "./actors/clothes";
 import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
 import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
@@ -13,6 +14,7 @@ import { photoPicture, placeCard, press } from "./ui/place";
 import { chapterEnd, settings } from "./ui/dialogs";
 import { $, ICON, button, el, say, setUiLang, soundButton, t, type Key } from "./ui/dom";
 import { Panels, fillLine, meaningLang, pet } from "./ui/panels";
+import { Room } from "./world/room";
 import { CORNER, CafeBo, POT } from "./world/cafe";
 import type { Area, Door, Spot, Thing } from "./world/area";
 import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
@@ -67,6 +69,7 @@ export class Game {
     this.view = new View($("stage"), $("stick"), this.scene, this.town, {
       walk: () => this.panels.close(),
       word: (id, thing) => this.openWord(id, thing),
+      mine: (o) => o === this.me.body.g || o === this.dog.body.b,
       action: () => this.act(),
       escape: () => { escapeAsk(); this.panels.close(); },
     });
@@ -90,6 +93,7 @@ export class Game {
     $("bag").onclick = () => (this.panels.open === "kho" ? this.panels.close() : this.panels.openKho());
     $("gear").onclick = () => { this.panels.close(); this.view.stop(); settings(store, (l) => this.setUi(l), () => this.replay(), () => void this.rename()); };
     $("gear").innerHTML = ICON.gear;
+    $("shelf").onclick = () => this.browse();
     this.restore();
     this.drawLangs();
     this.town.dress(store.lang);
@@ -151,7 +155,7 @@ export class Game {
     else if (st.chapter > 2) { c.pos.set(map.catHome[0], 0, map.catHome[1]); c.body.g.rotation.y = 0.9; }
     else { c.pos.set(...this.byFish()); c.body.g.rotation.y = 0.9; }
     this.carry(two && st.step === down + 1);
-    if (two && st.step === big + 1) this.me.wear({ ...girlLook(this.store.data.player.outfit), fit: BIG });
+    if (two && st.step === big + 1) this.me.wear({ ...girlLook(noDress(this.store.data.player.outfit)), fit: BIG });
   }
   /** Chương 3: giỏ trên tay đựng đúng những món đã mua, nồi súp chín hay chưa. */
   private syncCook() {
@@ -589,6 +593,8 @@ export class Game {
     }
   }
 
+  /** đã xem cảnh chào ở tiệm dì Hoa trong lần mở trang này */
+  private greeted = false;
   /** Bước qua cửa: tối màn hình, đổi cảnh, giải phóng cảnh cũ. */
   private async enter(to: AreaId) {
     this.busy = true;
@@ -603,6 +609,7 @@ export class Game {
     else old.dispose();
     this.area = this.view.area = to === "town" ? this.town : new { shop_hoa: HoaShop, shop_son: SonShop, cafe_bo: CafeBo, school: Classroom, shop_home: HomeShop, room: Bedroom }[to](this.scene, this.still);
     this.area.root.visible = true;
+    if (this.area instanceof Room) this.area.cabinet?.label(this.store.lang);
     this.store.data.story.colored.forEach((id) => this.area.color(id, true));
     // ra phố thì đứng trước đúng cửa vừa bước ra, quay lưng lại cửa
     const out = to === "town", door = out && this.town.doors.find((d) => d.to === old.id), east = door && door.x > 0 ? -1 : 1;
@@ -614,8 +621,14 @@ export class Game {
     this.view.cut((door && door.yaw) || 0);
     this.sync();
     this.hud();
+    const st = this.store.data.story, first = to === "shop_hoa" && st.chapter === 2 && st.step === 0 && !this.greeted, tall = this.view.cam.aspect < 1;
+    if (first && this.area instanceof HoaShop) {
+      const c = this.area.cabinet!;
+      this.view.focus = { x: c.x + 1.3, y: c.h / 2 + 0.1, z: c.z + 0.3, dist: tall ? 5.6 : 4.6, yaw: 0, pitch: 0.05 };
+    }
     await wait(120);
     $("fade").classList.remove("on");
+    if (first) { this.greeted = true; await this.shopIntro(); }
     this.busy = false;
     this.lock(false);
   }
@@ -966,12 +979,14 @@ export class Game {
   }
 
   /** Chiếc bàn trong góc: tô súp đã ăn hết và một lá thư. */
+  private cornerView() {
+    this.view.focus = { x: CORNER[0] + 0.05, y: 0.9, z: CORNER[1] + 0.1, dist: this.view.cam.aspect < 1 ? 2.3 : 1.9, yaw: 0.3, pitch: 0.62 };
+  }
   private async cornerScene() {
     this.busy = true;
     this.lock(true);
     this.hideBubble();
-    const tall = this.view.cam.aspect < 1;
-    this.view.focus = { x: CORNER[0] + 0.05, y: 0.9, z: CORNER[1] + 0.1, dist: tall ? 2.3 : 1.9, yaw: 0.3, pitch: 0.62 };
+    this.cornerView();
     this.dog.place(-0.6, 1.6); // đừng che mất chiếc bàn
     this.caption("capCorner");
     await wait(3000);
@@ -1406,7 +1421,7 @@ export class Game {
     this.busy = true;
     this.lock(true);
     this.carry(false);
-    this.me.wear({ ...girlLook(this.store.data.player.outfit), fit: BIG });
+    this.me.wear({ ...girlLook(noDress(this.store.data.player.outfit)), fit: BIG });
     this.faceCamera();
     this.caption("capBig");
     await wait(2200);
@@ -1419,8 +1434,8 @@ export class Game {
     this.busy = true;
     this.lock(true);
     this.faceCamera();
-    const s = this.store.data.player, others = s.outfit.filter((x) => !x.startsWith("shirt_"));
-    const pick = await chooseShirt(this.store.lang, (color, size) => this.me.wear(girlLook([`shirt_${color}_${size}`])));
+    const s = this.store.data.player, others = noDress(s.outfit).filter((x) => !x.startsWith("shirt_"));
+    const pick = await chooseShirt(this.store.lang, (color, size) => this.me.wear(girlLook([`shirt_${color}_${size}`, ...others])));
     s.outfit = [`shirt_${pick.color}_${pick.size}`, ...others];
     this.me.wear(girlLook(s.outfit));
     this.dog.jump();
@@ -2069,7 +2084,7 @@ export class Game {
     const n = this.near;
     if (this.busy || this.view.locked || !n) return;
     if (isDoor(n)) void this.enter(n.to);
-    else if (isSpot(n)) void this.redecorate(n);
+    else if (isSpot(n)) void (n.item === "cabinet" ? this.browse() : n.item === "letter" ? this.readLetter() : this.redecorate(n));
     else if (isThing(n) && !n.on && !n.locked) void this.name(n);
   }
 
@@ -2078,17 +2093,8 @@ export class Game {
     this.hideBubble();
     this.lock(true);
     this.me.heading = Math.atan2(th.x - this.me.pos.x, th.z - this.me.pos.z);
-    const l = this.store.lang, m = meaningLang(l), w = word(th.word), L = this.store.now;
-    const read = (id: string) => (l === "zh" ? wordRead(word(id), l) : undefined);
-    const wrong = await ask({
-      learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatName"),
-      choices: [w, ...wrongWords(w.id, l)].map((x) => ({ text: wordText(x, l), read: read(x.id), meaning: wordText(x, m), right: x === w })),
-      wants: [wordText(w, l)], silly: (c) => t(this.lost ? "sillyLost" : "sillyName", { right: wordText(w, m), chosen: c.meaning }),
-      known: w.id in L.words, store: this.store, canClose: true,
-      onRight: () => { this.area.color(th.id); this.dog.jump(); }, // lên màu ngay khi nói đúng
-    });
-    if (wrong !== null) {
-      review(L, w.id, true, new Date(), wrong);
+    const right = await this.quiz(th.word, () => { this.area.color(th.id); this.dog.jump(); }); // lên màu ngay khi nói đúng
+    if (right) {
       this.paint(th.id);
       this.addCoins(COINS.name);
       const st = this.store.data.story, extra = this.chapter?.onColored;
@@ -2097,6 +2103,22 @@ export class Game {
     }
     this.busy = false;
     this.lock(false);
+  }
+
+  /** Hỏi tên một từ rồi ghi vào lịch ôn. Trả về false nếu người chơi đóng khung hỏi. */
+  private async quiz(id: string, onRight: () => void, how?: string) {
+    const l = this.store.lang, m = meaningLang(l), w = word(id), L = this.store.now;
+    const read = (id: string) => (l === "zh" ? wordRead(word(id), l) : undefined);
+    const wrong = await ask({
+      learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatName"),
+      choices: [w, ...wrongWords(w.id, l)].map((x) => ({ text: wordText(x, l), read: read(x.id), meaning: wordText(x, m), right: x === w })),
+      wants: [wordText(w, l)], silly: (c) => t(this.lost ? "sillyLost" : "sillyName", { right: wordText(w, m), chosen: c.meaning }),
+      known: w.id in L.words, store: this.store, canClose: true,
+      onRight, how,
+    });
+    if (wrong === null) return false;
+    review(L, w.id, true, new Date(), wrong);
+    return true;
   }
 
   private paint(id: string) {
@@ -2119,7 +2141,158 @@ export class Game {
     this.view.focus = null;
   }
 
+  /** đang xem kệ hàng */
+  private browsing = false;
+  /** Camera nhìn vào kệ hàng: cả kệ, hoặc lại gần món `id`. */
+  private browse(id?: string) {
+    const c = this.area instanceof Room && this.area.cabinet;
+    if (!c || this.busy || this.view.locked) return;
+    if (id && WEAR[id] && this.area instanceof HoaShop) return this.tryOn(id);
+    this.dressBack();
+    const tall = innerWidth <= 700, s = id ? c.slots.get(id) : undefined, ids = c.order;
+    this.view.stop();
+    this.hideBubble();
+    // máy tính: bảng nằm bên phải nên kệ dịch sang trái; điện thoại: bảng nằm dưới
+    this.view.focus = s ? { x: s.x + (tall ? 0 : 0.42), y: s.y, z: s.z, dist: (tall ? 1.75 : 1.65) + s.h * 0.5, yaw: 0.12, pitch: 0.1 }
+      : { x: c.x + (tall ? 0 : c.w * 0.25), y: c.h / 2 + 0.05, z: c.z + 0.3, dist: tall ? c.w * 1.95 : c.w * 1.16, yaw: 0, pitch: 0.04 };
+    if (!id) this.panels.shelf(t("shelf"), ids, (k) => this.browse(k), this.area instanceof HoaShop ? t("shelfTry") : undefined);
+    else this.panels.word(id, { label: t("nextItem"), run: () => this.browse(ids[(ids.indexOf(id) + 1) % ids.length]), back: [{ label: t("allItems"), run: () => this.browse() }] });
+    this.browsing = true;
+    document.body.classList.add("browsing");
+    this.me.body.g.visible = this.dog.body.b.visible = false; // khỏi đứng chắn trước kệ
+    this.hud();
+  }
+
+  /* ---------- thử đồ ở tiệm dì Hoa ---------- */
+
+  /** món đang mặc thử, chưa mua hoặc chưa chọn mặc */
+  private trying: string | null = null;
+  /** còn bao nhiêu vòng xoay để khoe đồ mới */
+  private twirl = 0;
+
+  /** Thay đồ rồi gắn lại những thứ cầm trên tay (giỏ, cặp, ô). */
+  private dress(outfit: string[]) {
+    this.me.wear(girlLook(outfit));
+    this.sync();
+  }
+  private dressBack() {
+    if (!this.trying) return;
+    this.trying = null;
+    this.twirl = 0;
+    this.dress(this.store.data.player.outfit);
+  }
+
+  /** Cô ấy đứng trước kệ, mặc món vừa bấm, quay mặt ra ngoài. */
+  private pose(id: string) {
+    const c = (this.area as HoaShop).cabinet!, tall = innerWidth <= 700, low = WEAR[id].kind === "feet", z = c.z + 1.9;
+    this.me.body.g.visible = this.dog.body.b.visible = true;
+    this.me.pos.set(c.x, 0, z);
+    this.me.heading = 0;
+    this.dog.place(c.x - (tall ? 0.95 : 1.15), z + 0.1);
+    this.view.trail.length = 0;
+    this.view.focus = low ? { x: c.x + (tall ? 0 : 0.5), y: tall ? 0.02 : 0.34, z, dist: tall ? 2.7 : 2, yaw: 0.3, pitch: 0.3 } : { x: c.x + (tall ? 0 : 0.8), y: tall ? 0.45 : 0.8, z, dist: tall ? 5 : 3.4, yaw: 0.12, pitch: 0.12 };
+  }
+
+  private tryOn(id: string) {
+    const p = this.store.data.player, ids = (this.area as HoaShop).cabinet!.order, { price } = WEAR[id];
+    const own = p.closet.includes(id), on = wearing(p.outfit, id), rich = p.coins >= price;
+    this.view.stop();
+    this.hideBubble();
+    this.trying = id;
+    this.dress(putOn(p.outfit, id));
+    this.pose(id);
+    this.twirl = this.still ? 0 : 1;
+    this.dog.jump();
+    const next = { label: t("nextItem"), run: () => this.browse(ids[(ids.indexOf(id) + 1) % ids.length]) }, all = { label: t("allItems"), run: () => this.browse() };
+    const wear = (outfit: string[]) => { p.outfit = outfit; this.store.save(); chime(); this.browse(id); };
+    this.panels.word(id, on ? { ...next, note: t("wearingNow"), back: [{ label: t("takeOff"), run: () => { p.outfit = takeOff(p.outfit, id); this.store.save(); this.browse(); } }, all] }
+      : own ? { label: t("wearIt"), note: t("owned"), run: () => wear(putOn(p.outfit, id)), back: [next, all] }
+      : rich ? { label: t("buyIt", { n: price }), note: t("buyHint", { n: p.coins }), run: () => void this.buyWear(id), back: [next, all] }
+      : { ...next, note: t("tooPoor", { n: price, c: p.coins }), back: [all] });
+    this.browsing = true;
+    document.body.classList.add("browsing");
+    this.hud();
+  }
+
+  /** Gọi đúng tên món đang thử thì trả xu và mặc luôn. */
+  private async buyWear(id: string) {
+    const p = this.store.data.player;
+    if (this.busy || this.view.locked || p.coins < WEAR[id].price || p.closet.includes(id)) return;
+    this.busy = true;
+    this.lock(true); // đóng bảng từ, nên phải mặc lại món đang thử
+    this.dress(putOn(p.outfit, id));
+    this.pose(id);
+    const right = await this.quiz(id, () => { this.twirl = this.still ? 0 : 1; this.dog.jump(); }, t("speakHowBuy"));
+    if (right) {
+      p.closet.push(id);
+      p.outfit = putOn(p.outfit, id);
+      this.pay(WEAR[id].price);
+      this.store.save();
+      chime();
+      this.caption("capBought", { n: WEAR[id].price });
+      await wait(1700);
+      this.caption(null);
+    }
+    this.busy = false;
+    this.lock(false);
+    this.browse(id);
+  }
+
+  /** Lần đầu bước vào tiệm: lướt qua kệ đồ, rồi tới dì Hoa đang vẫy tay và một cái đầu mèo sau quầy. */
+  private async shopIntro() {
+    const hoa = this.area.npcs[0], c = (this.area as HoaShop).cabinet!, f = this.view.focus!, cat = this.cat, tall = this.view.cam.aspect < 1;
+    const x = f.x;
+    let k = 0;
+    this.setGoal("goalStory", null);
+    await wait(500);
+    await this.animate((dt) => {
+      k = Math.min(1, k + dt / 2);
+      f.x = this.still ? c.x : x - (x - (c.x - 1.3)) * k * k * (3 - 2 * k);
+      return k >= 1;
+    });
+    hoa.place(0.1, hoa.z, 0, hoa.body.g.position.y);
+    hoa.act = "wave";
+    this.view.focus = { x: -0.35, y: 1.35, z: -2.5, dist: tall ? 4.2 : 3.7, yaw: 0.12, pitch: 0.2 };
+    await wait(900);
+    const y = 0.5;
+    cat.shoe.visible = false;
+    cat.body.g.rotation.y = 0.15;
+    cat.pos.set(-1.05, 0, -2.75);
+    cat.shown = true;
+    k = 0;
+    this.caption("capPeek");
+    await this.animate((dt) => {
+      k += dt;
+      const up = Math.min(1, k / 0.35) * Math.min(1, Math.max(0, (2.3 - k) / 0.2)); // ló lên, nhìn, rồi thụp xuống
+      cat.pos.y = y * up;
+      cat.update(k);
+      return k > 2.5;
+    });
+    cat.shown = false;
+    this.caption(null);
+    hoa.act = "";
+    hoa.body.a1.rotation.set(0, 0, 0);
+    hoa.body.hd.rotation.set(0, 0, 0);
+    this.view.focus = null;
+    this.sync();
+  }
+
+  /** Đọc lại lá thư còn để trên bàn. */
+  private async readLetter() {
+    if (this.busy || this.view.locked || !(this.area instanceof CafeBo)) return;
+    this.busy = true;
+    this.lock(true);
+    this.hideBubble();
+    this.cornerView();
+    await this.sayLine(line("c3_08"));
+    this.view.focus = null;
+    this.busy = false;
+    this.lock(false);
+  }
+
   private openWord(id: string, thing?: string) {
+    if (thing === "cabinet") return this.browse(id);
+    if (id === "letter") return void this.readLetter();
     const th = thing ? this.area.things.find((x) => x.id === thing) : undefined;
     if (!th || th.on || th.locked) return this.panels.word(id);
     if (th.id !== "fountain") return this.panels.word(id, { label: t("goName"), run: () => this.goName(th) });
@@ -2182,6 +2355,7 @@ export class Game {
     this.near = null;
     this.hideBubble();
     this.town.dress(l);
+    if (this.area instanceof Room) this.area.cabinet?.label(l);
     this.drawLangs();
     this.hud();
   }
@@ -2202,6 +2376,16 @@ export class Game {
 
   private hud() {
     if (!this.marker) return;
+    if (this.browsing && !this.panels.open) { // đóng bảng thì trả camera về sau lưng cô ấy
+      this.browsing = false;
+      document.body.classList.remove("browsing");
+      this.view.focus = null;
+      this.me.body.g.visible = this.dog.body.b.visible = true;
+      this.dressBack();
+    }
+    const cab = this.area instanceof Room ? this.area.cabinet : undefined;
+    $("shelf").hidden = !cab || this.view.locked;
+    if (cab) $("shelf").textContent = t("shelfN", { n: cab.slots.size });
     const s = this.store.data, n = this.near, locked = this.view.locked;
     const zone = this.area.zone(this.me.pos.z, this.me.pos.x), here = this.area.things.filter((x) => x.zone === zone && (x.on || !x.locked));
     $("place").textContent = t(zone);
@@ -2218,7 +2402,7 @@ export class Game {
     $("bag").innerHTML = ICON.marked;
     $("bag").append(el("span", t("khoN", { n: k })));
     const act = $("act");
-    act.textContent = t(isSpot(n) ? (n.item === "closet" ? "openCloset" : "moveIt") : !isDoor(n) ? "name" : n.to === "town" ? "leaveShop" : n.to === "cafe_bo" ? "enterCafe" : n.to === "school" ? "enterSchool" : n.to === "room" ? "enterRoom" : "enterShop");
+    act.textContent = t(isSpot(n) ? (n.item === "closet" ? "openCloset" : n.item === "cabinet" ? "viewShelf" : n.item === "letter" ? "readLetter" : "moveIt") : !isDoor(n) ? "name" : n.to === "town" ? "leaveShop" : n.to === "cafe_bo" ? "enterCafe" : n.to === "school" ? "enterSchool" : n.to === "room" ? "enterRoom" : "enterShop");
     act.hidden = locked || !!this.panels?.open || !(isDoor(n) || isSpot(n) || (isThing(n) && !n.on));
     document.body.classList.toggle("locked", locked);
     $("langs").querySelectorAll("button").forEach((b) => (b.disabled = locked));
@@ -2256,6 +2440,12 @@ export class Game {
     const p = this.me.pos;
     const script = this.script;
     if (script?.(dt)) this.script = null;
+    if (this.twirl > 0) {
+      this.twirl = Math.max(0, this.twirl - dt / 0.9);
+      const e = 1 - this.twirl;
+      this.me.heading = e * e * (3 - 2 * e) * Math.PI * 2;
+      if (!this.twirl) this.me.heading = 0;
+    }
     this.me.animate(dt, t, this.view.walk(this.me, dt) || (!!script && this.chasing));
     this.dog.update(dt, t, p, this.view.trail, this.view.cam.position);
     this.area.npcs.forEach((n) => n.update(dt, t, p));
@@ -2279,7 +2469,7 @@ export class Game {
     if (!this.busy && !this.view.locked) this.findNear();
     for (const c of [...this.checks]) if (c.test()) { this.checks.splice(this.checks.indexOf(c), 1); c.done(); }
 
-    const goal = !this.view.locked && this.target?.();
+    const goal = !this.view.locked && !this.browsing && this.target?.();
     this.marker.visible = !!goal;
     const side = goal ? this.view.hiddenSide(goal.x, goal.y, goal.z) : null;
     $("point").hidden = !side;

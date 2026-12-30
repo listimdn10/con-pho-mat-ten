@@ -7,7 +7,7 @@ export interface Thing { id: string; word: string; zone: Zone; x: number; z: num
 export type Zone = "square" | "park" | "market" | "shop_hoa" | "shop_son" | "cafe_bo" | "school" | "shop_home" | "room";
 export interface Door { door: true; to: AreaId; /** chương đầu tiên cửa này mở */ from?: number; /** hướng camera khi vừa bước ra */ yaw?: number; /** đứng cách cửa bao xa khi vừa bước ra, mặc định theo hướng đông tây */ out?: [number, number]; x: number; z: number; r: number }
 
-/** Chỗ dời hoặc lấy đồ trong phòng, chỉ có sau chương 6. `item` là mã món đồ, hoặc "closet" là tủ đồ. */
+/** Chỗ bấm nút được: dời hoặc lấy đồ trong phòng (sau chương 6), xem kệ hàng, đọc lá thư. `item` là mã món đồ, "closet" là tủ đồ, "cabinet" là kệ hàng học từ, "letter" là lá thư đọc lại được. */
 export interface Spot { spot: true; item: string; x: number; z: number; r: number }
 
 /** Một nơi đi lại được: phố, hoặc một cảnh bên trong tải khi mở cửa. */

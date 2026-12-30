@@ -557,20 +557,6 @@ export const pants = (parent: O, color: string, pos: V3) =>
     [cyl(0.014, 0.014, 0.2, 6), "#4a6272", [0, 0.42, 0]],
   ], pos);
 
-export const sneakers = (parent: O, pos: V3) =>
-  put(parent, "sneakers", [-0.14, 0.14].flatMap((x): Part[] => [
-    [rbox(0.2, 0.06, 0.44, 0.03), "#8fc3d6", [x, 0.03, 0.02]],
-    [ball(0.12), "#ffffff", [x, 0.11, 0.09], [0, 0, 0], [0.8, 0.7, 1.4]],
-    [cyl(0.09, 0.1, 0.14, 14), "#ffffff", [x, 0.16, -0.09]],
-    [box(0.12, 0.02, 0.12), "#2459b8", [x, 0.19, 0.08], [0.35, 0, 0]],
-  ]), pos);
-
-export const slippers = (parent: O, pos: V3) =>
-  put(parent, "slippers", [-0.13, 0.13].flatMap((x): Part[] => [
-    [cyl(0.11, 0.11, 0.045, 18), "#ffd98a", [x, 0.025, 0], [0, 0, 0], [0.9, 1, 1.9]],
-    [ring(0.09, 0.03, 14, Math.PI), "#f2607d", [x, 0.04, 0.06], [0, 0, 0], [1, 0.8, 1.8]],
-  ]), pos);
-
 export const oneShoe = (parent: O, pos: V3, mat?: THREE.Material) =>
   put(parent, "shoe", [
     [ball(0.13), "#e8453c", [0, 0.1, 0.08], [0, 0, 0], [0.85, 0.75, 1.35]],

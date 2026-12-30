@@ -37,7 +37,9 @@ export function shuffle<T>(xs: T[], rand = Math.random): T[] {
 export function wrongWords(id: string, l: Learn, rand = Math.random): Word[] {
   const w = word(id);
   const pool = [...WORDS.values()].filter((x) => x.vi !== w.vi && wordText(x, l) !== wordText(w, l));
-  return shuffle(pool, rand).slice(0, 2);
+  // hai từ có thể viết giống nhau ("cặp sách" và "balo" đều là "a mochila"), nên lọc trùng theo chữ và theo nghĩa
+  const mixed = shuffle(pool, rand), first = mixed[0];
+  return [first, mixed.find((x) => x.vi !== first.vi && wordText(x, l) !== wordText(first, l))!];
 }
 
 /** Hai câu sai: lấy từ `wrong` nếu có, không thì từ các câu phải nói khác, ưu tiên cùng chương. */

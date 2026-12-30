@@ -13,7 +13,7 @@ export class SonShop extends Room {
   linh: Npc;
 
   constructor(scene: THREE.Scene, still: boolean) {
-    super(scene, 5.4, 4.2, { floor: "#e6c3b4", plank: "#cfa595", wall: "#fbe6ee", panel: "#b794dc" });
+    super(scene, 5.4, 4.2, { floor: "#e6c3b4", plank: "#cfa595", wall: "#fbe6ee", panel: "#b794dc" }, 4.9);
     const r = this.fixed, D = this.D, gold = "#ffd98a", wood = "#a77bd0";
     put(r, "", [
       [cyl(1.7, 1.7, 0.03, 48), "#d9c2f0", [0, 0.012, 0.7]],
@@ -79,5 +79,6 @@ export class SonShop extends Room {
     for (const x of [-2.6, 0, 2.6]) put(r, "", [[caps(0.05, 0.1), gold, [x, 3.1, -D + 0.2]], [ball(0.13, 14, 10), "#fff3c4", [x, 2.92, -D + 0.26]]]);
     put(r, "", [[box(5.2, 0.05, 0.3), "#c9a8ea", [0, 2.1, -D + 0.17]], ...[...Array(11).keys()].map((i): Part => [i % 3 ? cyl(0.07, 0.08, 0.24, 14) : rbox(0.18, 0.2, 0.12, 0.04), ["#f2607d", "#ffe08a", "#a9dcef", "#e8453c"][i % 4], [-2.3 + i * 0.46, 2.25, -D + 0.17]])]);
     merge(r, this.tone);
+    this.stock("shop_son", "#b794dc", "#d9c2f0");
   }
 }

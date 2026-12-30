@@ -14,9 +14,10 @@ export class CafeBo extends Room {
   private goal = GREY;
   private now = GREY;
   private steam: THREE.Mesh[] = [];
+  private letter!: THREE.Group;
 
   constructor(scene: THREE.Scene, private still: boolean) {
-    super(scene, 5.8, 4.4, { floor: "#d9a878", plank: "#bd8a5c", wall: "#fff0c9", panel: "#e98a4b" });
+    super(scene, 5.8, 4.4, { floor: "#d9a878", plank: "#bd8a5c", wall: "#fff0c9", panel: "#e98a4b" }, 4.8);
     const r = this.fixed, D = this.D, soup = fadeMat(0);
     put(r, "", [
       [rbox(1.7, 0.05, 0.8, 0.03), "#4f9b8f", [0, 0.02, D - 0.45]],
@@ -82,14 +83,21 @@ export class CafeBo extends Room {
     }
     chair(CORNER[0] - 0.75, CORNER[1] + 0.95, 2.4); // ghế kéo ra, người vừa đi khỏi
     bowl(CORNER[0], CORNER[1], false);
-    put(r, "", [
+    put(r, "", [[caps(0.018, 0.26), "#c98f62", [CORNER[0] - 0.3, 0.88, CORNER[1] + 0.05], [Math.PI / 2, 0, 0.2]]]);
+    merge(r, this.tone);
+    this.stock("cafe_bo", "#e98a4b", "#f6d58a");
+
+    // lá thư để riêng một lưới mới bấm vào đọc được; quanh nó có một khối trong suốt cho ngón tay dễ trúng
+    const letter = grp(this.root, CORNER[0], 0, CORNER[1]);
+    put(letter, "letter", [
       // phong bì hồng, một góc kẹp dưới tô; để trắng thì lẫn vào mặt bàn
       [rbox(0.5, 0.024, 0.34, 0.01), "#f2929c", [0.17, 0.868, 0.24], [0, 0.35, 0]],
       ...[-1, 1].map((k): Part => [box(0.27, 0.006, 0.014), "#c9566a", [0.17 + k * 0.105, 0.884, 0.205 - k * 0.04], [0, 0.35 - k * 0.55, 0]]),
       [ball(0.045, 14, 10), "#d8343f", [0.18, 0.886, 0.27], [0, 0, 0], [1, 0.4, 1]],
-      [caps(0.018, 0.26), "#c98f62", [-0.3, 0.88, 0.05], [Math.PI / 2, 0, 0.2]],
-    ], [CORNER[0], 0, CORNER[1]]);
-    merge(r, this.tone);
+    ], [0, 0, 0], 2, this.tone);
+    put(letter, "letter", [[box(1.1, 0.3, 1.1), "#ffffff", [0, 1, 0]]], [0, 0, 0], 0, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }));
+    this.letter = letter;
+    letter.visible = false;
 
     // nồi súp lớn: nồi thuộc về quán, phần súp bên trong mới cần gọi tên
     const pot = grp(this.root, ...POT);
@@ -119,6 +127,10 @@ export class CafeBo extends Room {
     super.color(id, instant);
     if (id !== "soup") return;
     this.goal = 1;
+    if (!this.letter.visible) { // món súp có tên rồi thì mới thấy lá thư kẹp dưới tô, và từ đó lúc nào cũng đọc lại được
+      this.letter.visible = true;
+      this.spots.push({ spot: true, item: "letter", x: CORNER[0], z: CORNER[1], r: 0.75 });
+    }
     if (instant) { this.now = 1; this.tint(); }
     for (const n of this.npcs) if (n.seated) { n.happy = true; n.idle = "idle_guest_ok"; }
   }

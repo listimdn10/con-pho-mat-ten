@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, type Part, type V3 } from "../world/kit";
 import { bowParts } from "../world/props";
+import { GOWNS, PANTS, feet } from "./clothes";
 
 export interface PersonLook {
   w: string;
@@ -28,6 +29,10 @@ export interface PersonLook {
   topWord?: string;
   /** độ rộng của áo: 1 là vừa */
   fit?: number;
+  /** mã từ của váy liền, quần và giày mua ở tiệm dì Hoa */
+  dress?: string;
+  bottom?: string;
+  feet?: string;
 }
 export interface Person {
   g: THREE.Group;
@@ -65,8 +70,9 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
     a = { g, b, hd } as Person;
   const h = o.hair,
     h2 = mix(h, "#ffffff", 0.14);
-  const fit = o.fit ?? 1;
-  put(b, o.topWord ?? o.w, [
+  const gown = o.dress ? GOWNS[o.dress]?.() : undefined, trousers = !gown && o.bottom ? PANTS[o.bottom] : undefined;
+  const fit = gown ? 1 : o.fit ?? 1, top = gown?.bare ? SK : gown?.color ?? o.top;
+  put(b, gown ? o.dress! : o.topWord ?? o.w, [
     [
       lathe(
         [
@@ -79,14 +85,16 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
         ],
         22,
       ),
-      o.top,
+      top,
       [0, 0.8 * (1 - (fit + 1) / 2), 0],
       [0, 0, 0],
       [fit, (fit + 1) / 2, fit],
     ],
-    ...(o.collar ? [[ring(0.14, 0.035, 20), o.collar, [0, 0.75, 0], [1.5708, 0, 0]] as Part] : []),
+    ...(o.collar && !gown ? [[ring(0.14, 0.035, 20), o.collar, [0, 0.75, 0], [1.5708, 0, 0]] as Part] : []),
+    ...(gown?.parts ?? []),
   ]);
-  if (o.skirt)
+  if (trousers) put(b, o.bottom!, trousers.hip.map(([g, c, t, r]) => [g, c, t && [t[0], t[1], t[2] * Math.max(1, fit)], r, [Math.max(1, fit), 1, Math.max(1, fit)]]));
+  else if (o.skirt && !gown)
     put(b, "skirt", [
       [
         lathe(
@@ -149,14 +157,15 @@ export function person(root: THREE.Object3D, o: PersonLook): Person {
       const l = grp(b, s * 0.11, 0.33, 0);
       put(l, o.w, [
         [caps(0.07, 0.14), o.pants || SK, [0, -0.1, 0]],
-        [ball(0.1), o.shoe, [0, -0.27, 0.035], [0, 0, 0], [0.9, 0.62, 1.35]],
+        ...(trousers?.leg ?? []),
+        ...(o.feet ? feet(o.feet, SK) : [[ball(0.1), o.shoe, [0, -0.27, 0.035], [0, 0, 0], [0.9, 0.62, 1.35]] as Part]),
       ]);
       return l;
     },
     arm = (s: number) => {
       const l = grp(b, s * 0.17, 0.69, 0);
       put(l, o.w, [
-        [caps(0.058, 0.2), o.top, [s * 0.035, -0.1 * fit, 0], [0, 0, s * 0.24], [fit, fit, fit]],
+        [caps(0.058, 0.2), top, [s * 0.035, -0.1 * fit, 0], [0, 0, s * 0.24], [fit, fit, fit]],
         [ball(0.064), SK, [s * 0.082, -0.26, 0]],
       ]);
       return l;

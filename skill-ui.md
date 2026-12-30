@@ -175,6 +175,8 @@ Trang trí theo tiếng đang học, không đổi bản đồ:
 
 Bảng hiệu tiệm cũng theo tiếng đang học.
 
+Kệ hàng học từ đặt sát tường bắc của góc nới thêm bên phải (tiệm dì Hoa: ngay cạnh quầy, vào cửa là thấy), cùng màu với tiệm. Dưới mỗi món có nhãn bằng tiếng đang học. Đang xem kệ thì ẩn nhân vật và cún, camera nhìn thẳng vào kệ hoặc lại gần món đang chọn; trên điện thoại ẩn thêm khung nhiệm vụ. Riêng món thử được ở tiệm dì Hoa thì cô ấy và cún hiện ra trước kệ; nút vàng là "Gọi tên và mua", lời nhắn số xu nằm dưới nút để điện thoại luôn thấy nút.
+
 ### Màu xám và màu thật
 
 Món chưa gọi tên hiện màu xám ấm. Gọi đúng thì chuyển dần về màu gốc trong 0,7 giây. Riêng đài phun nước, nước cũng đổi từ xám sang xanh.

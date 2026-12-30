@@ -47,7 +47,7 @@ export class Panels {
 
   /* ---------- bảng từ ---------- */
 
-  word(id: string, go2?: { label: string; hint?: string; run: () => void }) {
+  word(id: string, go2?: { label: string; hint?: string; note?: string; run: () => void; back?: { label: string; run: () => void }[] }) {
     if (!WORDS.has(id)) return;
     const w = word(id), l = this.store.lang, m = meaningLang(l), main = el("div", "", "main"), text = el("div"), acts = el("div", "", "acts");
     text.append(wordHead(w, l));
@@ -73,9 +73,23 @@ export class Panels {
     const go = el("div", "", "go"), first = el("div", "", "go");
     if (go2?.hint) first.append(el("p", go2.hint, "hint"));
     if (go2) first.append(button(go2.label, go2.run, "big"));
+    if (go2?.note) first.append(el("p", go2.note, "hint")); // dưới nút chính, để điện thoại luôn thấy nút
+    for (const b of go2?.back ?? []) first.append(button(b.label, b.run));
     go.append(soundButton(exampleText(w, l), l, t("example")), soundButton(wordText(w, l), l, t("slow"), 0.7));
     this.show("word", header(t("noun"), this.close), main, el("p", wordText(w, m), "mean", m), ...(go2 ? [first] : []), sent, el("small", exampleText(w, m), "", m), go, full);
     void say(wordText(w, l), l);
+  }
+
+  /** Danh sách mọi món trên kệ hàng. */
+  shelf(title: string, ids: string[], pick: (id: string) => void, hint = t("shelfHint")) {
+    const l = this.store.lang, m = meaningLang(l), kids: HTMLElement[] = [header(title, this.close), el("p", hint, "how")];
+    for (const id of ids) {
+      const w = word(id), row = el("div", "", "it"), b = button("", () => pick(id), "pickw");
+      b.append(el("b", wordText(w, l), "", l), el("small", `${wordRead(w, l)} · ${wordText(w, m)}`));
+      row.append(b, soundButton(wordText(w, l), l));
+      kids.push(row);
+    }
+    this.show("word", ...kids);
   }
 
   private saveButton(k: string, l: Learn, full: HTMLElement) {

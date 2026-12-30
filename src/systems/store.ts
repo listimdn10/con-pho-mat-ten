@@ -13,7 +13,7 @@ export interface LearnState {
 }
 export interface Save {
   version: 1;
-  player: { name: string; outfit: string[]; coins: number };
+  player: { name: string; outfit: string[]; coins: number; /** quần áo đã mua ở tiệm dì Hoa, theo mã từ */ closet: string[] };
   dogName: string | null;
   ui: Lang;
   learning: Learn | null;
@@ -30,7 +30,7 @@ const emptyLearn = (): LearnState => ({ words: {}, kho: { items: [], done: [] } 
 
 export const fresh = (): Save => ({
   version: 1,
-  player: { name: "", outfit: ["shirt_cream", "skirt_pink"], coins: 40 },
+  player: { name: "", outfit: ["shirt_cream", "skirt_pink"], coins: 40, closet: [] },
   dogName: null,
   ui: "vi",
   learning: null,
@@ -56,6 +56,7 @@ export function parse(text: string, knownWord: (id: string) => boolean): Save {
     name: typeof o.player.name === "string" ? o.player.name.slice(0, 20) : "",
     outfit: strings(o.player.outfit),
     coins: int(o.player.coins, 0, 1e6, 0),
+    closet: strings(o.player.closet).filter(knownWord),
   };
   s.dogName = typeof o.dogName === "string" ? o.dogName.slice(0, 20) : null;
   s.ui = o.ui === "pt" || o.ui === "zh" ? o.ui : "vi";

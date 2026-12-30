@@ -16,6 +16,8 @@ export interface AskOptions {
   /** mọi cách nói được chấp nhận khi dùng mic */
   wants: string[];
   question: string;
+  /** lời dặn thay cho "Nói đúng là có màu lại" */
+  how?: string;
   silly: (chosen: Choice) => string;
   /** bỏ qua bước nghe và nhớ nếu đã biết */
   known: boolean;
@@ -48,7 +50,7 @@ export function ask(o: AskOptions): Promise<number | null> {
       const speaking = micReady(o.store), go = button(t(speaking ? "pickInstead" : "readyName"), choose, speaking ? "pick" : "pick big");
       const mic = speaking ? micButton({ store: o.store, learn: l, wants: o.wants, status, good: heardRight, bad: () => void say(o.model.text, l, 0.7) }) : null;
       mic?.classList.add("big");
-      if (mic) status.textContent = t("speakHow");
+      if (mic) status.textContent = o.how ?? t("speakHow");
       else if (!canListen) status.textContent = t("micNone");
       box.replaceChildren(header(t(speaking ? "hearSay" : "hearFirst"), o.canClose ? () => finish(null) : undefined), p,
         ...(o.model.read ? [el("small", o.model.read)] : []), el("p", o.meaning.text, "mean", o.meaning.lang), row, status, ...(mic ? [mic] : []), go, msg());

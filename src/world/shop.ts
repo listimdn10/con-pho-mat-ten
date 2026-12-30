@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { LOOKS, Npc } from "../actors/cast";
-import { ball, box, cyl, fadeMat, grp, merge, put, rbox, ring, type Part } from "./kit";
+import { ball, box, cyl, fadeMat, grp, lathe, merge, put, rbox, ring, type Part } from "./kit";
+import { GOWNS } from "../actors/clothes";
 import * as P from "./props";
 import { Room } from "./room";
 
@@ -10,7 +11,7 @@ export class HoaShop extends Room {
   private pawsMesh: THREE.Mesh;
 
   constructor(scene: THREE.Scene, still: boolean) {
-    super(scene, 5.4, 4.2, { floor: "#e2b98f", plank: "#c99c70", wall: "#fbe3d0", panel: "#7fb9ac" });
+    super(scene, 5.4, 4.2, { floor: "#e2b98f", plank: "#c99c70", wall: "#fbe3d0", panel: "#7fb9ac" }, 3.2);
     const r = this.fixed, D = this.D;
     put(r, "", [
       [cyl(1.7, 1.7, 0.03, 48), "#f6b8a8", [0, 0.012, 0.9]],
@@ -26,7 +27,9 @@ export class HoaShop extends Room {
       [box(0.36, 0.14, 0.02), "#fff6e8", [1.2, 1.26, -1.91]],
     ]);
     for (const x of [-1.4, -0.7, 0, 0.7, 1.4]) this.solids.push([x, -2.1, 0.5]);
-    this.npcs = [new Npc(this.root, LOOKS.hoa, "hoa", 0, -3, 0, 1.9, "idle_hoa", still, 1.1)];
+    this.npcs = [new Npc(this.root, LOOKS.hoa, "hoa", 0, -3, 0, 2.25, "idle_hoa", still, 1.1)];
+    this.npcs[0].body.g.position.y = 0.36; // đứng trên bục sau quầy, kẻo chỉ thấy mỗi đỉnh đầu
+    put(r, "", [[rbox(3.4, 0.36, 0.8, 0.04), "#c98f62", [0, 0.18, -3]]]);
 
     // giá treo áo quần bên trái
     const rack: Part[] = [[cyl(0.035, 0.035, 3.6, 10), "#4a6272", [0, 1.75, 0], [Math.PI / 2, 0, 0]]];
@@ -53,31 +56,51 @@ export class HoaShop extends Room {
       [cyl(0.36, 0.36, 0.04, 24), "#ffd257", [0, 1.32, 0]],
       [ball(0.21), "#ffd257", [0, 1.36, 0], [0, 0, 0], [1, 0.85, 1]],
       [ring(0.21, 0.03), "#e84f6e", [0, 1.38, 0], [Math.PI / 2, 0, 0]],
-    ], [2.9, 0, -3.3]);
-    this.solids.push([2.9, -3.3, 0.35]);
+    ], [2.32, 0, -3.5]);
+    this.solids.push([2.32, -3.5, 0.3]);
 
-    // kệ giày bên phải: chiếc giày còn lại nằm ở ngăn giữa, một mình
-    const shelf: Part[] = [[rbox(0.1, 1.9, 3.4, 0.04), "#c98f62", [0.32, 0.95, 0]]];
-    for (const y of [0.12, 0.72, 1.32]) shelf.push([rbox(0.7, 0.07, 3.4, 0.03), "#dda87a", [0, y, 0]]);
-    for (const z of [-1.7, 1.7]) shelf.push([rbox(0.7, 1.9, 0.08, 0.03), "#c98f62", [0, 0.95, z]]);
-    put(r, "", shelf, [4.8, 0, -0.4]);
-    const on = (y: number, z: number) => { const g = grp(r, 4.7, y, z); g.rotation.y = -Math.PI / 2; return g; };
-    P.sneakers(on(1.36, -1.4), [0, 0, 0]);
-    P.slippers(on(1.36, 0.4), [0, 0, 0]);
-    P.slippers(on(0.16, -1.2), [0, 0, 0]);
-    P.sneakers(on(0.16, 0.5), [0, 0, 0]);
-    this.solids.push([4.8, -1.7, 0.6], [4.8, -0.9, 0.6], [4.8, -0.1, 0.6], [4.8, 0.8, 0.6]);
+    // bục nhỏ cạnh thảm: chiếc giày còn lại nằm một mình
+    put(r, "", [
+      [cyl(0.34, 0.4, 0.62, 28), "#c98f62", [0, 0.31, 0]],
+      [cyl(0.44, 0.44, 0.07, 32), "#fff1df", [0, 0.655, 0]],
+    ], [2.5, 0, 0.1]);
+    this.solids.push([2.5, 0.1, 0.6]);
+    // dây đèn và cờ nhỏ dọc tường sau
+    const deco: Part[] = [];
+    for (const [x0, x1] of [[-5.3, -1.7], [-1.7, 1.9], [1.9, 5.3], [5.3, 8.5]]) for (let i = 0; i <= 9; i++) {
+      const k = i / 9, x = x0 + (x1 - x0) * k, y = 3.3 - Math.sin(k * Math.PI) * 0.36;
+      deco.push(i % 2 ? [new THREE.ConeGeometry(0.11, 0.2, 3), ["#f2607d", "#ffd257", "#4fa79a", "#8fb4ea"][(i >> 1) % 4], [x, y - 0.1, -D + 0.08], [Math.PI, Math.PI / 6, 0], [1, 1, 0.3]] : [ball(0.06, 12, 8), "#fff3c4", [x, y - 0.03, -D + 0.1]]);
+    }
+    put(r, "", deco, [0, 0, 0], 0);
     merge(r, this.tone);
+    this.stock("shop_hoa", "#7fb9ac", "#f6b8a8", 5.2, 5.65);
+    this.dummy("floral_dress", -2.9, -0.7, 0.45);
+    this.dummy("dress", 3.8, 1.9, -0.6);
 
-    const shoeMat = fadeMat(0), g = grp(this.root, 4.62, 0.76, -0.4);
-    g.rotation.y = -Math.PI / 2;
+    const shoeMat = fadeMat(0), g = grp(this.root, 2.5, 0.69, 0.1);
+    g.rotation.y = -0.6;
     const m = P.oneShoe(g, [0, 0, 0], shoeMat);
     m.scale.setScalar(1.35);
     m.userData.thing = "shoe_left";
-    this.things = [{ id: "shoe_left", word: "shoe", zone: "shop_hoa", x: 4.62, z: -0.4, r: 0.75, h: 1.5, mats: [shoeMat], on: false, t: 0 }];
+    this.things = [{ id: "shoe_left", word: "shoe", zone: "shop_hoa", x: 2.5, z: 0.1, r: 0.75, h: 1.5, mats: [shoeMat], on: false, t: 0 }];
 
-    this.pawsMesh = P.paws(this.root, [[3.9, -0.3], [2.6, 0.9], [1, 2.3], [0.1, D - 0.5]]);
+    this.pawsMesh = P.paws(this.root, [[1.9, 0.5], [1.5, 1.5], [0.7, 2.6], [0.1, D - 0.5]]);
     this.pawsMesh.visible = false;
+  }
+
+  /** Ma-nơ-canh mặc váy; bấm vào thì thử được như trên kệ. */
+  private dummy(id: string, x: number, z: number, ry: number) {
+    const wood = "#e9c9a4", { color, bare, parts } = GOWNS[id]();
+    const m = put(this.root, id, [
+      [cyl(0.3, 0.34, 0.06, 26), "#a9714b", [0, 0.03, 0]], [cyl(0.03, 0.03, 0.5, 10), "#a9714b", [0, 0.3, 0]],
+      ...([
+        [lathe([[0.02, 0.3], [0.24, 0.3], [0.25, 0.36], [0.19, 0.6], [0.15, 0.76], [0.02, 0.8]], 22), bare ? wood : color],
+        [cyl(0.055, 0.07, 0.14, 14), wood, [0, 0.84, 0]], [ball(0.075), "#a9714b", [0, 0.94, 0]], ...parts,
+      ] as Part[]).map(([g, c, t = [0, 0, 0], q, s = 1]): Part => [g, c, [t[0] * 1.35, t[1] * 1.35 + 0.1, t[2] * 1.35], q, typeof s === "number" ? s * 1.35 : [s[0] * 1.35, s[1] * 1.35, s[2] * 1.35]]),
+    ], [x, 0, z], 3, this.tone);
+    m.rotation.y = ry;
+    m.userData.thing = "cabinet";
+    this.solids.push([x, z, 0.4]);
   }
 
   paws(on: boolean) { this.pawsMesh.visible = on; }

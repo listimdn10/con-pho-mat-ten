@@ -242,7 +242,7 @@ Khóa `localStorage`: `conpho.save`.
 ```json
 {
   "version": 1,
-  "player": { "name": "", "outfit": ["shirt_cream", "skirt_pink"], "coins": 40 },
+  "player": { "name": "", "outfit": ["shirt_cream", "skirt_pink"], "coins": 40, "closet": [] },
   "dogName": null,
   "ui": "vi",
   "learning": "pt",
@@ -289,6 +289,10 @@ Khóa `localStorage`: `conpho.save`.
 - Mua hàng bằng hội thoại: chọn món → hỏi giá → trả giá hoặc trả đủ → nhận đồ.
 - Quần áo mặc ngay lên nhân vật. Đồ gia dụng vào **tủ đồ**, rồi đặt vào phòng.
 - Phòng: kéo thả theo ô 0,5 m, xoay từng 90°, cất lại được.
+- **Kệ hàng học từ:** quán chú Bo, tiệm đồ gia dụng, tiệm son và tiệm dì Hoa có một kệ lớn 16–21 món. Bấm vào món thì mở bảng từ (nghe, lưu, câu ví dụ, "Món tiếp theo"); không cần gọi tên, không tính vào số món có màu. Mở được từ xa bằng nút "Kệ hàng". Thêm món: thêm từ vào `words.json`, mô hình vào `goods.ts`, mã vào `STOCK` trong `cabinet.ts`.
+- **Thử đồ ở tiệm dì Hoa:** bấm váy, quần hay giày trên kệ (13 món trong `WEAR`, `src/actors/clothes.ts`) thì cô ấy mặc ngay, xoay một vòng, cún nhảy. Muốn giữ thì gọi đúng tên rồi trả 5–25 xu. Món đã mua lưu ở `player.closet`, món đang mặc lưu trong `outfit` dạng `wear_<mã từ>`; váy và quần thay nhau, giày riêng. Đóng bảng khi chưa mua thì mặc lại đồ cũ. "Đồ ngủ gợi cảm" chỉ để học từ, không thử được. Cảnh thử áo của chương 2 tạm bỏ váy ra để thấy áo.
+- **Cảnh chào tiệm dì Hoa:** lần đầu vào tiệm ở chương 2, camera lướt qua kệ, dì Hoa vẫy tay, mèo Đậu ló đầu sau quầy rồi thụp xuống (khoảng 7 giây, một lần mỗi lần mở trang).
+- Lá thư ở quán chú Bo hiện ra khi món súp có tên, từ đó lúc nào cũng đọc lại được.
 - Mỗi khu bên trong là một cảnh riêng, tải khi mở cửa. Rời khu thì giải phóng bộ nhớ.
 
 ## 10. Đưa lên GitHub Pages
