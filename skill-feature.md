@@ -90,9 +90,11 @@ tests/                      npm test
 
 ### Giải thích câu thoại
 
-- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng: nghĩa từng từ, câu ghép thế nào, các điểm ngữ pháp kèm ví dụ.
+- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng. Phần đầu là cách dùng thật: sắc thái, giáo trình thường dạy gì, ngoài đời hay nói gì, các cách nói khác kèm sắc thái, ví dụ trong câu dài hơn (có nút nghe). Phần sau là ngữ pháp: nghĩa từng từ, câu ghép thế nào, các điểm ngữ pháp kèm ví dụ.
 - Lời giải thích viết bằng tiếng Việt nên nút chỉ hiện khi giao diện là tiếng Việt. Lúc đang phải chọn đáp án thì không có nút, kẻo lộ câu đúng.
-- Nội dung ở `src/data/grammar.json`, chỉ tải khi bấm lần đầu. Mỗi câu có bản `br`, `zh`, và `pt` nếu khác bản Brazil. Sửa hay thêm câu thoại thì phải sửa cả ở đây, `tests/grammar.test.ts` sẽ báo nếu lệch.
+- Cách dùng thật ở `src/data/usage.json`, câu nào cũng đủ ba bản `br`, `pt`, `zh`, vì mỗi nước nói mỗi khác.
+- Nguồn đối chiếu và những chỗ chưa có nguồn ở `nguon-giai-thich.md`. Không viết "nhất", "ai cũng", "không ai" khi chưa có nguồn.
+- Ngữ pháp ở `src/data/grammar.json`. Cả hai tệp chỉ tải khi bấm lần đầu. Mỗi câu có bản `br`, `zh`, và `pt` nếu khác bản Brazil. Sửa hay thêm câu thoại thì phải sửa cả ở đây, `tests/grammar.test.ts` sẽ báo nếu lệch.
 
 ### Kho từ
 

@@ -3,16 +3,16 @@
   "art": {"t": "Mạo từ o / a, um / uma", "x": "Danh từ tiếng Bồ nào cũng có giống đực hoặc cái. \"o, os\" và \"um\" đi với giống đực, \"a, as\" và \"uma\" đi với giống cái. \"o / a\" chỉ thứ đã biết rõ, \"um / uma\" là \"một\" hoặc thứ mới nhắc lần đầu.", "e": [["o nome", "cái tên"], ["a cor", "màu sắc"], ["um lápis", "một cây bút chì"]]},
   "agree": {"t": "Tính từ theo giống và số của danh từ", "x": "Tính từ thường đứng sau danh từ và đổi đuôi theo nó: -o cho giống đực, -a cho giống cái, thêm -s khi số nhiều. Tính từ tận cùng bằng -e thì đực cái như nhau.", "e": [["o gato pequeno", "con mèo nhỏ"], ["a loja pequena", "cửa hàng nhỏ"], ["as lojas pequenas", "những cửa hàng nhỏ"]]},
   "imp_voce": {"t": "Ra lệnh, khuyên nhủ với \"você\"", "x": "Lấy động từ rồi đổi đuôi: -ar thành -e, còn -er và -ir thành -a. Vài từ hay gặp có dạng riêng: dizer → diga, dar → dê, ir → vá. Dạng này đúng chuẩn và hơi lịch sự.", "e": [["Experimente!", "Thử đi! (experimentar)"], ["Coma!", "Ăn đi! (comer)"], ["Leve!", "Cầm theo đi! (levar)"]]},
-  "imp_casual": {"t": "Ra lệnh kiểu thân mật ở Brazil", "x": "Khi nói chuyện hằng ngày, người Brazil hay dùng dạng ngắn vốn của \"tu\", dù vẫn gọi nhau là \"você\". Dạng này giống hệt thì hiện tại của \"ele\": espera, volta. Từ \"vir\" có dạng riêng là \"vem\".", "e": [["Espera!", "Đợi đã!"], ["Volta!", "Quay lại!"], ["Vem!", "Lại đây!"]]},
-  "imp_tu": {"t": "Ra lệnh, khuyên nhủ với \"tu\"", "x": "Với người thân, dạng ra lệnh giống hệt thì hiện tại của \"ele / ela\": ele leva → Leva! Vài từ có dạng riêng: dizer → diz, ir → vai, vir → vem, dar → dá.", "e": [["Leva isto!", "Cầm cái này đi!"], ["Come!", "Ăn đi!"], ["Vai!", "Đi đi!"]]},
+  "imp_casual": {"t": "Ra lệnh kiểu thân mật ở Brazil", "x": "Khi nói chuyện hằng ngày, người Brazil hay dùng dạng ngắn vốn của \"tu\", dù vẫn gọi nhau là \"você\". Dạng này giống hệt thì hiện tại của \"ele\": espera, volta. Từ \"vir\" cũng vậy: ele vem → vem! Ở miền Đông Bắc, dạng kiểu \"espere, venha\" vẫn rất hay nghe khi nói.", "e": [["Espera!", "Đợi đã!"], ["Volta!", "Quay lại!"], ["Vem!", "Lại đây!"]]},
+  "imp_tu": {"t": "Ra lệnh, khuyên nhủ với \"tu\"", "x": "Với người thân, dạng ra lệnh giống hệt thì hiện tại của \"ele / ela\": ele leva → Leva! Các động từ hay gặp cũng theo mẫu này: dizer → diz, ir → vai, vir → vem, dar → dá. Riêng \"ser\" có dạng khác hẳn: sê.", "e": [["Leva isto!", "Cầm cái này đi!"], ["Come!", "Ăn đi!"], ["Vai!", "Đi đi!"]]},
   "neg_imp": {"t": "Bảo ai đừng làm gì", "x": "Đặt \"não\" trước động từ, và động từ đổi đuôi như dạng giả định: -ar thành -e, -er và -ir thành -a. Với \"tu\" thì thêm -s ở cuối.", "e": [["Não tenha medo!", "Đừng sợ! (você)"], ["Não tenhas medo!", "Đừng sợ! (tu)"]]},
-  "fut": {"t": "Thì tương lai đuôi -á", "x": "Giữ nguyên động từ gốc rồi thêm đuôi: -ei (tôi), -á (nó, bạn), -emos (chúng ta), -ão (họ). Nghe trang trọng, hợp với thư từ. Nói hằng ngày thì dùng \"vai + động từ\".", "e": [["voltar → voltará", "sẽ quay về"], ["vai voltar", "sẽ quay về (thân mật hơn)"]]},
-  "ir_inf": {"t": "Sắp làm gì: ir + động từ gốc", "x": "Chia \"ir\" theo người: vou (tôi), vai (nó, bạn), vamos (chúng ta), vão (họ). Động từ sau giữ nguyên dạng gốc. Đây là cách nói tương lai thông dụng nhất.", "e": [["Vou comprar pão.", "Tôi sẽ mua bánh mì."], ["Ela vai cantar.", "Cô ấy sẽ hát."]]},
+  "fut": {"t": "Thì tương lai đuôi -á", "x": "Giữ nguyên động từ gốc rồi thêm đuôi: -ei (tôi), -ás (tu), -á (nó, bạn), -emos (chúng ta), -ão (họ). Chỉ ba động từ rút gọn phần gốc: dizer → dirá, fazer → fará, trazer → trará. Nghe trang trọng, hợp với thư từ. Nói hằng ngày thì dùng \"vai + động từ\".", "e": [["voltar → voltará", "sẽ quay về"], ["vai voltar", "sẽ quay về (thân mật hơn)"]]},
+  "ir_inf": {"t": "Sắp làm gì: ir + động từ gốc", "x": "Chia \"ir\" theo người: vou (tôi), vai (nó, bạn), vamos (chúng ta), vão (họ). Động từ sau giữ nguyên dạng gốc. Đây là cách nói tương lai rất thông dụng.", "e": [["Vou comprar pão.", "Tôi sẽ mua bánh mì."], ["Ela vai cantar.", "Cô ấy sẽ hát."]]},
   "vamos": {"t": "Rủ nhau với \"vamos\"", "x": "\"Vamos\" là \"chúng ta đi\" hoặc \"mình cùng... nhé\". Theo sau là nơi đến hoặc một động từ gốc.", "e": [["Vamos para casa.", "Mình về nhà thôi."], ["Vamos comer!", "Mình ăn thôi!"]]},
   "ser": {"t": "Động từ \"ser\": là, thì", "x": "Dùng \"ser\" cho điều thuộc về bản chất: tên gọi, tính cách, hình dáng, giờ giấc, giá tiền. Cách chia: sou (tôi), és (tu), é (nó, bạn), somos (chúng ta), são (họ, số nhiều).", "e": [["Eu sou a Ana.", "Mình là Ana."], ["São duas horas.", "Hai giờ rồi."]]},
   "estar": {"t": "Động từ \"estar\": đang trong tình trạng", "x": "Dùng \"estar\" cho tình trạng lúc này, có thể thay đổi: cảm xúc, nhiệt độ, chỗ đang đứng. Cách chia: estou, estás (tu), está, estamos, estão. Khác với \"ser\" là nói về bản chất.", "e": [["Estou cansada.", "Mình đang mệt."], ["A sopa está quente.", "Súp đang nóng."]]},
-  "estar_com": {"t": "estar com + danh từ", "x": "Tiếng Bồ không nói \"tôi đói\" bằng tính từ mà nói \"đang ở cùng cơn đói\". Nhiều cảm giác khác cũng nói như vậy.", "e": [["Estou com fome.", "Tôi đói."], ["Estou com sono.", "Tôi buồn ngủ."], ["Estou com frio.", "Tôi lạnh."]]},
-  "prog_br": {"t": "Đang làm gì, kiểu Brazil", "x": "estar + động từ đuôi -ndo: -ar thành -ando, -er thành -endo, -ir thành -indo. Ở Bồ Đào Nha người ta nói \"estar a + động từ gốc\".", "e": [["Estou comendo.", "Mình đang ăn."], ["Está chovendo.", "Trời đang mưa."]]},
+  "estar_com": {"t": "estar com + danh từ", "x": "Tiếng Bồ thường không nói \"tôi đói\" bằng tính từ mà nói \"đang ở cùng cơn đói\". Nhiều cảm giác khác cũng nói như vậy. Ở Bồ Đào Nha còn rất hay nói với \"ter\": \"Tenho fome\".", "e": [["Estou com fome.", "Tôi đói."], ["Estou com sono.", "Tôi buồn ngủ."], ["Estou com frio.", "Tôi lạnh."]]},
+  "prog_br": {"t": "Đang làm gì, kiểu Brazil", "x": "estar + động từ đuôi -ndo: -ar thành -ando, -er thành -endo, -ir thành -indo. Ở Bồ Đào Nha người ta thường nói \"estar a + động từ gốc\".", "e": [["Estou comendo.", "Mình đang ăn."], ["Está chovendo.", "Trời đang mưa."]]},
   "prog_pt": {"t": "Đang làm gì, kiểu Bồ Đào Nha", "x": "estar + a + động từ giữ nguyên dạng gốc. Ở Brazil người ta dùng đuôi -ndo: \"está chovendo\".", "e": [["Estou a comer.", "Mình đang ăn."], ["Está a chover.", "Trời đang mưa."]]},
   "clit_br": {"t": "\"me\" đứng trước động từ", "x": "Khi nói, người Brazil đặt đại từ nhỏ (me, te, se) trước động từ. Người Bồ Đào Nha thì thường đặt sau, nối bằng gạch ngang.", "e": [["Me ajuda!", "Giúp mình với!"], ["Ela me viu.", "Cô ấy thấy mình."]]},
   "clit_pt": {"t": "Đại từ nhỏ đứng sau, có gạch nối", "x": "Ở Bồ Đào Nha, trong câu thường, \"me, te, lhe, se\" đứng sau động từ và nối bằng gạch ngang. \"lhe\" là \"cho nó, cho anh ấy, cho cô ấy\".", "e": [["Ajuda-me!", "Giúp mình với!"], ["Dou-lhe água.", "Tôi cho nó nước."], ["Chamo-me Ana.", "Mình tên là Ana."]]},
@@ -20,33 +20,33 @@
   "lo": {"t": "procurar + o = procurá-lo", "x": "\"o\" hoặc \"a\" có nghĩa là \"nó\". Khi đứng sau động từ gốc, chữ -r cuối rụng đi và \"o\" thành \"-lo\", \"a\" thành \"-la\". Động từ -ar và -er thì thêm dấu để giữ trọng âm.", "e": [["comprar + a → comprá-la", "mua nó"], ["comer + o → comê-lo", "ăn nó"]]},
   "contr": {"t": "Giới từ dính vào mạo từ", "x": "Giới từ và mạo từ đi liền thì gộp lại, không viết rời: de + o = do, de + a = da, em + o = no, em + a = na, a + o = ao, a + a = à.", "e": [["a porta da loja", "cửa của tiệm"], ["no quarto", "trong phòng"], ["Vou ao mercado.", "Tôi đi chợ."]]},
   "dele": {"t": "dele, dela: của nó", "x": "\"dele\" là de + ele, đứng sau danh từ: \"của anh ấy, của nó\". Chủ là giống cái thì dùng \"dela\". Cách này rõ nghĩa hơn \"seu\".", "e": [["a casa dele", "nhà của anh ấy"], ["o gato dela", "con mèo của cô ấy"]]},
-  "poss": {"t": "meu, seu, teu: của ai", "x": "Từ chỉ sở hữu đổi theo món đồ, không theo người chủ: meu cachorro nhưng minha casa. \"seu / sua\" đi với você, \"teu / tua\" đi với tu. Ở Bồ Đào Nha luôn có mạo từ phía trước, Brazil có thể bỏ.", "e": [["o meu livro", "sách của tôi"], ["a minha mesa", "bàn của tôi"], ["o teu nome", "tên của bạn"]]},
+  "poss": {"t": "meu, seu, teu: của ai", "x": "Từ chỉ sở hữu đổi theo món đồ, không theo người chủ: meu cachorro nhưng minha casa. \"seu / sua\" đi với você, \"teu / tua\" đi với tu. Ở Bồ Đào Nha thường có mạo từ phía trước (trừ khi gọi ai đó, hoặc sau \"ser\": \"é meu\"), Brazil có thể bỏ.", "e": [["o meu livro", "sách của tôi"], ["a minha mesa", "bàn của tôi"], ["o teu nome", "tên của bạn"]]},
   "voce": {"t": "\"você\" và cách chia động từ", "x": "\"você\" là \"bạn\", nhưng động từ chia như \"ele / ela\". Ở Brazil đây là cách gọi bình thường, thân mà không suồng sã. Nói với nhiều người thì dùng \"vocês\".", "e": [["Você quer água?", "Bạn muốn uống nước không?"], ["Vocês viram?", "Mọi người thấy chưa?"]]},
   "tu": {"t": "\"tu\" và động từ đuôi -s", "x": "Ở Bồ Đào Nha, người thân, bạn bè và trẻ nhỏ gọi nhau là \"tu\". Động từ thì hiện tại có đuôi -s nên thường bỏ luôn chữ \"tu\". Sau giới từ, \"tu\" đổi thành \"ti\".", "e": [["Podes vir?", "Bạn đến được không?"], ["Tens fome?", "Bạn đói không?"], ["para ti", "cho bạn"]]},
   "senhor": {"t": "Lễ phép với o senhor / a senhora", "x": "Nói với người lớn tuổi hoặc người lạ thì dùng \"o senhor\" (ông, chú) và \"a senhora\" (bà, dì) thay cho \"bạn\". Động từ chia như \"ele / ela\". Gần với \"chú, dì, ạ\" trong tiếng Việt.", "e": [["O senhor quer café?", "Chú dùng cà phê không ạ?"], ["É da senhora?", "Của dì ạ?"]]},
-  "drop": {"t": "Bỏ bớt chủ ngữ", "x": "Đuôi động từ đã cho biết ai làm, nên \"eu, tu, nós\" thường được bỏ. Chỉ nói ra khi cần nhấn mạnh hoặc để khỏi nhầm.", "e": [["Quero água.", "(Tôi) muốn nước."], ["Vamos!", "(Chúng ta) đi thôi!"]]},
+  "drop": {"t": "Bỏ bớt chủ ngữ", "x": "Đuôi động từ đã cho biết ai làm, nên \"eu, tu, nós\" có thể bỏ. Ở Bồ Đào Nha bỏ rất thường, còn người Brazil khi nói hay giữ lại \"eu, você, a gente\".", "e": [["Quero água.", "(Tôi) muốn nước."], ["Vamos!", "(Chúng ta) đi thôi!"]]},
   "excl": {"t": "Khen, than với \"Que...!\"", "x": "\"Que\" đứng trước một tính từ hoặc danh từ để nói \"... quá!\". Không cần thêm động từ.", "e": [["Que bonito!", "Đẹp quá!"], ["Que frio!", "Lạnh quá!"]]},
-  "yesno": {"t": "Câu hỏi có hay không", "x": "Giữ nguyên trật tự câu kể, chỉ lên giọng ở cuối. Không cần thêm từ nào như \"không\" hay \"à\".", "e": [["Você quer café.", "Bạn muốn cà phê."], ["Você quer café?", "Bạn muốn cà phê không?"]]},
+  "yesno": {"t": "Câu hỏi có hay không", "x": "Giữ nguyên trật tự câu kể, chỉ lên giọng ở cuối. Không cần thêm từ nào như \"không\" hay \"à\". Ở Bồ Đào Nha, với người thân thì nói \"Queres café?\" vì ít ai gọi thẳng \"você\".", "e": [["Você quer café.", "Bạn muốn cà phê."], ["Você quer café?", "Bạn muốn cà phê không?"]]},
   "qword": {"t": "Câu hỏi có từ để hỏi", "x": "Từ để hỏi đứng đầu câu: o que (gì), quem (ai), onde (đâu), como (thế nào), quanto (bao nhiêu), qual (cái nào).", "e": [["Onde está o gato?", "Con mèo ở đâu?"], ["Qual é o preço?", "Giá là bao nhiêu?"]]},
   "dimin": {"t": "Đuôi -inho, -inha: nhỏ xinh", "x": "Thêm -inho (đực) hoặc -inha (cái) để nói thứ nhỏ nhắn, hoặc để nghe trìu mến hơn.", "e": [["gato → gatinho", "mèo con"], ["cama → caminha", "cái giường nhỏ"], ["casa → casinha", "ngôi nhà nhỏ"]]},
   "past": {"t": "Chuyện đã xong: quá khứ hoàn thành", "x": "Dùng cho việc đã xảy ra và đã xong. Đuôi của \"ele / ela\": -ar thành -ou, -er thành -eu, -ir thành -iu. \"ver\" (thấy) đổi riêng: vi (tôi), viu (nó, bạn), viram (họ, mọi người).", "e": [["A aula acabou.", "Tan học rồi."], ["Ele comeu.", "Nó ăn rồi."], ["Eu vi.", "Tôi đã thấy."]]},
   "imperf": {"t": "Quá khứ kéo dài: era, eras", "x": "Dùng để tả điều vốn như vậy trong quá khứ. \"ser\" thành era (tôi, nó, bạn) và eras (tu). Sau \"então\" nó diễn tả \"thì ra là...\".", "e": [["Era tarde.", "Lúc đó đã muộn."], ["Então era isso!", "Thì ra là vậy!"]]},
-  "queria": {"t": "\"Queria\" lịch sự hơn \"Quero\"", "x": "\"quero\" là \"tôi muốn\". Đổi sang \"queria\" thì giống \"tôi muốn xin...\", nghe nhẹ và lịch sự. Người Bồ Đào Nha hầu như luôn dùng cách này khi mua hàng.", "e": [["Queria um café, por favor.", "Cho tôi một ly cà phê."]]},
+  "queria": {"t": "\"Queria\" lịch sự hơn \"Quero\"", "x": "\"quero\" là \"tôi muốn\". Đổi sang \"queria\" thì giống \"tôi muốn xin...\", nghe nhẹ và lịch sự. Người Bồ Đào Nha rất hay dùng cách này khi mua hàng.", "e": [["Queria um café, por favor.", "Cho tôi một ly cà phê."]]},
   "querer": {"t": "\"Quero\": tôi muốn", "x": "\"querer\" đi với một món đồ hoặc một động từ gốc. Thêm \"por favor\" cho lịch sự. Cách chia: quero (tôi), quer (nó, bạn), queremos (chúng ta).", "e": [["Quero água.", "Tôi muốn nước."], ["Quero dormir.", "Tôi muốn ngủ."]]},
-  "comp": {"t": "So sánh: hơn", "x": "Dùng \"mais\" + tính từ. Hai từ có dạng riêng: grande → maior (to hơn), pequeno → menor (nhỏ hơn). Ở Bồ Đào Nha người ta cũng hay nói \"mais pequeno\". Nói \"hơn cái gì\" thì thêm \"do que\".", "e": [["mais bonito", "đẹp hơn"], ["maior do que o gato", "to hơn con mèo"]]},
+  "comp": {"t": "So sánh: hơn", "x": "Dùng \"mais\" + tính từ. Bốn từ có dạng riêng: grande → maior (to hơn), pequeno → menor (nhỏ hơn), bom → melhor (tốt hơn), ruim / mau → pior (tệ hơn). Ở Bồ Đào Nha người ta cũng hay nói \"mais pequeno\". Nói \"hơn cái gì\" thì thêm \"do que\".", "e": [["mais bonito", "đẹp hơn"], ["maior do que o gato", "to hơn con mèo"]]},
   "sup": {"t": "o mais...: nhất, hơn cả", "x": "Thêm mạo từ trước \"mais\" là \"nhất\". Khi chỉ có hai thứ để chọn thì hiểu là \"cái đẹp hơn\".", "e": [["o mais bonito", "cái đẹp nhất"], ["a mais alta", "người cao nhất"]]},
   "infpes": {"t": "Động từ gốc có đuôi chỉ người", "x": "Tiếng Bồ có điểm lạ này: sau giới từ, động từ gốc có thể thêm đuôi để biết ai làm. Với \"tu\" thêm -es, với \"nós\" thêm -mos, với \"họ\" thêm -em.", "e": [["antes de ires", "trước khi bạn đi"], ["para comermos", "để chúng ta ăn"]]},
-  "prepinf": {"t": "Giới từ + động từ gốc", "x": "Sau giới từ như \"antes de, por, para, de\", động từ để nguyên dạng gốc, không chia.", "e": [["antes de comer", "trước khi ăn"], ["para dormir", "để ngủ"]]},
+  "prepinf": {"t": "Giới từ + động từ gốc", "x": "Sau giới từ như \"antes de, por, para, de\", động từ thường để nguyên dạng gốc. Khi có chủ ngữ riêng thì có thể chia theo người: \"antes de eles saírem\".", "e": [["antes de comer", "trước khi ăn"], ["para dormir", "để ngủ"]]},
   "subj": {"t": "Nhờ ai làm gì: pedir que...", "x": "Sau \"pedi que\" (tôi đã nhờ rằng), động từ dùng dạng giả định quá khứ, đuôi -sse. \"vir\" (đến) thành \"viesse\". Đây là điểm khó, chỉ cần nhận ra khi gặp.", "e": [["Pedi que ele ficasse.", "Tôi nhờ nó ở lại."], ["Queria que viesses.", "Mình muốn bạn đến."]]},
-  "pedirpara": {"t": "Nhờ ai làm gì: pedir para", "x": "Cách nói hằng ngày: pedir + para + động từ gốc. Dễ hơn nhiều so với \"pedir que\".", "e": [["Pedi-lhe para esperar.", "Tôi nhờ nó đợi."]]},
-  "para": {"t": "\"para\": cho, để, đến", "x": "\"para\" có ba nghĩa hay gặp: cho ai, để làm gì, và đi tới đâu. Khi nói nhanh, người Brazil đọc gọn thành \"pra\".", "e": [["para você", "cho bạn"], ["para comer", "để ăn"], ["Vou para casa.", "Tôi về nhà."]]},
+  "pedirpara": {"t": "Nhờ ai làm gì: pedir para", "x": "Cách nói hằng ngày: pedir + para + động từ gốc. Trang trọng hơn thì nói \"pedir que\" + giả định, và có sách chỉ công nhận cách này khi nhờ người khác làm.", "e": [["Pedi-lhe para esperar.", "Tôi nhờ nó đợi."]]},
+  "para": {"t": "\"para\": cho, để, đến", "x": "\"para\" có ba nghĩa hay gặp: cho ai, để làm gì, và đi tới đâu. Khi nói nhanh, nhiều người đọc gọn thành \"pra\", nhất là ở Brazil.", "e": [["para você", "cho bạn"], ["para comer", "để ăn"], ["Vou para casa.", "Tôi về nhà."]]},
   "por": {"t": "\"por\": thay cho, vì", "x": "\"por\" nói lý do hoặc làm thay ai. \"por si\" là \"thay cho ông, bà, chú\" một cách lịch sự ở Bồ Đào Nha.", "e": [["Obrigada por vir.", "Cảm ơn vì đã đến."], ["Faço isso por si.", "Cháu làm giúp chú."]]},
-  "comigo": {"t": "comigo, contigo: cùng tôi, cùng bạn", "x": "\"com\" (cùng) không đứng rời với \"mim\" hay \"ti\" mà gộp lại: com + mim = comigo, com + ti = contigo. Với você thì vẫn là \"com você\".", "e": [["Vem comigo.", "Đi với mình."], ["Vou contigo.", "Mình đi với bạn."]]},
+  "comigo": {"t": "comigo, contigo: cùng tôi, cùng bạn", "x": "\"com\" (cùng) không đứng rời với \"mim\" hay \"ti\" mà gộp lại: com + mim = comigo, com + ti = contigo. Với você thì Brazil nói \"com você\", còn ở Bồ Đào Nha lối lịch sự là \"consigo\".", "e": [["Vem comigo.", "Đi với mình."], ["Vou contigo.", "Mình đi với bạn."]]},
   "tem": {"t": "\"Tem\": có", "x": "Ở Brazil, \"tem\" dùng cho cả \"có ở đâu đó\" lẫn \"nó có\". Không cần chủ ngữ. Ở Bồ Đào Nha, \"có ở đâu đó\" là \"há\".", "e": [["Tem água na mesa.", "Trên bàn có nước."], ["Ele tem um gato.", "Anh ấy có một con mèo."]]},
   "ha": {"t": "\"Há\": có ở đâu đó", "x": "\"há\" nói rằng có thứ gì ở đâu, và không bao giờ đổi dạng dù một hay nhiều thứ. Ở Brazil thường nói \"tem\".", "e": [["Há um gato na rua.", "Ngoài phố có một con mèo."], ["Há duas cadeiras.", "Có hai cái ghế."]]},
   "ter": {"t": "Động từ \"ter\": có", "x": "Cách chia: tenho (tôi), tens (tu), tem (nó, bạn), temos (chúng ta), têm (họ). Một số cảm giác cũng dùng \"ter\", như \"ter medo\" là sợ.", "e": [["Tenho um gato.", "Tôi có một con mèo."], ["Ele tem medo.", "Nó sợ."]]},
   "obg": {"t": "obrigada hay obrigado", "x": "Người nói là nữ thì nói \"obrigada\", nam thì nói \"obrigado\". Từ này theo người nói, không theo người nghe.", "e": [["Obrigada!", "Cảm ơn! (nữ nói)"], ["Obrigado!", "Cảm ơn! (nam nói)"]]},
-  "place": {"t": "Nói vị trí: ficar + chỗ", "x": "\"fica\" là \"nằm ở\". Các chỗ hay dùng đều kèm \"de\": ao lado de (cạnh), em cima de (trên), atrás de (sau), no meio de (giữa). \"de\" gộp với mạo từ thành do, da.", "e": [["O gato fica ao lado da porta.", "Con mèo ở cạnh cửa."], ["atrás da mesa", "sau cái bàn"]]},
+  "place": {"t": "Nói vị trí: ficar + chỗ", "x": "\"fica\" là \"nằm ở\": nói về nhà cửa, đường phố, hoặc chỗ để quen thuộc của đồ vật. Đồ vật đang ở đâu lúc này thì dùng \"está\". Các chỗ hay dùng đều kèm \"de\": ao lado de (cạnh), em cima de (trên), atrás de (sau), no meio de (giữa). \"de\" gộp với mạo từ thành do, da.", "e": [["O gato fica ao lado da porta.", "Con mèo ở cạnh cửa."], ["atrás da mesa", "sau cái bàn"]]},
   "ficar": {"t": "\"ficar\": trở nên, bị", "x": "Ngoài nghĩa \"nằm ở\", \"ficar\" + tính từ nói về một tình trạng vừa xảy ra. Tính từ đổi theo giống của chủ ngữ.", "e": [["Ela ficou triste.", "Cô ấy buồn rồi."], ["O cão ficou preso.", "Con chó bị kẹt."]]},
   "plural": {"t": "Số nhiều", "x": "Thường chỉ cần thêm -s. Từ tận cùng bằng -r hoặc -z thêm -es: cor → cores. Mạo từ và tính từ cũng đổi theo.", "e": [["a moeda → as moedas", "đồng xu, những đồng xu"], ["a cor → as cores", "màu, những màu"]]},
   "este": {"t": "este, esta, isto: cái này", "x": "\"este\" đi với danh từ giống đực, \"esta\" với giống cái. \"isto\" đứng một mình, chỉ thứ chưa gọi tên. Khi nói, người Brazil hay dùng \"esse, essa, isso\".", "e": [["este livro", "quyển sách này"], ["esta mesa", "cái bàn này"], ["Isto é bom.", "Cái này ngon."]]},
@@ -57,54 +57,54 @@
   "muito": {"t": "\"muito\": rất, nhiều", "x": "Đứng trước tính từ thì là \"rất\" và không đổi dạng. Đứng trước danh từ thì là \"nhiều\" và đổi theo giống, số.", "e": [["muito bonita", "rất đẹp"], ["muitas flores", "nhiều hoa"]]},
   "neg": {"t": "Câu phủ định", "x": "Đặt \"não\" ngay trước động từ. Có thể thêm \"nada\" (gì cả) hoặc \"mais\" (nữa) ở sau, không sợ bị phủ định hai lần.", "e": [["Não quero.", "Tôi không muốn."], ["Não quero nada.", "Tôi không muốn gì cả."]]},
   "ja_nao": {"t": "\"já não\": không còn nữa", "x": "Ở Bồ Đào Nha, \"já não\" đứng trước động từ nghĩa là \"không còn... nữa\". Ở Brazil nói \"não... mais\".", "e": [["Já não chove.", "Trời hết mưa rồi."]]},
-  "verb_first": {"t": "Động từ đứng trước chủ ngữ", "x": "Với việc xuất hiện hoặc biến mất, tiếng Bồ hay đưa động từ lên trước để nhấn vào sự việc.", "e": [["Chegou o pão!", "Bánh mì về rồi!"], ["Sumiu o gato!", "Con mèo mất rồi!"]]},
+  "verb_first": {"t": "Động từ đứng trước chủ ngữ", "x": "Với việc xuất hiện hoặc biến mất, tiếng Bồ hay đưa động từ lên trước để nhấn vào sự việc.", "e": [["Chegou o pão!", "Bánh mì về rồi!"], ["Desapareceu o gato!", "Con mèo mất rồi!"]]},
   "adv": {"t": "Từ chỉ thứ tự", "x": "Primeiro (trước tiên), depois (sau đó), por último (cuối cùng) đứng đầu câu. Khi hướng dẫn nấu ăn có thể bỏ luôn động từ.", "e": [["Primeiro, a água.", "Trước tiên là nước."]]},
-  "greet": {"t": "Lời chào", "x": "\"Oi\" là \"chào\" thân mật ở Brazil. \"Olá\" dùng được ở mọi nơi, hơi trang trọng hơn một chút. Ở Bồ Đào Nha hầu như không nói \"Oi\".", "e": [["Oi, tudo bem?", "Chào, khỏe không?"], ["Olá!", "Xin chào!"]]},
+  "greet": {"t": "Lời chào", "x": "\"Oi\" là \"chào\" thân mật ở Brazil. \"Olá\" dùng được ở mọi nơi, không quá thân cũng không quá trang trọng. Ở Bồ Đào Nha chủ yếu nói \"Olá\"; \"Oi\" ít gặp hơn và nghe hơi Brazil.", "e": [["Oi, tudo bem?", "Chào, khỏe không?"], ["Olá!", "Xin chào!"]]},
   "name_art": {"t": "Mạo từ trước tên người", "x": "Khi nói thân mật, tên người cũng có mạo từ: \"a\" cho nữ, \"o\" cho nam. Ở Bồ Đào Nha gần như luôn có, ở Brazil tùy vùng.", "e": [["a Linh", "(bạn) Linh"], ["o Bo", "(chú) Bo"]]},
   "sentar": {"t": "sentar-se: ngồi xuống", "x": "Động từ này có \"se\" đi kèm, đổi theo người: sentar-me (tôi), sentar-te (bạn). Người Brazil thường bỏ hẳn phần này khi nói.", "e": [["Quero sentar-me.", "Mình muốn ngồi."]]},
-  "z_le": {"t":"了 (le) cuối câu: có thay đổi","x":"了 đặt cuối câu báo rằng tình hình đã khác trước, giống \"rồi\" trong tiếng Việt. Với \"không... nữa\" thì dùng 不 ... 了.","e":[["下雨了。","Mưa rồi.","xià yǔ le."],["我不饿了。","Tôi hết đói rồi.","wǒ bú è le."]]},
-  "z_de": {"t":"的 (de): của","x":"Người hoặc vật sở hữu đứng trước, rồi 的, rồi món đồ. Ngược với tiếng Việt. Khi đã rõ nghĩa thì có thể bỏ món đồ phía sau.","e":[["我的狗","chó của tôi","wǒ de gǒu"],["这是我的。","Cái này của tôi.","zhè shì wǒ de."]]},
-  "z_rel": {"t":"Cụm miêu tả + 的 + danh từ","x":"Trong tiếng Trung, phần miêu tả luôn đứng trước danh từ và nối bằng 的. Tiếng Việt thì để phía sau.","e":[["我买的书","sách tôi mua","wǒ mǎi de shū"],["很长的耳朵","cái tai rất dài","hěn cháng de ěr duo"]]},
-  "z_ma": {"t":"吗 (ma): câu hỏi có hay không","x":"Giữ nguyên câu kể rồi thêm 吗 ở cuối. Không đổi trật tự từ.","e":[["你饿吗?","Bạn đói không?","nǐ è ma?"],["这是书吗?","Đây là sách à?","zhè shì shū ma?"]]},
-  "z_ba": {"t":"吧 (ba): nhé, đi","x":"吧 ở cuối câu làm lời bảo hoặc lời rủ nhẹ đi, giống \"nhé, đi, thôi\". Trong 好吧 nó mang ý \"thôi được\".","e":[["走吧!","Đi thôi!","zǒu ba!"],["吃吧。","Ăn đi.","chī ba."]]},
-  "z_hen": {"t":"很 (hěn) trước tính từ","x":"Câu miêu tả không dùng 是 mà đặt 很 giữa chủ ngữ và tính từ. 很 thường đọc nhẹ, không nhất thiết là \"rất\".","e":[["树很高。","Cái cây cao.","shù hěn gāo."],["她很好。","Cô ấy tốt.","tā hěn hǎo."]]},
-  "z_too": {"t":"好, 真, 太...了: quá!","x":"Ba cách nhấn mạnh tính từ khi cảm thán: 好 + tính từ, 真 + tính từ, và 太 + tính từ + 了.","e":[["好漂亮!","Đẹp quá!","hǎo piào liang!"],["真冷!","Lạnh thật!","zhēn lěng!"],["太大了!","To quá!","tài dà le!"]]},
-  "z_mw": {"t":"Lượng từ: số + lượng từ + danh từ","x":"Giữa số (hoặc 这, 那) và danh từ luôn cần một lượng từ, như \"cái, con, chiếc\" trong tiếng Việt. 个 là từ chung nhất, mỗi loại đồ lại có từ riêng.","e":[["一张照片","một tấm ảnh","yì zhāng zhào piàn"],["这个汤","món súp này","zhè ge tāng"],["一只猫","một con mèo","yì zhī māo"]]},
-  "z_liang": {"t":"两 (liǎng) hay 二 (èr)","x":"Khi đếm đồ vật, \"hai\" là 两. 二 chỉ dùng để đọc số, như 二十 (hai mươi).","e":[["两个苹果","hai quả táo","liǎng gè píng guǒ"],["二十","hai mươi","èr shí"]]},
-  "z_kuai": {"t":"块 (kuài): đơn vị tiền","x":"块 là cách nói thường ngày của \"đồng\". Số đứng ngay trước 块, không cần thêm từ nào.","e":[["五块","năm đồng","wǔ kuài"],["多少钱?","Bao nhiêu tiền?","duō shao qián?"]]},
-  "z_gei": {"t":"给 (gěi): cho","x":"给 đứng trước người nhận. Có thể dùng một mình là \"đưa cho\", hoặc đặt trước động từ: 给 + ai + làm gì.","e":[["给我水。","Cho tôi nước.","gěi wǒ shuǐ."],["我给你买书。","Tôi mua sách cho bạn.","wǒ gěi nǐ mǎi shū."]]},
-  "z_dup": {"t":"Lặp động từ: thử một chút","x":"Nói động từ hai lần, hoặc chèn 一 vào giữa, để nghe nhẹ nhàng: \"... thử, ... một chút\". Âm thứ hai đọc nhẹ.","e":[["看看","xem thử","kàn kan"],["试试","thử xem","shì shi"],["等一等","đợi chút","děng yi děng"]]},
-  "z_res": {"t":"Từ chỉ kết quả sau động từ","x":"Một từ ngắn đứng ngay sau động từ cho biết kết quả: 对 (đúng), 饱 (no), 住 (chặt, mắc lại), 见 (nhận ra được).","e":[["叫对","gọi đúng","jiào duì"],["吃饱","ăn no","chī bǎo"],["看见","nhìn thấy","kàn jiàn"]]},
-  "z_dir": {"t":"来 và 去 chỉ hướng","x":"来 là hướng về phía người nói, 去 là đi ra xa. Ghép với 过 (qua), 回 (về) thành một từ chỉ hướng.","e":[["过来","lại đây","guò lái"],["回来","quay về đây","huí lái"],["回去","đi về (chỗ kia)","huí qù"]]},
-  "z_jiu": {"t":"就 (jiù): thì, liền","x":"就 đứng trước động từ ở vế sau, báo rằng hễ có vế trước thì có vế sau. Trong câu định nghĩa, 就是 nghĩa là \"chính là\".","e":[["你来,我就走。","Bạn đến thì tôi đi.","nǐ lái, wǒ jiù zǒu."],["这就是家。","Đây chính là nhà.","zhè jiù shì jiā."]]},
-  "z_hui": {"t":"会 (huì): sẽ","x":"会 trước động từ diễn tả điều sẽ xảy ra. Ngoài ra 会 còn nghĩa là \"biết làm\".","e":[["明天会下雨。","Mai sẽ mưa.","míng tiān huì xià yǔ."],["我会游泳。","Tôi biết bơi.","wǒ huì yóu yǒng."]]},
-  "z_bu": {"t":"不 (bù): không","x":"不 đứng trước động từ hoặc tính từ để phủ định hiện tại, thói quen, ý muốn. Trước thanh 4, 不 đọc thành bú.","e":[["不好","không tốt","bù hǎo"],["不是 (bú shì)","không phải"]]},
-  "z_mei": {"t":"没 (méi): chưa, không có","x":"没 phủ định việc đã qua, và là từ phủ định duy nhất đi với 有. Có 没 thì không dùng 了.","e":[["我没看见。","Tôi không thấy.","wǒ méi kàn jiàn."],["没有水。","Không có nước.","méi yǒu shuǐ."]]},
-  "z_bie": {"t":"别 (bié): đừng","x":"Đặt 别 trước động từ để bảo ai đừng làm gì.","e":[["别走!","Đừng đi!","bié zǒu!"],["别哭。","Đừng khóc.","bié kū."]]},
-  "z_keyi": {"t":"可以 (kěyǐ): có thể, được phép","x":"可以 + động từ để xin phép hoặc nhờ. Thêm 吗 để hỏi. Trả lời đồng ý chỉ cần nói 可以.","e":[["可以进来吗?","Vào được không?","kě yǐ jìn lái ma?"],["可以。","Được.","kě yǐ."]]},
-  "z_want": {"t":"要 và 想: muốn","x":"要 là muốn rõ ràng, hay dùng khi mua hàng. 想 + động từ nhẹ hơn, giống \"muốn, định\".","e":[["我要这个。","Tôi lấy cái này.","wǒ yào zhè ge."],["我想回家。","Tôi muốn về nhà.","wǒ xiǎng huí jiā."]]},
-  "z_you": {"t":"Nơi chốn + 有 + vật","x":"Nói \"ở đâu có gì\" thì đưa nơi chốn lên trước, rồi 有, rồi vật. Câu không có nơi chốn cũng có thể mở đầu bằng 有.","e":[["桌子上有水。","Trên bàn có nước.","zhuō zi shàng yǒu shuǐ."],["有人来了。","Có người đến.","yǒu rén lái le."]]},
-  "z_zai": {"t":"在 (zài): ở","x":"Vật + 在 + nơi chốn. Từ chỉ vị trí đứng sau danh từ: 床旁边 là \"cạnh giường\", ngược với tiếng Việt.","e":[["猫在桌子上。","Mèo ở trên bàn.","māo zài zhuō zi shàng."],["我在家。","Tôi ở nhà.","wǒ zài jiā."]]},
-  "z_zaido": {"t":"在 + động từ: đang","x":"在 đặt trước động từ nghĩa là \"đang\". Có thể thêm 呢 ở cuối câu cho tự nhiên.","e":[["我在吃饭。","Tôi đang ăn cơm.","wǒ zài chī fàn."],["他在睡觉呢。","Anh ấy đang ngủ.","tā zài shuì jiào ne."]]},
-  "z_where": {"t":"Nơi chốn đứng trước động từ","x":"Nói làm gì ở đâu thì đặt 在 + nơi chốn trước động từ. Tiếng Việt thì để sau.","e":[["我在家吃饭。","Tôi ăn cơm ở nhà.","wǒ zài jiā chī fàn."]]},
-  "z_nin": {"t":"您 (nín): kính trọng","x":"您 là 你 có thêm chữ 心 (tim) ở dưới, dùng cho người lớn tuổi, khách hàng, người lạ. Gần với \"dì ạ, chú ạ\".","e":[["您好!","Chào chú ạ!","nín hǎo!"],["谢谢您。","Cảm ơn dì ạ.","xiè xie nín."]]},
-  "z_qw": {"t":"Từ để hỏi giữ nguyên chỗ","x":"Từ để hỏi đứng đúng chỗ của câu trả lời, không đưa lên đầu như tiếng Anh hay tiếng Bồ. Đã có từ để hỏi thì không dùng 吗.","e":[["你吃什么?","Bạn ăn gì?","nǐ chī shén me?"],["他在哪儿?","Anh ấy ở đâu?","tā zài nǎr?"]]},
-  "z_ye": {"t":"也 (yě): cũng","x":"也 luôn đứng sau chủ ngữ và trước động từ hoặc tính từ.","e":[["我也饿。","Tôi cũng đói.","wǒ yě è."]]},
-  "z_gen": {"t":"跟...一起: cùng với","x":"跟 + người + 一起 + động từ. Cả cụm đứng trước động từ.","e":[["我跟你一起吃。","Mình ăn cùng bạn.","wǒ gēn nǐ yì qǐ chī."]]},
-  "z_order": {"t":"先, 再, 最后: thứ tự","x":"先 (trước tiên), 再 (rồi), 最后 (cuối cùng) đứng trước động từ để kể các bước.","e":[["先洗手,再吃饭。","Rửa tay trước rồi ăn cơm.","xiān xǐ shǒu, zài chī fàn."]]},
-  "z_geng": {"t":"更 (gèng): hơn","x":"更 + tính từ là \"... hơn nữa\", khi cả hai bên đã biết đang so cái gì. Muốn nói rõ \"hơn cái gì\" thì dùng 比.","e":[["这个更大。","Cái này to hơn.","zhè ge gèng dà."],["猫比狗小。","Mèo nhỏ hơn chó.","māo bǐ gǒu xiǎo."]]},
-  "z_rang": {"t":"让, 陪: bảo ai làm gì","x":"Người nghe vừa nhận lời bảo vừa là người làm việc sau: A 让 B làm gì.","e":[["妈妈让我吃饭。","Mẹ bảo tôi ăn cơm.","mā ma ràng wǒ chī fàn."],["我陪你去。","Mình đi cùng bạn.","wǒ péi nǐ qù."]]},
-  "z_name": {"t":"叫 (jiào): tên là, gọi","x":"Nói tên bằng 叫 + tên, không cần thêm 是. 叫 cũng có nghĩa là gọi ai đó.","e":[["我叫安。","Mình tên An.","wǒ jiào ān."],["叫我小玲。","Gọi mình là Tiểu Linh.","jiào wǒ xiǎo líng."]]},
-  "z_time": {"t":"Thời gian đứng đầu","x":"Từ chỉ thời gian đứng đầu câu hoặc ngay sau chủ ngữ, luôn trước động từ. \"Trước khi...\" là việc đó + 前.","e":[["今天我学习。","Hôm nay tôi học.","jīn tiān wǒ xué xí."],["吃饭前","trước khi ăn","chī fàn qián"]]},
-  "z_dou": {"t":"都 (dōu): đều","x":"都 đứng sau nhóm được nói tới và trước động từ. Hay đi cùng 每 (mỗi), 整 (cả).","e":[["每个人都来了。","Mọi người đều đến.","měi gè rén dōu lái le."]]},
-  "z_shi": {"t":"是 (shì): là","x":"Nối hai danh từ: A 是 B. Không dùng 是 trước một tính từ đơn.","e":[["我是学生。","Tôi là học sinh.","wǒ shì xué sheng."],["这是猫。","Đây là con mèo.","zhè shì māo."]]},
-  "z_shide": {"t":"是 + tính từ + 的","x":"Để nói vật thuộc loại nào, như màu sắc, dùng 是 ... 的.","e":[["车是红色的。","Xe màu đỏ.","chē shì hóng sè de."]]},
-  "z_but": {"t":"不过, 但是: nhưng","x":"Cả hai đều là \"nhưng\" và đứng đầu vế sau. 不过 nhẹ và đời thường hơn, 但是 rõ ràng hơn.","e":[["很小,但是很贵。","Nhỏ nhưng đắt.","hěn xiǎo, dàn shì hěn guì."]]},
-  "z_zhi": {"t":"只要 (zhǐ yào): chỉ cần, chỉ mất","x":"只 là \"chỉ\", đứng trước động từ. 只要 + số tiền nghĩa là \"chỉ có ... thôi\".","e":[["只有一个。","Chỉ có một cái.","zhǐ yǒu yí gè."]]},
-  "z_dei": {"t":"得 (děi): phải","x":"Khi đọc là děi, chữ này nghĩa là \"phải\" và đứng trước động từ.","e":[["我得走了。","Tôi phải đi rồi.","wǒ děi zǒu le."]]},
-  "z_duo": {"t":"多 + tính từ: bao nhiêu","x":"多 đặt trước tính từ để hỏi mức độ: 多大 (to cỡ nào, bao nhiêu tuổi), 多高 (cao bao nhiêu).","e":[["你多高?","Bạn cao bao nhiêu?","nǐ duō gāo?"]]},
-  "z_hao": {"t":"好吗?: được không?","x":"Nói xong đề nghị rồi thêm 好吗 để hỏi ý người nghe. Cách rủ này rất nhẹ nhàng.","e":[["我们走,好吗?","Mình đi nhé?","wǒ men zǒu, hǎo ma?"]]},
-  "z_from": {"t":"从...起: từ ... trở đi","x":"Mốc thời gian nằm giữa 从 và 起.","e":[["从今天起","từ hôm nay trở đi","cóng jīn tiān qǐ"]]}
+  "z_le": {"t": "了 (le) cuối câu: có thay đổi", "x": "了 đặt cuối câu báo rằng tình hình đã khác trước, giống \"rồi\" trong tiếng Việt. Với \"không... nữa\" thì dùng 不 ... 了.", "e": [["下雨了。", "Mưa rồi.", "xià yǔ le."], ["我不饿了。", "Tôi hết đói rồi.", "wǒ bú è le."]]},
+  "z_de": {"t": "的 (de): của", "x": "Người hoặc vật sở hữu đứng trước, rồi 的, rồi món đồ. Ngược với tiếng Việt. Khi đã rõ nghĩa thì có thể bỏ món đồ phía sau.", "e": [["我的狗", "chó của tôi", "wǒ de gǒu"], ["这是我的。", "Cái này của tôi.", "zhè shì wǒ de."]]},
+  "z_rel": {"t": "Cụm miêu tả + 的 + danh từ", "x": "Trong tiếng Trung, phần miêu tả luôn đứng trước danh từ và thường nối bằng 的. Tiếng Việt thì để phía sau.", "e": [["我买的书", "sách tôi mua", "wǒ mǎi de shū"], ["很长的耳朵", "cái tai rất dài", "hěn cháng de ěr duo"]]},
+  "z_ma": {"t": "吗 (ma): câu hỏi có hay không", "x": "Giữ nguyên câu kể rồi thêm 吗 ở cuối. Không đổi trật tự từ.", "e": [["你饿吗?", "Bạn đói không?", "nǐ è ma?"], ["这是书吗?", "Đây là sách à?", "zhè shì shū ma?"]]},
+  "z_ba": {"t": "吧 (ba): nhé, đi", "x": "吧 ở cuối câu làm lời bảo hoặc lời rủ nhẹ đi, giống \"nhé, đi, thôi\". Trong 好吧 nó mang ý \"thôi được\".", "e": [["走吧!", "Đi thôi!", "zǒu ba!"], ["吃吧。", "Ăn đi.", "chī ba."]]},
+  "z_hen": {"t": "很 (hěn) trước tính từ", "x": "Câu miêu tả không dùng 是 mà đặt 很 giữa chủ ngữ và tính từ. 很 thường đọc nhẹ, không nhất thiết là \"rất\".", "e": [["树很高。", "Cái cây cao.", "shù hěn gāo."], ["她很好。", "Cô ấy tốt.", "tā hěn hǎo."]]},
+  "z_too": {"t": "好, 真, 太...了: quá!", "x": "Ba cách nhấn mạnh tính từ khi cảm thán: 好 + tính từ, 真 + tính từ, và 太 + tính từ + 了.", "e": [["好漂亮!", "Đẹp quá!", "hǎo piào liang!"], ["真冷!", "Lạnh thật!", "zhēn lěng!"], ["太大了!", "To quá!", "tài dà le!"]]},
+  "z_mw": {"t": "Lượng từ: số + lượng từ + danh từ", "x": "Giữa số (hoặc 这, 那) và danh từ thường cần một lượng từ, như \"cái, con, chiếc\" trong tiếng Việt. 个 là từ chung nhất, mỗi loại đồ lại có từ riêng.", "e": [["一张照片", "một tấm ảnh", "yì zhāng zhào piàn"], ["这个汤", "món súp này", "zhè ge tāng"], ["一只猫", "một con mèo", "yì zhī māo"]]},
+  "z_liang": {"t": "两 (liǎng) hay 二 (èr)", "x": "Khi đếm đồ vật, \"hai\" là 两. 二 dùng khi đọc số và nói thứ tự: 二十 (hai mươi), 第二 (thứ hai), 二月 (tháng hai).", "e": [["两个苹果", "hai quả táo", "liǎng gè píng guǒ"], ["二十", "hai mươi", "èr shí"]]},
+  "z_kuai": {"t": "块 (kuài): đơn vị tiền", "x": "块 là cách nói thường ngày của \"đồng\". Số đứng ngay trước 块, không cần thêm từ nào.", "e": [["五块", "năm đồng", "wǔ kuài"], ["多少钱?", "Bao nhiêu tiền?", "duō shao qián?"]]},
+  "z_gei": {"t": "给 (gěi): cho", "x": "给 đứng trước người nhận. Có thể dùng một mình là \"đưa cho\", hoặc đặt trước động từ: 给 + ai + làm gì.", "e": [["给我水。", "Cho tôi nước.", "gěi wǒ shuǐ."], ["我给你买书。", "Tôi mua sách cho bạn.", "wǒ gěi nǐ mǎi shū."]]},
+  "z_dup": {"t": "Lặp động từ: thử một chút", "x": "Nói động từ hai lần, hoặc chèn 一 vào giữa, để nghe nhẹ nhàng: \"... thử, ... một chút\". Âm thứ hai đọc nhẹ.", "e": [["看看", "xem thử", "kàn kan"], ["试试", "thử xem", "shì shi"], ["等一等", "đợi chút", "děng yi děng"]]},
+  "z_res": {"t": "Từ chỉ kết quả sau động từ", "x": "Một từ ngắn đứng ngay sau động từ cho biết kết quả: 对 (đúng), 饱 (no), 住 (chặt, mắc lại), 见 (nhận ra được).", "e": [["叫对", "gọi đúng", "jiào duì"], ["吃饱", "ăn no", "chī bǎo"], ["看见", "nhìn thấy", "kàn jiàn"]]},
+  "z_dir": {"t": "来 và 去 chỉ hướng", "x": "来 là hướng về phía người nói, 去 là đi ra xa. Ghép với 过 (qua), 回 (về) thành một từ chỉ hướng.", "e": [["过来", "lại đây", "guò lái"], ["回来", "quay về đây", "huí lái"], ["回去", "đi về (chỗ kia)", "huí qù"]]},
+  "z_jiu": {"t": "就 (jiù): thì, liền", "x": "就 đứng trước động từ ở vế sau, báo rằng hễ có vế trước thì có vế sau. Trong câu định nghĩa, 就是 nghĩa là \"chính là\".", "e": [["你来,我就走。", "Bạn đến thì tôi đi.", "nǐ lái, wǒ jiù zǒu."], ["这就是家。", "Đây chính là nhà.", "zhè jiù shì jiā."]]},
+  "z_hui": {"t": "会 (huì): sẽ", "x": "会 trước động từ diễn tả điều sẽ xảy ra. Ngoài ra 会 còn nghĩa là \"biết làm\".", "e": [["明天会下雨。", "Mai sẽ mưa.", "míng tiān huì xià yǔ."], ["我会游泳。", "Tôi biết bơi.", "wǒ huì yóu yǒng."]]},
+  "z_bu": {"t": "不 (bù): không", "x": "不 đứng trước động từ hoặc tính từ để phủ định hiện tại, thói quen, ý muốn. Trước thanh 4, 不 đọc thành bú.", "e": [["不好", "không tốt", "bù hǎo"], ["不是 (bú shì)", "không phải"]]},
+  "z_mei": {"t": "没 (méi): chưa, không có", "x": "没 phủ định việc đã qua, và là từ phủ định duy nhất đi với 有. Nói việc chưa xảy ra thì bỏ 了. Còn 没……了 lại là \"hết rồi\": 没水了 (hết nước rồi).", "e": [["我没看见。", "Tôi không thấy.", "wǒ méi kàn jiàn."], ["没有水。", "Không có nước.", "méi yǒu shuǐ."]]},
+  "z_bie": {"t": "别 (bié): đừng", "x": "Đặt 别 trước động từ để bảo ai đừng làm gì.", "e": [["别走!", "Đừng đi!", "bié zǒu!"], ["别哭。", "Đừng khóc.", "bié kū."]]},
+  "z_keyi": {"t": "可以 (kěyǐ): có thể, được phép", "x": "可以 + động từ để xin phép hoặc nhờ. Thêm 吗 để hỏi. Trả lời đồng ý chỉ cần nói 可以.", "e": [["可以进来吗?", "Vào được không?", "kě yǐ jìn lái ma?"], ["可以。", "Được.", "kě yǐ."]]},
+  "z_want": {"t": "要 và 想: muốn", "x": "要 là muốn rõ ràng, hay dùng khi mua hàng. 想 + động từ nhẹ hơn, giống \"muốn, định\".", "e": [["我要这个。", "Tôi lấy cái này.", "wǒ yào zhè ge."], ["我想回家。", "Tôi muốn về nhà.", "wǒ xiǎng huí jiā."]]},
+  "z_you": {"t": "Nơi chốn + 有 + vật", "x": "Nói \"ở đâu có gì\" thì đưa nơi chốn lên trước, rồi 有, rồi vật. Câu không có nơi chốn cũng có thể mở đầu bằng 有.", "e": [["桌子上有水。", "Trên bàn có nước.", "zhuō zi shàng yǒu shuǐ."], ["有人来了。", "Có người đến.", "yǒu rén lái le."]]},
+  "z_zai": {"t": "在 (zài): ở", "x": "Vật + 在 + nơi chốn. Từ chỉ vị trí đứng sau danh từ: 床旁边 là \"cạnh giường\", ngược với tiếng Việt.", "e": [["猫在桌子上。", "Mèo ở trên bàn.", "māo zài zhuō zi shàng."], ["我在家。", "Tôi ở nhà.", "wǒ zài jiā."]]},
+  "z_zaido": {"t": "在 + động từ: đang", "x": "在 đặt trước động từ nghĩa là \"đang\". Có thể thêm 呢 ở cuối câu cho tự nhiên.", "e": [["我在吃饭。", "Tôi đang ăn cơm.", "wǒ zài chī fàn."], ["他在睡觉呢。", "Anh ấy đang ngủ.", "tā zài shuì jiào ne."]]},
+  "z_where": {"t": "Nơi chốn đứng trước động từ", "x": "Nói làm gì ở đâu thì đặt 在 + nơi chốn trước động từ. Tiếng Việt thì để sau. Riêng 坐 (ngồi), 放 (đặt), 站 (đứng), 住 (ở) thì nơi chốn có thể đứng sau: 坐在这儿.", "e": [["我在家吃饭。", "Tôi ăn cơm ở nhà.", "wǒ zài jiā chī fàn."]]},
+  "z_nin": {"t": "您 (nín): kính trọng", "x": "您 là 你 có thêm chữ 心 (tim) ở dưới, dùng cho người lớn tuổi, khách hàng, người lạ. Gần với \"dì ạ, chú ạ\".", "e": [["您好!", "Chào chú ạ!", "nín hǎo!"], ["谢谢您。", "Cảm ơn dì ạ.", "xiè xie nín."]]},
+  "z_qw": {"t": "Từ để hỏi giữ nguyên chỗ", "x": "Từ để hỏi đứng đúng chỗ của câu trả lời, không đưa lên đầu như tiếng Anh hay tiếng Bồ. Hỏi \"gì, ai, đâu\" thì không thêm 吗. Chỉ khi 什么 nghĩa là \"chút gì đó\" mới có 吗: 你想喝点什么吗?", "e": [["你吃什么?", "Bạn ăn gì?", "nǐ chī shén me?"], ["他在哪儿?", "Anh ấy ở đâu?", "tā zài nǎr?"]]},
+  "z_ye": {"t": "也 (yě): cũng", "x": "也 luôn đứng sau chủ ngữ và trước động từ hoặc tính từ.", "e": [["我也饿。", "Tôi cũng đói.", "wǒ yě è."]]},
+  "z_gen": {"t": "跟...一起: cùng với", "x": "跟 + người + 一起 + động từ. Cả cụm đứng trước động từ.", "e": [["我跟你一起吃。", "Mình ăn cùng bạn.", "wǒ gēn nǐ yì qǐ chī."]]},
+  "z_order": {"t": "先, 再, 最后: thứ tự", "x": "先 (trước tiên), 再 (rồi), 最后 (cuối cùng) đứng trước động từ để kể các bước.", "e": [["先洗手,再吃饭。", "Rửa tay trước rồi ăn cơm.", "xiān xǐ shǒu, zài chī fàn."]]},
+  "z_geng": {"t": "更 (gèng): hơn", "x": "更 + tính từ là \"... hơn nữa\", khi cả hai bên đã biết đang so cái gì. Muốn nói rõ \"hơn cái gì\" thì dùng 比.", "e": [["这个更大。", "Cái này to hơn.", "zhè ge gèng dà."], ["猫比狗小。", "Mèo nhỏ hơn chó.", "māo bǐ gǒu xiǎo."]]},
+  "z_rang": {"t": "让, 陪: bảo ai làm gì", "x": "Người nghe vừa nhận lời bảo vừa là người làm việc sau: A 让 B làm gì. Còn 陪 là đi cùng ai đó, cả hai cùng làm.", "e": [["妈妈让我吃饭。", "Mẹ bảo tôi ăn cơm.", "mā ma ràng wǒ chī fàn."], ["我陪你去。", "Mình đi cùng bạn.", "wǒ péi nǐ qù."]]},
+  "z_name": {"t": "叫 (jiào): tên là, gọi", "x": "Nói tên bằng 叫 + tên, không cần thêm 是. 叫 cũng có nghĩa là gọi ai đó.", "e": [["我叫安。", "Mình tên An.", "wǒ jiào ān."], ["叫我小玲。", "Gọi mình là Tiểu Linh.", "jiào wǒ xiǎo líng."]]},
+  "z_time": {"t": "Thời gian đứng đầu", "x": "Từ chỉ thời điểm đứng đầu câu hoặc ngay sau chủ ngữ, luôn trước động từ. \"Trước khi...\" là việc đó + 前.", "e": [["今天我学习。", "Hôm nay tôi học.", "jīn tiān wǒ xué xí."], ["吃饭前", "trước khi ăn", "chī fàn qián"]]},
+  "z_dou": {"t": "都 (dōu): đều", "x": "都 đứng sau nhóm được nói tới và trước động từ. Hay đi cùng 每 (mỗi), 整 (cả).", "e": [["每个人都来了。", "Mọi người đều đến.", "měi gè rén dōu lái le."]]},
+  "z_shi": {"t": "是 (shì): là", "x": "Nối hai danh từ: A 是 B. Không dùng 是 trước một tính từ đơn.", "e": [["我是学生。", "Tôi là học sinh.", "wǒ shì xué sheng."], ["这是猫。", "Đây là con mèo.", "zhè shì māo."]]},
+  "z_shide": {"t": "是 + tính từ + 的", "x": "Để nói vật thuộc loại nào, như màu sắc, dùng 是 ... 的.", "e": [["车是红色的。", "Xe màu đỏ.", "chē shì hóng sè de."]]},
+  "z_but": {"t": "不过, 但是: nhưng", "x": "Cả hai đều là \"nhưng\" và đứng đầu vế sau. 不过 nhẹ và đời thường hơn, 但是 rõ ràng hơn.", "e": [["很小,但是很贵。", "Nhỏ nhưng đắt.", "hěn xiǎo, dàn shì hěn guì."]]},
+  "z_zhi": {"t": "只要 (zhǐ yào): chỉ cần, chỉ mất", "x": "只 là \"chỉ\", đứng trước động từ. 只要 + số tiền nghĩa là \"chỉ có ... thôi\".", "e": [["只有一个。", "Chỉ có một cái.", "zhǐ yǒu yí gè."]]},
+  "z_dei": {"t": "得 (děi): phải", "x": "Khi đọc là děi, chữ này nghĩa là \"phải\" và đứng trước động từ.", "e": [["我得走了。", "Tôi phải đi rồi.", "wǒ děi zǒu le."]]},
+  "z_duo": {"t": "多 + tính từ: bao nhiêu", "x": "多 đặt trước tính từ để hỏi mức độ: 多大 (to cỡ nào, bao nhiêu tuổi), 多高 (cao bao nhiêu).", "e": [["你多高?", "Bạn cao bao nhiêu?", "nǐ duō gāo?"]]},
+  "z_hao": {"t": "好吗?: được không?", "x": "Nói xong đề nghị rồi thêm 好吗 để hỏi ý người nghe. Cách rủ này rất nhẹ nhàng.", "e": [["我们走,好吗?", "Mình đi nhé?", "wǒ men zǒu, hǎo ma?"]]},
+  "z_from": {"t": "从...起: từ ... trở đi", "x": "Mốc thời gian nằm giữa 从 và 起.", "e": [["从今天起", "từ hôm nay trở đi", "cóng jīn tiān qǐ"]]}
 },
 "lines": {
   "c1_01": {
@@ -119,7 +119,7 @@
   },
   "c1_03": {
     "br": {"w": [["Este cachorro", "con chó này"], ["é", "là"], ["da senhora", "của dì, của bà"]], "n": ["este", "ser", "senhor", "contr", "yesno"], "s": "\"ser + de\" nói vật thuộc về ai. \"da\" là de + a. Dùng \"a senhora\" để lễ phép với dì Hoa."},
-    "pt": {"w": [["Este cão", "con chó này"], ["é", "là"], ["da senhora", "của dì, của bà"]], "n": ["este", "ser", "senhor", "contr", "yesno"], "s": "\"ser + de\" nói vật thuộc về ai. \"da\" là de + a. Ở Bồ Đào Nha, con chó là \"cão\", không dùng \"cachorro\"."},
+    "pt": {"w": [["Este cão", "con chó này"], ["é", "là"], ["da senhora", "của dì, của bà"]], "n": ["este", "ser", "senhor", "contr", "yesno"], "s": "\"ser + de\" nói vật thuộc về ai. \"da\" là de + a. Ở Bồ Đào Nha, con chó là \"cão\", còn \"cachorro\" thường chỉ chó con."},
     "zh": {"w": [["这", "đây, cái này", "zhè"], ["是", "là", "shì"], ["您的", "của dì (kính trọng)", "nín de"], ["狗", "chó", "gǒu"], ["吗", "không, ạ?", "ma"]], "n": ["z_shi", "z_nin", "z_de", "z_ma"], "s": "Câu kể là 这是您的狗 (Đây là chó của dì). Thêm 吗 là thành câu hỏi."}
   },
   "c1_04": {
@@ -142,7 +142,7 @@
     "zh": {"w": [["跟", "theo, cùng", "gēn"], ["我", "mình", "wǒ"], ["走", "đi", "zǒu"], ["吧", "nhé", "ba"]], "n": ["z_gen", "z_ba"], "s": "Cụm 跟我 đứng trước động từ. 走 là \"đi, rời đi\", khác với 去 là \"đi đến\"."}
   },
   "c2_01": {
-    "br": {"w": [["Sumiu", "đã biến mất (sumir)"], ["um sapato", "một chiếc giày"]], "n": ["verb_first", "past", "art"], "s": "\"sumir\" là từ đời thường của người Brazil, nghĩa là \"biến đâu mất\". Động từ đứng trước vì điều quan trọng là \"mất rồi\"."},
+    "br": {"w": [["Sumiu", "đã biến mất (sumir)"], ["um sapato", "một chiếc giày"]], "n": ["verb_first", "past", "art"], "s": "\"sumir\" là từ đời thường, rất hay nghe ở Brazil, nghĩa là \"biến đâu mất\". Động từ đứng trước vì điều quan trọng là \"mất rồi\"."},
     "pt": {"w": [["Desapareceu", "đã biến mất (desaparecer)"], ["um sapato", "một chiếc giày"]], "n": ["verb_first", "past", "art"], "s": "Động từ đứng trước vì điều quan trọng là \"mất rồi\". Ở Bồ Đào Nha dùng \"desaparecer\", ít nói \"sumir\"."},
     "zh": {"w": [["一只", "một chiếc", "yì zhī"], ["鞋", "giày", "xié"], ["不见了", "không thấy đâu nữa", "bú jiàn le"]], "n": ["z_mw", "z_le", "z_bu"], "s": "只 là lượng từ cho một chiếc trong đôi, cả đôi thì dùng 双. 不见了 là cụm cố định: biến mất rồi."}
   },
@@ -202,7 +202,7 @@
   "c3_06": {
     "br": {"w": [["Pode", "có thể (poder)"], ["fazer um desconto", "giảm giá, bớt tiền"]], "n": ["poder", "yesno"], "s": "\"fazer um desconto\" là cụm cố định. Dùng \"pode\" với người bán là đủ lịch sự."},
     "pt": {"w": [["Pode", "có thể (poder)"], ["fazer-me", "làm cho tôi"], ["um desconto", "một khoản giảm giá"]], "n": ["poder", "yesno", "clit_pt"], "s": "\"fazer um desconto\" là bớt tiền, \"-me\" là \"cho tôi\". Dùng \"pode\" chứ không phải \"podes\" để lịch sự với người bán."},
-    "zh": {"w": [["可以", "có thể", "kěyǐ"], ["便宜", "rẻ", "piányi"], ["一点", "một chút", "yìdiǎn"], ["吗", "không?", "ma"]], "n": ["z_keyi", "z_ma"], "s": "Tính từ + 一点 là \"hơn một chút\": 便宜一点 là rẻ hơn chút. Câu trả giá quen thuộc nhất."}
+    "zh": {"w": [["可以", "có thể", "kěyǐ"], ["便宜", "rẻ", "piányi"], ["一点", "một chút", "yìdiǎn"], ["吗", "không?", "ma"]], "n": ["z_keyi", "z_ma"], "s": "Tính từ + 一点 là \"hơn một chút\": 便宜一点 là rẻ hơn chút. Câu trả giá quen thuộc."}
   },
   "c3_07": {
     "br": {"w": [["Que", "... quá"], ["delícia", "món ngon tuyệt"]], "n": ["excl"], "s": "\"delícia\" là danh từ: \"Thật là một món ngon!\". Khen đồ ăn rất hay dùng."},
@@ -245,7 +245,7 @@
     "zh": {"w": [["在这儿", "ở đây", "zài zhèr"], ["等", "đợi", "děng"], ["我", "mình", "wǒ"]], "n": ["z_where"], "s": "Nghĩa đen: \"Ở đây đợi mình\". 这儿 là cách nói miền Bắc của 这里."}
   },
   "c4_02": {
-    "br": {"w": [["São", "là (ser, số nhiều)"], ["oito horas", "tám giờ"], ["Vamos", "chúng ta đi (ir)"], ["para a aula", "vào tiết học"]], "n": ["ser", "plural", "vamos", "para"], "s": "Giờ từ hai trở lên dùng \"são\", riêng một giờ thì \"É uma hora\"."},
+    "br": {"w": [["São", "là (ser, số nhiều)"], ["oito horas", "tám giờ"], ["Vamos", "chúng ta đi (ir)"], ["para a aula", "vào tiết học"]], "n": ["ser", "plural", "vamos", "para"], "s": "Giờ từ hai trở lên dùng \"são\", còn một giờ thì \"É uma hora\". \"Meio-dia\" (12 giờ trưa) và \"meia-noite\" (nửa đêm) cũng dùng \"é\"."},
     "zh": {"w": [["八点", "tám giờ", "bā diǎn"], ["了", "rồi", "le"], ["上课", "vào học", "shàngkè"], ["吧", "thôi", "ba"]], "n": ["z_le", "z_ba"], "s": "Giờ nói bằng số + 点, không cần 是. 上课 là bắt đầu tiết học, 下课 là hết tiết."}
   },
   "c4_03": {
@@ -254,8 +254,8 @@
     "zh": {"w": [["大家", "mọi người", "dàjiā"], ["好", "chào", "hǎo"], ["我", "mình", "wǒ"], ["叫", "tên là", "jiào"], ["{ten}", "tên của bạn", "{ten}"]], "n": ["z_name"], "s": "Chào ai thì ghép người đó + 好: 大家好, 老师好 (chào thầy cô)."}
   },
   "c4_04": {
-    "br": {"w": [["Posso", "tôi có thể (poder)"], ["sentar", "ngồi xuống"], ["aqui", "ở đây"]], "n": ["poder", "sentar", "yesno"], "s": "\"Posso...?\" là cách xin phép gọn và lịch sự nhất. Thay động từ là dùng được ở mọi nơi."},
-    "pt": {"w": [["Posso", "tôi có thể (poder)"], ["sentar-me", "ngồi xuống"], ["aqui", "ở đây"]], "n": ["poder", "sentar", "clit_pt", "yesno"], "s": "\"Posso...?\" là cách xin phép gọn và lịch sự nhất. Đuôi \"-me\" vì người ngồi là \"tôi\"."},
+    "br": {"w": [["Posso", "tôi có thể (poder)"], ["sentar", "ngồi xuống"], ["aqui", "ở đây"]], "n": ["poder", "sentar", "yesno"], "s": "\"Posso...?\" là cách xin phép gọn và lịch sự. Thay động từ là dùng được ở mọi nơi."},
+    "pt": {"w": [["Posso", "tôi có thể (poder)"], ["sentar-me", "ngồi xuống"], ["aqui", "ở đây"]], "n": ["poder", "sentar", "clit_pt", "yesno"], "s": "\"Posso...?\" là cách xin phép gọn và lịch sự. Đuôi \"-me\" vì người ngồi là \"tôi\"."},
     "zh": {"w": [["我", "mình", "wǒ"], ["可以", "có thể", "kěyǐ"], ["坐", "ngồi", "zuò"], ["这儿", "ở đây", "zhèr"], ["吗", "không?", "ma"]], "n": ["z_keyi", "z_ma"], "s": "坐这儿 là nói gọn. Đầy đủ là 坐在这儿."}
   },
   "c4_05": {
@@ -327,7 +327,7 @@
   "c6_01": {
     "br": {"w": [["Quero", "tôi muốn (querer)"], ["comprar", "mua"], ["uma luminária", "một cái đèn"]], "n": ["querer", "drop", "art"], "s": "Mẫu: quero + động từ gốc. Muốn nhẹ nhàng hơn thì nói \"Queria comprar...\"."},
     "pt": {"w": [["Queria", "tôi muốn (querer)"], ["comprar", "mua"], ["um candeeiro", "một cái đèn"]], "n": ["queria", "drop", "art"], "s": "Mẫu: queria + động từ gốc. Ở Bồ Đào Nha, đèn bàn là \"candeeiro\"."},
-    "zh": {"w": [["我", "tôi, cháu", "wǒ"], ["想", "muốn", "xiǎng"], ["买", "mua", "mǎi"], ["一盏", "một cái", "yì zhǎn"], ["灯", "đèn", "dēng"]], "n": ["z_want", "z_mw"], "s": "盏 là lượng từ riêng cho đèn. 买 (thanh 3) là mua, 卖 (thanh 4) là bán, dễ nhầm."}
+    "zh": {"w": [["我", "tôi, cháu", "wǒ"], ["想", "muốn", "xiǎng"], ["买", "mua", "mǎi"], ["一盏", "một cái", "yì zhǎn"], ["灯", "đèn", "dēng"]], "n": ["z_want", "z_mw"], "s": "盏 là lượng từ hay dùng cho đèn. 买 (thanh 3) là mua, 卖 (thanh 4) là bán, dễ nhầm."}
   },
   "c6_02": {
     "br": {"w": [["A luminária", "cái đèn"], ["fica", "nằm ở (ficar)"], ["ao lado", "bên cạnh"], ["da cama", "của cái giường"]], "n": ["place", "contr", "art"], "s": "Nghĩa đen của \"ao lado de\" là \"ở phía bên của\"."},
@@ -356,7 +356,7 @@
   },
   "c6_07": {
     "br": {"w": [["Obrigada", "cảm ơn (nữ nói)"], ["por", "vì"], ["cuidar", "chăm sóc"], ["dele", "nó"]], "n": ["obg", "por", "prepinf", "dele"], "s": "\"cuidar\" luôn đi với \"de\": cuidar de + ele = cuidar dele. Ở đây \"dele\" là \"nó\", không phải \"của nó\"."},
-    "pt": {"w": [["Obrigada", "cảm ơn (nữ nói)"], ["por", "vì"], ["cuidares", "bạn chăm sóc (cuidar)"], ["dele", "nó"]], "n": ["obg", "por", "infpes", "dele"], "s": "\"cuidares\" có đuôi -es để biết người chăm là \"bạn\". \"cuidar\" luôn đi với \"de\", nên ở đây \"dele\" là \"nó\"."},
+    "pt": {"w": [["Obrigada", "cảm ơn (nữ nói)"], ["por", "vì"], ["cuidares", "bạn chăm sóc (cuidar)"], ["dele", "nó"]], "n": ["obg", "por", "infpes", "dele"], "s": "\"cuidares\" có đuôi -es để biết người chăm là \"bạn\". \"cuidar\" với nghĩa chăm sóc đi với \"de\", nên ở đây \"dele\" là \"nó\"."},
     "zh": {"w": [["谢谢", "cảm ơn", "xièxie"], ["你", "bạn", "nǐ"], ["照顾", "chăm sóc", "zhàogù"], ["它", "nó", "tā"]], "n": [], "s": "Cảm ơn vì việc gì thì nói thẳng 谢谢 + ai + việc đó, không cần từ \"vì\"."}
   },
   "c7_01": {
@@ -399,7 +399,7 @@
     "zh": {"w": [["你的", "của bạn", "nǐ de"], ["狗", "chó", "gǒu"], ["长", "có ngoại hình", "zhǎng"], ["什么样", "như thế nào", "shénme yàng"]], "n": ["z_de", "z_qw"], "s": "Chữ 长 có hai cách đọc: zhǎng là \"lớn lên, trông\", cháng là \"dài\"."}
   },
   "c7_09": {
-    "br": {"w": [["Eu", "tôi, dì"], ["vou", "sẽ (ir)"], ["procurar", "tìm"], ["com você", "cùng với bạn"]], "n": ["ir_inf", "voce"], "s": "Nói ra \"eu\" để nhấn: \"chính dì sẽ đi cùng\". Tiếng Bồ không có từ riêng cho \"dì\" hay \"cháu\" khi xưng hô."},
+    "br": {"w": [["Eu", "tôi, dì"], ["vou", "sẽ (ir)"], ["procurar", "tìm"], ["com você", "cùng với bạn"]], "n": ["ir_inf", "voce"], "s": "Nói ra \"eu\" để nhấn: \"chính dì sẽ đi cùng\". Khi tự xưng, tiếng Bồ luôn là \"eu\", không đổi theo vai \"dì\" hay \"cháu\"."},
     "pt": {"w": [["Eu", "tôi, dì"], ["vou", "sẽ (ir)"], ["procurar", "tìm"], ["contigo", "cùng với bạn"]], "n": ["ir_inf", "comigo"], "s": "Nói ra \"eu\" để nhấn: \"chính dì sẽ đi cùng\". Tiếng Bồ không có từ riêng cho \"dì\" hay \"cháu\" khi xưng hô."},
     "zh": {"w": [["我", "tôi, dì", "wǒ"], ["跟", "cùng", "gēn"], ["你", "bạn, cháu", "nǐ"], ["一起", "cùng nhau", "yìqǐ"], ["去", "đi", "qù"], ["找", "tìm", "zhǎo"]], "n": ["z_gen", "z_dir"], "s": "Trật tự cố định: ai + 跟 ai + 一起 + làm gì."}
   },
@@ -414,7 +414,7 @@
   },
   "c7_12": {
     "br": {"w": [["De que tamanho", "cỡ nào"], ["ele", "nó"], ["é", "là (ser)"]], "n": ["qword", "ser"], "s": "Nghĩa đen: \"Nó thuộc cỡ nào?\". Giới từ \"de\" phải đứng trước từ để hỏi, không để ở cuối câu."},
-    "pt": {"w": [["De que tamanho", "cỡ nào"], ["é", "là (ser)"], ["ele", "nó"]], "n": ["qword", "ser"], "s": "Nghĩa đen: \"Nó thuộc cỡ nào?\". Ở Bồ Đào Nha, động từ đứng trước chủ ngữ trong câu hỏi: \"é ele\"."},
+    "pt": {"w": [["De que tamanho", "cỡ nào"], ["é", "là (ser)"], ["ele", "nó"]], "n": ["qword", "ser"], "s": "Nghĩa đen: \"Nó thuộc cỡ nào?\". Ở Bồ Đào Nha, câu hỏi có từ để hỏi thường đưa động từ lên trước chủ ngữ: \"é ele\"."},
     "zh": {"w": [["它", "nó", "tā"], ["有", "có, chừng", "yǒu"], ["多大", "to cỡ nào", "duō dà"]], "n": ["z_duo", "z_qw"], "s": "有 ở đây nghĩa là \"đạt tới mức\". Hỏi về người thì 多大 lại là \"bao nhiêu tuổi\"."}
   },
   "c7_13": {
@@ -448,7 +448,7 @@
     "zh": {"w": [["从", "từ", "cóng"], ["现在", "bây giờ", "xiànzài"], ["起", "trở đi", "qǐ"], ["你的", "của bạn", "nǐ de"], ["名字", "tên", "míngzi"], ["叫", "là, gọi là", "jiào"], ["{cun}", "tên chú cún", "{cun}"]], "n": ["z_from", "z_de", "z_name"], "s": "Mốc thời gian đứng đầu, sau đó mới đến câu chính."}
   },
   "c8_06": {
-    "br": {"w": [["Vamos", "chúng ta đi (ir)"], ["para casa", "về nhà"]], "n": ["vamos", "para"], "s": "\"casa\" nghĩa là nhà của mình thì không có mạo từ. \"para a casa\" lại là đến một ngôi nhà nào đó."},
+    "br": {"w": [["Vamos", "chúng ta đi (ir)"], ["para casa", "về nhà"]], "n": ["vamos", "para"], "s": "\"casa\" nghĩa là nhà của mình thì không có mạo từ. Có \"a\" là nhà của ai đó cụ thể: \"para a casa da Ana\"."},
     "zh": {"w": [["我们", "chúng ta", "wǒmen"], ["回家", "về nhà", "huí jiā"], ["吧", "thôi", "ba"]], "n": ["z_ba", "z_dir"], "s": "回家 không cần từ \"đến\". Nói tự nhiên như \"về nhà\" trong tiếng Việt."}
   },
   "c8_07": {
@@ -493,7 +493,7 @@
     "zh": {"w": [["你好", "xin chào", "nǐ hǎo"]], "n": [], "s": "Bạn bè đã thân thì hay chào nhau bằng 嗨 (hāi) hoặc gọi tên."}
   },
   "idle_linh": {
-    "br": {"w": [["Até", "cho đến, hẹn đến"], ["amanhã", "ngày mai"]], "n": [], "s": "\"Até\" + thời điểm là câu tạm biệt: \"Até logo\" (lát gặp nhé), \"Até segunda\" (thứ hai gặp nhé)."},
+    "br": {"w": [["Até", "cho đến, hẹn đến"], ["amanhã", "ngày mai"]], "n": [], "s": "\"Até\" + thời điểm là câu tạm biệt: \"Até logo\" (hẹn gặp lại), \"Até segunda\" (thứ hai gặp nhé)."},
     "zh": {"w": [["明天", "ngày mai", "míngtiān"], ["见", "gặp", "jiàn"]], "n": ["z_time"], "s": "Thời gian + 见 là câu tạm biệt: 明天见, 晚上见 (tối gặp nhé). 再见 là \"gặp lại\"."}
   },
   "idle_linh_shop": {
@@ -553,7 +553,7 @@
     "zh": {"w": [["地毯", "tấm thảm", "dìtǎn"], ["在", "ở", "zài"], ["房间", "căn phòng", "fángjiān"], ["中间", "ở giữa", "zhōngjiān"]], "n": ["z_zai"], "s": "Cùng mẫu với câu nói về cái đèn, chỉ thay món đồ."}
   },
   "c6_17": {
-    "br": {"w": [["O cobertor", "cái chăn"], ["fica", "nằm ở (ficar)"], ["em cima", "phía trên"], ["da cama", "của cái giường"]], "n": ["place", "contr", "art"], "s": "\"em cima de\" là \"ở trên\". Trái nghĩa là \"ở dưới\": embaixo de (Brazil), debaixo de (Bồ Đào Nha)."},
+    "br": {"w": [["O cobertor", "cái chăn"], ["fica", "nằm ở (ficar)"], ["em cima", "phía trên"], ["da cama", "của cái giường"]], "n": ["place", "contr", "art"], "s": "\"em cima de\" là \"ở trên\". Trái nghĩa là \"ở dưới\": debaixo de (cả hai nước), embaixo de (chỉ Brazil)."},
     "zh": {"w": [["被子", "cái chăn", "bèizi"], ["在", "ở", "zài"], ["床上", "trên giường", "chuáng shàng"]], "n": ["z_zai"], "s": "上 là nói gọn của 上面, ghép thẳng sau danh từ: 床上, 桌子上."}
   },
   "c6_18": {

@@ -204,3 +204,9 @@ body:has(#pane:not([hidden])) #hud { visibility: hidden; }
 .gram ul { margin-top: 6px; padding-left: 14px; border-left: 3px solid #ead5b3; list-style: none; }
 .gram li { padding: 2px 0; }
 .gram li span { display: block; font-size: 15px; color: var(--soft); }
+.gram .real { margin-top: 14px; padding: 2px 16px 14px; background: #fbeacb; border-radius: 14px; }
+.gram .real h2 { margin-top: 12px; }
+.gram .ways { margin: 0; padding: 0; border: 0; }
+.gram .ways li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ead5b3; line-height: 1.4; }
+.gram .ways b { font-size: 17px; }
+.gram .ways em { display: block; font-size: 15px; font-style: normal; color: var(--deep); }
