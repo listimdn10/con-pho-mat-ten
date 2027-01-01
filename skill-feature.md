@@ -85,7 +85,7 @@ tests/                      npm test
 
 1. Đứng cách món còn xám dưới 1,5 m thì hiện nút "Gọi tên".
 2. Từ chưa gặp thì cho nghe và nhớ trước. Mặc định cho chọn 1 trong 3 đáp án. Máy có mic dùng được thì thêm nút phụ "Nói": nghe rồi chấm.
-3. Đúng: món lên màu trong 0,7 giây, cộng 5 xu, ghi vào lịch ôn.
+3. Đúng: món lên màu trong 0,7 giây, cộng 5 xu, ghi vào lịch ôn. Ở chương 1, màu còn loang ra vùng quanh món đó.
 4. Sai: nhân vật phản ứng buồn cười, không trừ gì.
 
 ### Kho từ

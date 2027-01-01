@@ -181,6 +181,12 @@ Kệ hàng học từ đặt sát tường bắc của góc nới thêm bên ph�
 
 Món chưa gọi tên hiện màu xám ấm. Gọi đúng thì chuyển dần về màu gốc trong 0,7 giây. Riêng đài phun nước, nước cũng đổi từ xám sang xanh.
 
+Chương 1, trước khi đài phun nước có tên, **cả phố xám hết**: đất, nhà, cây, trời, mây, dây cờ, dì Hoa và chú Bo; bảng hiệu trống chữ. Chỉ cô gái, khăn của cún và mũi tên vàng còn màu, để nhìn là biết việc cần làm.
+
+Gọi đúng một món thì màu loang từ món đó ra xung quanh trong 1,5 giây (cái cây và ghế 9,5 m, bông hoa 10 m), camera lùi ra cho thấy. Vật cùng loại ở khắp phố cũng lên màu theo: gọi "cái cây" thì mọi cây (cả cây cọ và cây trong công viên) xanh lại, ghế và hoa cũng vậy. Món chưa có tên nằm trong vùng loang vẫn xám. Đủ ba món thì đài phun nước loang 24 m, trời xanh lại, chữ bay về bảng hiệu.
+
+Trong code: vật liệu của phố dùng `townMat`, vùng loang nằm ở `POOLS` (`kit.ts`), bán kính ở `SPREAD` (`town.ts`).
+
 ## 9. Camera và ánh sáng (Three.js)
 
 | Mục | Giá trị |

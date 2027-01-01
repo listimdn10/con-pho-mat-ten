@@ -5,7 +5,7 @@ import map from "./data/map.json";
 import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
 import { RAIN, pickRain, review, type Store } from "./systems/store";
 import type { AreaId, Chapter, Lang, Learn, Line, Step } from "./systems/types";
-import { bell, chime, plop, song, thunder, whistle } from "./systems/voice";
+import { bell, chime, plop, song, thunder, whistle, wind } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
 import { chooseOne, chooseShirt } from "./ui/choose";
 import { pickOne } from "./ui/pick";
@@ -20,7 +20,7 @@ import type { Area, Door, Spot, Thing } from "./world/area";
 import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
 import { ITEMS, type Item } from "./world/furniture";
 import { HomeShop } from "./world/homeshop";
-import { ball, box, fadeMat, MAT, WAVE, grp, put, rbox, type Part } from "./world/kit";
+import { ball, box, canvasTex, fadeMat, MAT, WAVE, grp, put, rbox, type Part } from "./world/kit";
 import { backpack, basket, bowParts, food, oneShoe, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
 import { LINH, SonShop } from "./world/cosmetics";
@@ -113,6 +113,7 @@ export class Game {
     this.dog.coat(st.chapter);
     this.mood(true);
     this.sync();
+    if (this.fresh) { WAVE.value.set(0, 0, 95); this.town.sky(1, 1, true); } // màn đầu thấy phố còn đủ màu, để cảnh mở màn làm nó phai đi
     // chương 8 chơi dở trong công viên thì bắt đầu lại ngay ở đó
     if (st.chapter === 8 && st.step > 0 && st.step < 9 && this.area === this.town) {
       const L = map.last, [x, z] = st.step === 1 ? L.start : [L.seat[0] + 1.6, L.seat[1] - 1.3];
@@ -438,8 +439,12 @@ export class Game {
   private mood(instant = false) {
     const { colored, chapter, step } = this.store.data.story, lit = colored.includes("fountain");
     const sung = chapter > 5 || (chapter === 5 && CHAPTERS[4].steps.slice(0, step).some((s) => s.type === "event" && s.event === "show"));
-    this.town.mood(lit ? 1 : 0.4, sung ? 1 : lit ? 0.75 : 0.45, instant); // hát xong đêm hội thì cả công viên lên màu
+    this.town.mood(lit ? 1 : 0, sung ? 1 : lit ? 0.75 : 0, instant); // hát xong đêm hội thì cả công viên lên màu
+    this.town.sky(lit ? 1 : 0, lit ? 1 : 0, instant);
+    this.town.spread(chapter < 7 ? colored : [], instant); // đêm mưa thì cả phố nhạt đi như nhau
   }
+  /** Chưa qua lời thoại đầu tiên: còn phải xem cảnh mở màn. */
+  private get fresh() { const s = this.store.data.story; return s.chapter === 1 && s.step === 0 && !s.colored.length; }
 
   private replay() {
     this.store.data.story = { chapter: 1, step: 0, colored: [] };
@@ -490,6 +495,7 @@ export class Game {
       case "say":
         await this.reach(area, () => {}, () => true);
         this.setGoal("goalStory", null);
+        if (s.lines[0] === "c1_01" && this.fresh) await this.openingScene();
         if (s.lines[0] === "c5_08") this.noteView(true);
         if (s.lines[0] === "c7_07") this.benchView(true);
         if (s.lines[0] === "c8_07") this.doorView(true);
@@ -2098,6 +2104,7 @@ export class Game {
       this.paint(th.id);
       this.addCoins(COINS.name);
       const st = this.store.data.story, extra = this.chapter?.onColored;
+      if (st.chapter === 1 && this.area === this.town) await this.spreadScene(th);
       if (extra && !st.colored.includes(extra.color) && st.colored.length >= extra.count) await this.fountainScene(extra.color);
       this.store.save();
     }
@@ -2128,16 +2135,89 @@ export class Game {
     this.hud();
   }
 
+  /** Ngày trước món nào cũng có tên. Gió thổi bay hết tên, rồi màu rút khỏi phố. */
+  private async openingScene() {
+    const tall = this.begin(), town = this.town, l = this.store.lang, ease = (x: number) => x * x * (3 - 2 * x);
+    const clamp = (x: number) => Math.max(0, Math.min(1, x));
+    this.me.body.g.visible = this.dog.body.b.visible = false; // hôm sau cô ấy mới dọn đến
+    const from = { x: -5, y: 2, z: 4.5, dist: tall ? 18 : 19, yaw: 2.08, pitch: 0.3 }; // nhìn về dãy tiệm phía tây: thấy cả bảng hiệu lẫn món có tên
+    const f = (this.view.focus = { ...from });
+    this.view.cut(0.12);
+    const tags = ["tree", "bench", "flower", "fountain"].map((id, i) => {
+      const th = town.thing(id)!, text = wordText(word(id), l);
+      const tex = canvasTex(512, 128, (g) => {
+        g.font = '700 62px "Be Vietnam Pro","PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif';
+        const w = Math.min(500, g.measureText(text).width + 64);
+        g.fillStyle = "#fffaf2";
+        g.beginPath();
+        g.roundRect(256 - w / 2, 12, w, 104, 52);
+        g.fill();
+        g.fillStyle = "#4a2f3c";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(text, 256, 67, 440);
+      });
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, fog: false }));
+      const size = tall ? 4.4 : 3.6;
+      s.scale.set(size, size / 4, 1);
+      s.position.set(th.x, th.h + 0.7, th.z);
+      s.renderOrder = 9;
+      this.scene.add(s);
+      return { s, x: th.x, y: th.h + 0.7, late: i * 0.22 };
+    });
+    this.caption("capNamed");
+    let at = 0, said = 0;
+    await this.animate((dt) => {
+      at += dt;
+      if (!said && at > 2.4) { said = 1; this.caption("capWind"); wind(); town.sky(1, 0); }
+      if (said === 1 && at > 5) { said = 2; this.caption("capGrey"); town.sky(0, 0); }
+      for (const q of tags) {
+        const k = clamp((at - 2.7 - q.late) / 1.3);
+        if (!this.still) {
+          q.s.position.set(q.x + k * k * 9, q.y + Math.sin(at * 2 + q.late * 9) * 0.06 + k * 2.6, q.s.position.z);
+          q.s.material.rotation = -k * 0.9;
+        }
+        q.s.material.opacity = 1 - k * k;
+      }
+      WAVE.value.z = at < 5 ? 95 : 48 * (1 - ease(clamp((at - 5) / 2.2))) - 1;
+      if (!this.still) f.dist = from.dist + Math.min(at, 8) * 0.22;
+      return at > 8.6;
+    });
+    await this.fade(true);
+    tags.forEach(({ s }) => { s.removeFromParent(); s.material.map?.dispose(); s.material.dispose(); });
+    WAVE.value.z = -10;
+    this.mood(true);
+    this.caption(null);
+    this.me.body.g.visible = this.dog.body.b.visible = true;
+    this.view.focus = null;
+    this.view.cut(0.12);
+    await this.fade(false);
+    this.busy = false;
+  }
+
+  /** Chương 1: lùi camera ra xem màu loang từ món vừa gọi tên. */
+  private async spreadScene(th: Thing) {
+    const tall = this.view.cam.aspect < 1;
+    this.view.focus = { x: th.x, y: 1.4, z: th.z, dist: tall ? 13 : 11, yaw: Math.atan2(-th.x, -th.z), pitch: 0.42 }; // đứng từ phía đài phun nước nhìn ra, khỏi bị cây che
+    this.caption("capSpread", { m: wordText(word(th.word), meaningLang(this.store.lang)) });
+    await wait(this.still ? 300 : 500);
+    this.mood();
+    chime();
+    await wait(1900);
+    this.caption(null);
+    this.view.focus = null;
+  }
+
   /** Món thứ ba có tên: đài phun nước tự lên màu, kéo theo cả quảng trường. */
   private async fountainScene(id: string) {
     const f = this.town.thing(id)!, p = this.me.pos;
     await wait(700);
-    this.view.focus = { x: f.x, y: 1.3, z: f.z, dist: 8.5, yaw: Math.atan2(p.x - f.x, p.z - f.z) };
+    this.view.focus = { x: f.x, y: 1.8, z: f.z, dist: 12, pitch: 0.32, yaw: Math.atan2(p.x - f.x, p.z - f.z) };
     this.setGoal("goalStory", null);
     await wait(900);
     this.paint(id);
     this.mood();
-    await wait(2300);
+    await wait(2600);
     this.view.focus = null;
   }
 
@@ -2468,12 +2548,13 @@ export class Game {
     if (zone !== this.lastZone) { this.lastZone = zone; this.town.shade(zone === "park"); this.hud(); }
     if (this.senderGo) {
       const s = this.sender;
-      // đi hết con hẻm rồi rẽ khuất sau góc nhà, vẫn xoay lưng để không lộ mặt trước chương 8
+      // đi qua hết góc nhà (tường sau ở x = 22) rồi mới rẽ vòng ra sau nhà, hơi xoay lưng để không lộ mặt trước chương 8
       const turned = s.pos.x >= map.sender.to[0];
-      if (turned) s.pos.z -= dt * 2; else s.pos.x += dt * 2.4;
-      s.heading = turn(s.heading, turned ? 2.2 : Math.PI / 2, Math.min(1, dt * 8));
+      s.heading = turn(s.heading, turned ? 2.6 : Math.PI / 2, Math.min(1, dt * 4));
+      s.pos.x += Math.sin(s.heading) * dt * 2.4;
+      s.pos.z += Math.cos(s.heading) * dt * 2.4;
       s.animate(dt, t, true);
-      if (s.pos.z < map.sender.to[1] - 3) this.senderGo = false;
+      if (s.pos.z < map.sender.to[1] - 3.4) this.senderGo = false;
     } else if (this.sender.body.g.visible && !script) this.sender.animate(dt, t, false);
     this.lead();
     this.area.update(dt, t);

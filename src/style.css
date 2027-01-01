@@ -28,7 +28,7 @@ button:disabled { cursor: default; opacity: .55; }
 #hud { position: fixed; left: var(--l); right: var(--r); top: var(--t); display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; pointer-events: none; }
 #hud .card { pointer-events: auto; } /* khoảng trống giữa các nút vẫn bấm được vào cảnh */
 .place { padding: 14px 22px; max-width: min(520px, 46vw); }
-#goal { transform-origin: 0 50%; font-size: 26px; font-weight: 700; line-height: 1.25; color: var(--deep); margin-bottom: 4px; }
+#goal { text-wrap: balance; transform-origin: 0 50%; font-size: 26px; font-weight: 700; line-height: 1.25; color: var(--deep); margin-bottom: 4px; }
 #goal.new { animation: goal .5s ease-out 2; }
 @keyframes goal { 40% { transform: scale(1.05); } }
 .where { font-size: 15px; color: var(--soft); }
@@ -62,7 +62,7 @@ button:disabled { cursor: default; opacity: .55; }
 #bubble.note { left: 50%; top: auto; bottom: calc(var(--b) + 24px); translate: -50% 0; text-align: center; }
 .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .row .big { flex: 1; min-height: 44px; }
-#caption { position: fixed; left: 50%; bottom: calc(var(--b) + 24px); translate: -50% 0; width: max-content; max-width: 88vw; padding: 12px 20px; font-weight: 600; }
+#caption { text-wrap: balance; position: fixed; left: 50%; bottom: calc(var(--b) + 24px); translate: -50% 0; width: max-content; max-width: 88vw; padding: 12px 20px; font-weight: 600; }
 
 #panel { position: fixed; right: var(--r); top: calc(var(--t) + 78px); width: min(390px, calc(100vw - 32px)); max-height: calc(100dvh - 120px); overflow-y: auto; padding: 18px 22px; }
 #ask { position: fixed; right: var(--r); bottom: calc(var(--b) + 6px); width: min(420px, calc(100vw - 28px)); max-height: calc(100dvh - 150px); overflow-y: auto; padding: 16px 20px 20px; }

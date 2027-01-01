@@ -4,7 +4,7 @@ import { LOOKS, Npc } from "../actors/cast";
 import { person } from "../actors/models";
 import type { AreaId, Learn } from "../systems/types";
 import { colorThing, fadeThings, type Area, type Door, type Thing, type Zone } from "./area";
-import { canvasTex, ball, box, cyl, fadeMat, grp, merge, mix, put, rbox, ring, rnd, type FadeMaterial, type Part, type V3 } from "./kit";
+import { canvasTex, ball, box, cyl, fadeMat, grp, MAT, merge, mix, POOLS, put, rbox, ring, rnd, townMat, type FadeMaterial, type Part, type V3 } from "./kit";
 import { homeGoods } from "./furniture";
 import { Rain } from "./rain";
 import * as P from "./props";
@@ -19,6 +19,11 @@ const SIGNS: Record<Sign, { front: string; text: Record<Learn, string> }> = {
   school: { front: "#7b8fd6", text: { pt: "Escola", zh: "学校" } },
 };
 
+
+/** Gọi đúng tên món nào ở chương 1 thì màu loang ra xung quanh món đó, bán kính chừng này. */
+const SPREAD: Record<string, number> = { tree: 9.5, bench: 9.5, flower: 10, fountain: 24 };
+/** Trời ngày: lúc đủ màu và lúc phố mất màu. */
+const DAY = [["#7fc4e8", "#c3c1bd"], ["#cdebf3", "#d6d3ce"], ["#fdeeda", "#e6e2db"]], FOG = ["#d5ecef", "#d6d3ce"];
 
 /** Lúc chỉ còn một quầng sáng, ánh sáng chung giảm đi chừng này. */
 export const DARK = 0.76;
@@ -41,8 +46,27 @@ export class Town implements Area {
   /** vật cản tròn [x, z, bán kính] */
   solids: [number, number, number][] = [];
   ground: THREE.Mesh;
-  private square = fadeMat(1);
-  private far = fadeMat(1);
+  private square = townMat();
+  private far = townMat();
+  /** mây, dây cờ, dì Hoa và chú Bo: xám cùng trời cho tới khi đài phun nước có tên */
+  private airMat = townMat();
+  private air = { now: 1, goal: 1 };
+  /** chữ trên bảng hiệu: 0 là gió thổi bay hết, 1 là đủ chữ */
+  private letters = { now: 1, goal: 1, drawn: 1 };
+  private learn: Learn = "pt";
+  private spreads = Object.entries(SPREAD).map(([id, r]) => ({ id, r, on: false, k: 0 }));
+  /** vật cùng loại với món ở chương 1 (mọi cái cây, mọi ghế, mọi bông hoa): gọi đúng tên thì cả loại lên màu */
+  private kin: { id: string; base: FadeMaterial; mat: FadeMaterial }[] = [];
+  /** Tách vật cùng loại trong khối đã gộp sang vật liệu riêng. `kinds`: mã từ của khối → món ở chương 1. */
+  private kindred(root: THREE.Object3D, base: FadeMaterial, kinds: (w: string) => string | undefined) {
+    root.traverse((o) => {
+      const id = o instanceof THREE.Mesh && kinds(o.userData.w ?? "");
+      if (!id) return;
+      let kin = this.kin.find((x) => x.id === id && x.base === base);
+      if (!kin) this.kin.push((kin = { id, base, mat: townMat() }));
+      (o as THREE.Mesh).material = kin.mat;
+    });
+  }
   private paveMat: FadeMaterial;
   private signs: { key: Sign; mat: FadeMaterial }[] = [];
   private deco = {} as Record<Learn, THREE.Group>;
@@ -69,7 +93,7 @@ export class Town implements Area {
     });
     pave.wrapS = pave.wrapT = THREE.RepeatWrapping;
     pave.repeat.set(26, 26);
-    this.paveMat = fadeMat(1, { map: pave, vertexColors: false, roughness: 0.95 });
+    this.paveMat = townMat({ map: pave, vertexColors: false, roughness: 0.95 });
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), this.paveMat);
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.receiveShadow = true;
@@ -90,6 +114,7 @@ export class Town implements Area {
     for (const l of ["pt", "zh"] as const) this.deco[l] = this.strings(l);
     for (const [x, y, z, s] of [[-22, 19, -46, 1.7], [6, 23, -50, 2], [30, 20, -38, 1.6], [-38, 20, 4, 1.7], [38, 21, 8, 1.6], [0, 22, 46, 1.8]]) {
       const m = P.cloud(this.root, [x, y, z]);
+      m.material = this.airMat;
       m.scale.setScalar(s);
       m.lookAt(0, y, 0);
       this.clouds.push(m);
@@ -98,6 +123,7 @@ export class Town implements Area {
     this.pawsMesh.visible = false;
     this.npcs = map.npcs.map((n) => new Npc(this.root, LOOKS[(n.id === "linh" ? "linh_out" : n.id) as "hoa" | "bo"], n.id, n.x, n.z, n.ry, n.h, n.idle, still));
     for (const s of map.market.stalls) this.npcs.push(new Npc(this.root, LOOKS[`seller_${s.id as "onion"}`], `seller_${s.id}`, s.x + 0.85, s.z, -Math.PI / 2, 1.95, "idle_market", still));
+    for (const n of this.npcs) if (n.id === "hoa" || n.id === "bo") n.body.g.traverse((o) => { if (o instanceof THREE.Mesh && o.material === MAT) o.material = this.airMat; });
     this.market(false);
   }
 
@@ -109,9 +135,9 @@ export class Town implements Area {
       g.fillStyle = a;
       g.fillRect(0, 0, 8, 256);
     });
-    this.skies = [sky(["#7fc4e8", "#cdebf3", "#fdeeda"]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"]), sky(["#161c42", "#2b3468", "#4d5088"]), sky(["#7c8fc4", "#d3b3c6", "#ffdcb8"])];
+    this.skies = [sky(DAY.map((c) => c[0]) as [string, string, string]), sky(["#2f2f6e", "#7d5a9e", "#f0a27c"]), sky(["#161c42", "#2b3468", "#4d5088"]), sky(["#7c8fc4", "#d3b3c6", "#ffdcb8"])];
     s.background = this.skies[0];
-    s.fog = new THREE.Fog("#d5ecef", 38, 95);
+    s.fog = new THREE.Fog(FOG[0], 38, 95);
     // Cường độ trong skill-ui.md dành cho r128; bản Three.js mới cần nhân thêm π.
     s.add(this.hemi);
     const sun = this.sun;
@@ -129,7 +155,7 @@ export class Town implements Area {
     const at = (g: THREE.Object3D, x: number, z: number, ry: number) => { g.position.set(x, 0, z); g.rotation.y = ry; };
     const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI;
     const sign = (key: Sign) => {
-      const mat = fadeMat(1, { vertexColors: false });
+      const mat = townMat( { vertexColors: false });
       this.signs.push({ key, mat });
       return mat;
     };
@@ -174,7 +200,7 @@ export class Town implements Area {
       const g = grp(this.root, s * 1.7, 0, -13.4), p: Part[] = [];
       for (let i = 0; i < 5; i++) p.push([cyl(0.045, 0.045, 1.5 + i * 0.11, 8), "#4a6272", [-s * (0.12 + i * 0.36), 0.8 + i * 0.055, 0]]);
       for (const y of [0.35, 1.3]) p.push([box(1.66, 0.08, 0.08), "#4a6272", [-s * 0.84, y, 0]]);
-      put(g, "", p);
+      put(g, "", p, [0, 0, 0], 3, this.far);
       this.gate.push(g);
     }
     put(root, "", hedge);
@@ -189,7 +215,7 @@ export class Town implements Area {
     const school = P.house(root, 12, "#fff6e8", "#d9705c", "#5b72c0");
     school.position.set(-18.1, 0, map.school.gate[1]);
     school.rotation.y = Math.PI / 2;
-    const sign = fadeMat(1, { vertexColors: false }), gate = this.schoolGate = grp(this.root, map.school.gate[0], 0, map.school.gate[1]);
+    const sign = townMat({ vertexColors: false }), gate = this.schoolGate = grp(this.root, map.school.gate[0], 0, map.school.gate[1]);
     this.signs.push({ key: "school", mat: sign });
     P.schoolGate(gate, sign, map.school.half, map.school.end);
     for (const g of [root, gate]) {
@@ -202,6 +228,7 @@ export class Town implements Area {
     put(trees, "tree", [[cyl(0.09, 0.14, 1.9, 10), "#a9714b", [cx + 0.95, 2.05, cz + 0.55], [0, -0.5, -1.45]]]); // cành cho Mèo Đậu ngồi
     trees.traverse((o) => (o.receiveShadow = true));
     merge(trees, this.far);
+    this.kindred(trees, this.far, () => "tree");
     this.parkSolids = [...map.parkTrees.map(([x, z]) => [x, z, 0.5]), [cx, cz, 0.5], [15, -28, 4.2], ...this.schoolFence()] as [number, number, number][];
     this.shade(false);
   }
@@ -221,6 +248,7 @@ export class Town implements Area {
     P.cafe(root).position.set(cx, 0, cz);
     this.solids.push([cx, cz, 0.85], [cx - 1.15, cz + 0.2, 0.4], [cx + 1.15, cz + 0.1, 0.4]);
     merge(root, this.square);
+    this.kindred(root, this.square, (w) => ({ tree: "tree", apple: "tree", bench: "bench", flower: "flower", pot: "flower" })[w]);
   }
 
   private makeThings() {
@@ -357,7 +385,7 @@ export class Town implements Area {
   /** Trời tối dần về đêm hội. */
   evening(on: boolean) {
     this.scene.background = this.skies[on ? 1 : 0];
-    this.scene.fog!.color.set(on ? "#a97f9c" : "#d5ecef");
+    if (on) this.scene.fog!.color.set("#a97f9c"); else this.paintDay();
     this.hemi.color.set(on ? "#b7aef0" : "#e6f3ff");
     this.hemi.groundColor.set(on ? "#a8788c" : "#c9a68f");
     this.hemi.intensity = (on ? 0.8 : 0.72) * Math.PI;
@@ -451,6 +479,7 @@ export class Town implements Area {
     const root = grp(this.root);
     for (const [x, z, s] of map.palms) P.palm(grp(root, x, 0, z), s).rotation.y = rnd() * 6;
     merge(root, this.square);
+    this.kindred(root, this.square, () => "tree");
     return root;
   }
 
@@ -486,7 +515,7 @@ export class Town implements Area {
         }
       }
     }
-    put(root, l === "pt" ? "flags" : "lantern", p, [0, 0, 0], 1);
+    put(root, l === "pt" ? "flags" : "lantern", p, [0, 0, 0], 1, this.airMat);
     return root;
   }
 
@@ -507,10 +536,50 @@ export class Town implements Area {
   }
   private farGoal = 1;
 
+  /** Trời, mây, dây cờ và chữ trên bảng hiệu: 1 là đủ màu, đủ chữ. */
+  sky(k: number, letters = k, instant = false) {
+    this.air.goal = k;
+    this.letters.goal = letters;
+    if (!instant) return;
+    this.air.now = k;
+    this.letters.now = letters;
+    this.airMat.userData.sat.value = k;
+    this.paintDay();
+    this.write();
+  }
+  private paintDay() {
+    const k = this.air.now, tex = this.skies[0], g = (tex.image as HTMLCanvasElement).getContext("2d")!, a = g.createLinearGradient(0, 0, 0, 256);
+    DAY.forEach(([c, grey], i) => a.addColorStop([0, 0.6, 1][i], mix(grey, c, k)));
+    g.fillStyle = a;
+    g.fillRect(0, 0, 8, 256);
+    tex.needsUpdate = true;
+    if (this.scene.background === tex) this.scene.fog!.color.set(mix(FOG[1], FOG[0], k));
+  }
+
+  /** Những vùng quanh món đã gọi tên. Vùng mới thì loang dần ra, trừ khi nạp lại tiến độ. */
+  spread(ids: string[], instant = false) {
+    this.spreads.forEach((s, i) => {
+      const at = this.thing(s.id)!, p = POOLS.value[i];
+      s.on = ids.includes(s.id);
+      p.x = at.x;
+      p.y = at.z;
+      if (!s.on) { p.z = -10; s.k = 0; }
+      else if (instant) { p.z = s.r; s.k = 1; }
+      else p.z = Math.max(0, p.z);
+    });
+  }
+
   dress(l: Learn) {
     this.deco.pt.visible = l === "pt";
     this.deco.zh.visible = l === "zh";
     this.palms.visible = l === "pt";
+    this.learn = l;
+    this.write();
+  }
+
+  /** Viết chữ lên bảng hiệu. Lúc chữ đang bay thì từng chữ rời bảng lần lượt từ trái sang phải. */
+  private write() {
+    const k = (this.letters.drawn = this.letters.now);
     for (const s of this.signs) {
       s.mat.map?.dispose();
       s.mat.map = canvasTex(1024, 158, (g) => {
@@ -518,9 +587,25 @@ export class Town implements Area {
         g.fillRect(0, 0, 1024, 158);
         g.fillStyle = "#fff6e4";
         g.font = '700 92px "Be Vietnam Pro","PingFang SC","Noto Sans SC","Noto Sans CJK SC",sans-serif';
-        g.textAlign = "center";
         g.textBaseline = "middle";
-        g.fillText(SIGNS[s.key].text[l], 512, 85);
+        const text = SIGNS[s.key].text[this.learn];
+        if (k >= 1) {
+          g.textAlign = "center";
+          g.fillText(text, 512, 85);
+          return;
+        }
+        let x = 512 - g.measureText(text).width / 2;
+        [...text].forEach((c, i, all) => {
+          const gone = Math.max(0, Math.min(1, (1 - k) * 2 - i / all.length)), w = g.measureText(c).width;
+          if (gone < 1) {
+            g.save();
+            g.globalAlpha = 1 - gone;
+            if (!this.still) { g.translate(x + gone * gone * 260, 85 - gone * 60); g.rotate(gone * 0.9); } else g.translate(x, 85);
+            g.fillText(c, 0, 0);
+            g.restore();
+          }
+          x += w;
+        });
       });
       s.mat.needsUpdate = true;
     }
@@ -607,6 +692,15 @@ export class Town implements Area {
     far.value += Math.sign(this.farGoal - far.value) * Math.min(Math.abs(this.farGoal - far.value), dt * 0.4);
     this.square.userData.sat.value = this.paveMat.userData.sat.value = s.now;
     this.signs.forEach((x) => (x.mat.userData.sat.value = far.value));
+    const toward = (v: { now: number; goal: number }, step: number) => (v.now += Math.sign(v.goal - v.now) * Math.min(Math.abs(v.goal - v.now), step));
+    if (this.air.now !== this.air.goal) {
+      this.airMat.userData.sat.value = toward(this.air, dt * 0.6);
+      this.paintDay();
+    }
+    if (this.letters.now !== this.letters.goal) toward(this.letters, dt * 0.6);
+    if (this.letters.drawn !== this.letters.now && (Math.abs(this.letters.drawn - this.letters.now) > 0.03 || this.letters.now === this.letters.goal)) this.write();
+    this.spreads.forEach((x, i) => { const p = POOLS.value[i]; if (x.on && p.z < x.r) p.z = Math.min(x.r, p.z + (dt * x.r) / 1.5); if (x.on) x.k = Math.min(1, x.k + dt / 1.5); });
+    for (const x of this.kin) x.mat.userData.sat.value = Math.max(x.base.userData.sat.value, this.spreads.find((s) => s.id === x.id)!.k);
     if (!this.still) this.crowds.forEach((g, i) => (g.position.y = g.visible ? 0.2 + Math.abs(Math.sin(t * 4.3 + i * 1.5)) * 0.05 : 0));
     if (this.drops.visible) {
       for (let i = 0; i < 132; i++) {

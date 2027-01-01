@@ -47,19 +47,24 @@ let seed = 7;
 export const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 export interface FadeMaterial extends THREE.MeshStandardMaterial {
-  userData: { sat: { value: number } };
+  userData: { sat: { value: number }; pool: { value: number } };
 }
 
 /** Sóng màu lan ra ở cuối truyện: tâm x, z và bán kính. Trong vòng thì mọi thứ đủ màu. */
 export const WAVE = { value: new THREE.Vector3(0, 0, -10) };
 
+/** Những vùng đã có màu ở chương 1, mỗi vùng một tâm x, z và bán kính. Chỉ vật liệu của phố (`townMat`) chịu ảnh hưởng. */
+export const POOLS = { value: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, -10)) };
+
 /** Vật liệu có thể phai màu: sat = 0 là xám ấm, 1 là đủ màu. */
 export function fadeMat(sat = 1, params: THREE.MeshStandardMaterialParameters = {}): FadeMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide, ...params });
-  m.userData = { sat: { value: sat } };
+  m.userData = { sat: { value: sat }, pool: { value: 0 } };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSat = m.userData.sat;
     sh.uniforms.uWave = WAVE;
+    sh.uniforms.uPools = POOLS;
+    sh.uniforms.uPool = m.userData.pool;
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vFlat;")
       .replace("#include <project_vertex>", `#include <project_vertex>
@@ -69,16 +74,24 @@ export function fadeMat(sat = 1, params: THREE.MeshStandardMaterialParameters = 
         #endif
         vFlat = (modelMatrix * flatPos).xz;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uSat;\nuniform vec3 uWave;\nvarying vec2 vFlat;")
+      .replace("#include <common>", "#include <common>\nuniform float uSat;\nuniform vec3 uWave;\nuniform vec3 uPools[4];\nuniform float uPool;\nvarying vec2 vFlat;\nfloat inside(vec3 c) { return 1. - smoothstep(c.z - 5., c.z, distance(vFlat, c.xy)); }")
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
         float grey = dot(diffuseColor.rgb, vec3(.3, .59, .11)) * .6 + .16;
-        diffuseColor.rgb = mix(grey * vec3(1.03, 1., .95), diffuseColor.rgb, max(uSat, 1. - smoothstep(uWave.z - 5., uWave.z, distance(vFlat, uWave.xy))));`,
+        float pool = uPool * max(max(inside(uPools[0]), inside(uPools[1])), max(inside(uPools[2]), inside(uPools[3])));
+        diffuseColor.rgb = mix(grey * vec3(1.03, 1., .95), diffuseColor.rgb, max(max(uSat, pool), inside(uWave)));`,
       );
   };
   m.customProgramCacheKey = () => "fade";
   return m as unknown as FadeMaterial;
+}
+
+/** Vật liệu của phố: ngoài độ đậm riêng còn lên màu khi nằm trong một vùng đã gọi tên. */
+export function townMat(params: THREE.MeshStandardMaterialParameters = {}) {
+  const m = fadeMat(1, params);
+  m.userData.pool.value = 1;
+  return m;
 }
 
 export const MAT = fadeMat(1);
