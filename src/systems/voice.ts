@@ -10,10 +10,46 @@ let current: SpeechSynthesisUtterance | null = null; // giữ tham chiếu, Safa
 
 export type SpeakResult = "ok" | "unsupported" | "no-voice" | "error";
 
+export type VoiceInfo = Pick<SpeechSynthesisVoice, "name" | "lang" | "voiceURI" | "localService">;
+/** Mã tiếng của giọng. Linux ghi giọng Bồ Đào Nha chỉ là "pt", nên đoán nước theo tên. */
+const tag = (v: VoiceInfo) => {
+  const s = v.lang.replace("_", "-");
+  return /^(pt|por)$/i.test(s) ? (/bra[sz]il/i.test(v.name) ? "pt-BR" : "pt-PT") : s;
+};
+
+/** Điểm của một giọng: càng cao càng dễ nghe. Chỉ đoán theo tên, vì trình duyệt không cho biết chất lượng. */
+function score(v: VoiceInfo, online: boolean) {
+  const s = `${v.name} ${v.voiceURI}`;
+  let n = 0;
+  if (/premium|neural|natural/i.test(s)) n += 60;
+  else if (/enhanced|siri/i.test(s)) n += 50;
+  else if (/google/i.test(s)) n += 40;
+  else if (/luciana|joana|catarina|ting-?ting|婷婷/i.test(s)) n += 35;
+  if (/espeak|speech-dispatcher|eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(s)) n -= 50; // giọng rô bốt và giọng đùa của máy
+  if (!v.localService && !online) n -= 200; // giọng cần mạng mà đang mất mạng
+  return n;
+}
+
+/** Các giọng đọc được tiếng này, hay nhất đứng trước. Có giọng đúng vùng (Brazil hay Bồ Đào Nha, đại lục) thì bỏ giọng vùng khác. */
+export function rankVoices<T extends VoiceInfo>(vs: T[], l: Lang, online = true, code = CODE[l]): T[] {
+  const same = vs.filter((v) => tag(v).slice(0, 2).toLowerCase() === l), exact = same.filter((v) => tag(v).toLowerCase() === code.toLowerCase() || (l === "zh" && /^(zh-Hans|cmn)/i.test(tag(v))) || l === "vi");
+  const pool = exact.length ? exact : same, plain = pool.filter((v) => !v.name.includes("+")); // eSpeak có cả trăm biến thể "+tên"
+  return [...(plain.length ? plain : pool)].sort((a, b) => score(b, online) - score(a, online));
+}
+
+/** giọng người chơi tự chọn trong Cài đặt, theo voiceURI */
+let picked: Partial<Record<Lang, string>> = {};
+export const useVoices = (v: Partial<Record<Lang, string>>) => { picked = v; };
+/** Máy chỉ có giọng của nước khác, ví dụ học kiểu Bồ Đào Nha mà chỉ có giọng Brazil. */
+export const foreignVoice = (v?: VoiceInfo) => !!v && /^pt-/i.test(tag(v)) && tag(v).toLowerCase() !== CODE.pt.toLowerCase();
+export const voicesFor = (l: Lang) => rankVoices(synth?.getVoices() ?? [], l, navigator.onLine);
+/** Trình duyệt nạp giọng trễ thì gọi lại. */
+export const onVoices = (f: () => void) => synth?.addEventListener?.("voiceschanged", f);
+export const offVoices = (f: () => void) => synth?.removeEventListener?.("voiceschanged", f);
+
 export function findVoice(l: Lang) {
-  const vs = synth?.getVoices() ?? [];
-  const tag = (v: SpeechSynthesisVoice) => v.lang.replace("_", "-");
-  return { any: vs.length > 0, voice: vs.find((v) => tag(v) === CODE[l]) ?? vs.find((v) => tag(v).slice(0, 2) === l) };
+  const list = voicesFor(l);
+  return { any: (synth?.getVoices() ?? []).length > 0, voice: list.find((v) => v.voiceURI === picked[l]) ?? list[0] };
 }
 
 export function speak(text: string, l: Lang, rate = 0.9): Promise<SpeakResult> {

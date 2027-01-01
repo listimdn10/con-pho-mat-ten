@@ -1,12 +1,13 @@
 import { pinyin } from "pinyin-pro";
 import { describe, expect, it } from "vitest";
 import map from "../src/data/map.json";
-import { CHAPTERS, LINES, WORDS, line, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
+import { CHAPTERS, CODE, LINES, WORDS, line, setPtKind, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
 import { grade } from "../src/systems/grade";
 import { MAX_KHO, RAIN, fresh, khoAdd, khoAnswer, parse, pickRain, review, today } from "../src/systems/store";
 
 import { STOCK } from "../src/world/cabinet";
 import { GOWNS, PANTS, WEAR, noDress, putOn, takeOff, worn } from "../src/actors/clothes";
+import { rankVoices } from "../src/systems/voice";
 import { goods } from "../src/world/goods";
 
 const known = (id: string) => WORDS.has(id);
@@ -192,5 +193,52 @@ describe("quần áo mặc thử", () => {
     const old = fresh() as unknown as { player: { closet?: string[] } };
     delete old.player.closet;
     expect(parse(JSON.stringify(old), (id) => WORDS.has(id)).player.closet).toEqual([]);
+  });
+});
+
+describe("chọn giọng đọc", () => {
+  const v = (name: string, lang: string, localService = true, voiceURI = name) => ({ name, lang, localService, voiceURI });
+  const first = (vs: ReturnType<typeof v>[], l: "pt" | "zh", on = true) => rankVoices(vs, l, on)[0]?.name;
+  it("iPhone: Luciana và Tingting trước giọng Eloquence", () => {
+    const ios = [v("Eddy (Portuguese (Brazil))", "pt-BR"), v("Joana", "pt-PT"), v("Luciana", "pt-BR"), v("Flo (Chinese (China mainland))", "zh-CN"), v("Sinji", "zh-HK"), v("Tingting", "zh-CN")];
+    expect([first(ios, "pt"), first(ios, "zh")]).toEqual(["Luciana", "Tingting"]);
+    expect(rankVoices(ios, "pt").map((x) => x.name)).not.toContain("Joana");
+  });
+  it("Chrome: giọng Google khi có mạng, giọng trong máy khi mất mạng", () => {
+    const pc = [v("Microsoft Maria", "pt-BR"), v("Google português do Brasil", "pt_BR", false)];
+    expect([first(pc, "pt"), first(pc, "pt", false)]).toEqual(["Google português do Brasil", "Microsoft Maria"]);
+  });
+  it("bỏ biến thể eSpeak, và vẫn dùng giọng vùng khác nếu không còn gì", () => {
+    expect(rankVoices([v("Portuguese (Brazil)+Annie", "pt-BR"), v("Portuguese (Brazil)", "pt-BR")], "pt").map((x) => x.name)).toEqual(["Portuguese (Brazil)"]);
+    expect(first([v("Joana", "pt-PT")], "pt")).toBe("Joana");
+    expect(first([v("Joana", "pt-PT")], "zh")).toBeUndefined();
+  });
+});
+
+describe("tiếng Bồ của Bồ Đào Nha", () => {
+  const snap = () => JSON.stringify([[...WORDS.values()], [...LINES.values()]]);
+  it("đủ mọi từ, có cách đọc, đổi qua đổi lại không mất gì", () => {
+    const before = snap();
+    setPtKind("pt");
+    try {
+      expect([CODE.pt, wordText(word("fridge"), "pt"), line("c1_06").pt, line("c1_06").accept?.pt?.[0]]).toEqual(["pt-PT", "o frigorífico", "Anda cá!", "anda cá"]);
+      for (const w of WORDS.values()) {
+        expect(w.pt.article, w.id).toMatch(/^(o|a|os|as)$/);
+        expect(w.pt.word && w.pt.read && w.example.pt.every(([a, r]) => a && r), w.id).toBeTruthy();
+      }
+      const all = [...[...WORDS.values()].map((w) => wordText(w, "pt") + w.example.pt.map((x) => x[0]).join(" ")), ...[...LINES.values()].map((x) => x.pt)].join("\n");
+      expect(all).not.toMatch(/você|cachorr|geladeira|sorvete|xícara|xampu|cadê|luminária|gostos|\bOi\b|tênis/i);
+      for (const x of LINES.values()) for (const k of ["{ten}", "{cun}"]) expect(x.pt.includes(k), x.id).toBe(x.zh.includes(k));
+      for (let i = 0; i < 50; i++) for (const id of WORDS.keys()) expect(new Set([id, ...wrongWords(id, "pt").map((x) => x.id)].map((k) => wordText(word(k), "pt"))).size, id).toBe(3);
+    } finally { setPtKind("br"); }
+    expect(snap()).toBe(before);
+  });
+  it("ưu tiên giọng Bồ Đào Nha, không có thì dùng tạm giọng Brazil", () => {
+    const v = (name: string, lang: string) => ({ name, lang, localService: true, voiceURI: name });
+    expect(rankVoices([v("Luciana", "pt-BR"), v("Joana", "pt-PT")], "pt", true, "pt-PT")[0].name).toBe("Joana");
+    expect(rankVoices([v("Luciana", "pt-BR")], "pt", true, "pt-PT")[0].name).toBe("Luciana");
+    const linux = [v("Portuguese (Brazil)", "pt-BR"), v("Portuguese (Portugal)", "pt"), v("Portuguese (Portugal)+Annie", "pt")]; // Firefox trên Ubuntu
+    expect(rankVoices(linux, "pt", true, "pt-PT").map((x) => x.name)).toEqual(["Portuguese (Portugal)"]);
+    expect(rankVoices(linux, "pt", true, "pt-BR").map((x) => x.name)).toEqual(["Portuguese (Brazil)"]);
   });
 });

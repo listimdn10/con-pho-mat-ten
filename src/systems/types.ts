@@ -1,4 +1,6 @@
 export type Learn = "pt" | "zh";
+/** tiếng Bồ Brazil hay tiếng Bồ của Bồ Đào Nha */
+export type PtKind = "br" | "pt";
 export type Lang = "vi" | Learn;
 
 export interface Word {

@@ -1,12 +1,16 @@
 # Con phố mất tên
 
-Game học tiếng Bồ (Brazil) và tiếng Trung, trong đó người chơi gọi đúng tên đồ vật để trả lại màu cho con phố.
+Game học tiếng Bồ (Brazil hoặc Bồ Đào Nha) và tiếng Trung, trong đó người chơi gọi đúng tên đồ vật để trả lại màu cho con phố.
 
 ## Ngôn ngữ
 
 **Tiếng đang học**:
 Tiếng Bồ hoặc tiếng Trung mà người chơi đang luyện.
 _Tránh_: chế độ ngôn ngữ, ngôn ngữ (đứng một mình)
+
+**Kiểu tiếng Bồ**:
+Tiếng Bồ đang học là của Brazil (mặc định) hay của Bồ Đào Nha; khác nhau ở từ, câu, cách đọc và giọng.
+_Tránh_: tiếng Bồ chuẩn, tiếng địa phương
 
 **Ngôn ngữ giao diện**:
 Thứ tiếng của nút bấm và hướng dẫn, độc lập với **Tiếng đang học**.

@@ -91,7 +91,7 @@ export class Game {
     $("point").innerHTML = ICON.point;
     $("point").onclick = () => { const g = this.target?.(); if (g) this.view.face(this.me.pos, g.x, g.z); $("stage").focus({ preventScroll: true }); };
     $("bag").onclick = () => (this.panels.open === "kho" ? this.panels.close() : this.panels.openKho());
-    $("gear").onclick = () => { this.panels.close(); this.view.stop(); settings(store, (l) => this.setUi(l), () => this.replay(), () => void this.rename()); };
+    $("gear").onclick = () => { this.panels.close(); this.view.stop(); settings(store, (l) => this.setUi(l), () => this.replay(), () => void this.rename(), () => this.relabel()); };
     $("gear").innerHTML = ICON.gear;
     $("shelf").onclick = () => this.browse();
     this.restore();
@@ -2350,17 +2350,22 @@ export class Game {
     this.hud();
   }
 
+  /** Chữ tiếng Bồ vừa đổi (Brazil hay Bồ Đào Nha): vẽ lại nhãn, đóng bảng và lời chào đang mở. */
+  private relabel() {
+    this.panels.refresh();
+    this.near = null;
+    this.hideBubble();
+    this.town.dress(this.store.lang);
+    if (this.area instanceof Room) this.area.cabinet?.label(this.store.lang);
+    this.hud();
+  }
+
   private setLearning(l: Learn) {
     if (this.busy || this.store.lang === l) return;
     this.store.data.learning = l;
     this.store.save();
-    this.panels.refresh();
-    this.near = null;
-    this.hideBubble();
-    this.town.dress(l);
-    if (this.area instanceof Room) this.area.cabinet?.label(l);
+    this.relabel();
     this.drawLangs();
-    this.hud();
   }
 
   private drawLangs() {

@@ -1,9 +1,12 @@
 import { SHIRTS, SIZES } from "../actors/cast";
+import { ptMore } from "../systems/content";
 import type { Learn } from "../systems/types";
 import { $, button, el, header, say, t } from "./dom";
 import { meaningLang } from "./panels";
 
 interface Item { id: string; vi: string; pt: string; zh: string; py: string; hex?: string }
+
+const name = (x: Item, l: Learn) => (l === "pt" ? ptMore(x.pt) : x[l]);
 
 /** Một hàng nút chọn. Chữ hiện bằng tiếng đang học, bấm là nghe đọc. */
 function group(l: Learn, label: string, items: readonly Item[], now: () => string, pick: (id: string) => void) {
@@ -12,9 +15,9 @@ function group(l: Learn, label: string, items: readonly Item[], now: () => strin
   g.setAttribute("aria-label", label);
   const mark = () => [...g.children].forEach((b, i) => b.setAttribute("aria-pressed", String(items[i].id === now())));
   for (const x of items) {
-    const b = button("", () => { pick(x.id); mark(); void say(x[l], l); });
+    const b = button("", () => { pick(x.id); mark(); void say(name(x, l), l); });
     if (x.hex) { const i = el("i"); i.style.background = x.hex; b.append(i); }
-    const text = el("span", x[l], "", l);
+    const text = el("span", name(x, l), "", l);
     text.append(el("small", l === "zh" ? `${x.py} · ${x[m]}` : x[m]));
     b.append(text);
     g.append(b);

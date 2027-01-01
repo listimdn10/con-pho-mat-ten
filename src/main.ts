@@ -1,15 +1,18 @@
+import { useVoices } from "./systems/voice";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "./style.css";
 import { Game } from "./game";
-import { WORDS } from "./systems/content";
+import { WORDS, setPtKind } from "./systems/content";
 import { Store } from "./systems/store";
 import { $, setUiLang, t } from "./ui/dom";
 import { startScreen } from "./ui/dialogs";
 
 const store = new Store((id) => WORDS.has(id));
 setUiLang(store.data.ui);
+useVoices(store.data.voices);
+setPtKind(store.data.ptKind);
 $("load").textContent = t("loading");
 
 // nhường một khung hình để dòng "Đang dựng phố" kịp hiện

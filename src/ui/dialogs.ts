@@ -1,7 +1,8 @@
 import type { Store } from "../systems/store";
-import type { Lang, Learn } from "../systems/types";
-import { canListen } from "../systems/voice";
-import { $, button, el, header, t } from "./dom";
+import { setPtKind } from "../systems/content";
+import type { Lang, Learn, PtKind } from "../systems/types";
+import { canListen, foreignVoice, offVoices, onVoices, voicesFor } from "../systems/voice";
+import { $, button, el, header, say, soundButton, t } from "./dom";
 
 const NAMES: Record<Lang, string> = { vi: "Tiếng Việt", pt: "Português", zh: "中文" };
 
@@ -77,8 +78,38 @@ export function confirmBox(text: string, yes: string): Promise<boolean> {
   });
 }
 
-export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => void, onRename: () => void) {
-  const s = store.data, msg = el("p", "", "vmsg");
+const SAMPLE = { br: "Oi! Vamos passear com o cachorro?", pt: "Olá! Vamos passear o cão?", zh: "你好!我们带小狗去散步吧。" };
+
+/** Chọn giọng đọc cho từng tiếng, đổi là nghe thử ngay. */
+function voiceRows(store: Store) {
+  const box = el("div", "", "voices"), { voices } = store.data;
+  const draw = () => box.replaceChildren(...(["pt", "zh"] as const).map((l) => {
+    const row = el("div", "", "voice"), label = el("label"), list = voicesFor(l).slice(0, 20), sel = el("select"), sample = l === "pt" ? SAMPLE[store.data.ptKind] : SAMPLE.zh;
+    sel.append(new Option(list.length ? t("voiceAuto", { v: list[0].name }) : t("voiceNone"), ""));
+    for (const v of list) sel.append(new Option(v.name, v.voiceURI));
+    sel.value = list.some((v) => v.voiceURI === voices[l]) ? voices[l]! : "";
+    sel.disabled = !list.length;
+    const test = () => void say(sample, l);
+    sel.onchange = () => {
+      if (sel.value) voices[l] = sel.value; else delete voices[l];
+      store.save();
+      test();
+    };
+    label.append(el("span", t("voiceOf", { l: t(l) })), sel);
+    const play = soundButton(sample, l, t("voiceTry"));
+    play.disabled = !list.length;
+    row.append(label, play);
+    if (l === "pt" && foreignVoice(list[0])) row.append(el("small", t("voiceOther")));
+    return row;
+  }));
+  const late = () => (box.isConnected ? draw() : offVoices(late));
+  draw();
+  onVoices(late);
+  return box;
+}
+
+export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => void, onRename: () => void, onPt: () => void) {
+  const s = store.data, msg = el("p", "", "vmsg"), again = () => settings(store, onUi, onReplay, onRename, onPt);
   msg.setAttribute("role", "status");
   const mic = el("input");
   mic.type = "checkbox";
@@ -108,8 +139,9 @@ export function settings(store: Store, onUi: (l: Lang) => void, onReplay: () => 
   save.append(button(t("download"), () => store.download()), button(t("upload"), () => file.click()), replay, file);
   if (s.dogName) save.prepend(button(t("nameChange"), () => { close(); onRename(); }));
   modal(header(t("settings"), close), el("p", t("uiLang"), "mean"),
-    picker<Lang>([["vi", NAMES.vi], ["pt", NAMES.pt], ["zh", NAMES.zh]], s.ui, (l) => { onUi(l); settings(store, onUi, onReplay, onRename); }),
-    micRow, el("small", t(canListen ? "micNote" : "micNone")), save, msg);
+    picker<Lang>([["vi", NAMES.vi], ["pt", NAMES.pt], ["zh", NAMES.zh]], s.ui, (l) => { onUi(l); again(); }),
+    el("p", t("ptKind"), "mean"), picker<PtKind>([["br", "Brasil"], ["pt", "Portugal"]], s.ptKind, (k) => { s.ptKind = k; setPtKind(k); store.save(); onPt(); again(); }), el("small", t("ptKindNote")),
+    el("p", t("voice"), "mean"), voiceRows(store), micRow, el("small", t(canListen ? "micNote" : "micNone")), save, msg);
 }
 
 export function chapterEnd(store: Store, chapter: number): Promise<void> {

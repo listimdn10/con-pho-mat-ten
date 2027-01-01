@@ -119,6 +119,12 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #modal h1 { font-size: 28px; line-height: 1.2; font-weight: 700; margin-bottom: 8px; }
 #modal label:not(.check) { display: block; margin-top: 16px; font-weight: 600; }
 #modal input:not([type="checkbox"]) { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 8px 14px; font: 600 18px var(--font); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 14px; }
+.voice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; }
+#modal .voice label { flex: 1; min-width: 0; margin-top: 0; }
+.voice .icon { min-width: 48px; height: 48px; }
+@media (max-width: 700px) { .voice .icon span { display: none; } } /* nhường chỗ cho tên giọng */
+.voice small { flex-basis: 100%; }
+.voice select { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; border: 2px solid #ead5b3; border-radius: 14px; background: #fffdf8; color: var(--ink); font: inherit; font-size: 16px; text-overflow: ellipsis; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 12px; font-weight: 600; }
 .check input { width: 24px; height: 24px; accent-color: var(--deep); }
 .coins { font-size: 22px; font-weight: 700; color: var(--deep); margin: 10px 0; }

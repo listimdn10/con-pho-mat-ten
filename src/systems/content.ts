@@ -1,12 +1,43 @@
 import linesJson from "../data/lines.json";
+import europe from "../data/pt-pt.json";
 import questsJson from "../data/quests.json";
 import wordsJson from "../data/words.json";
-import type { Chapter, Lang, Learn, Line, Word } from "./types";
+import type { Chapter, Lang, Learn, Line, PtKind, Word } from "./types";
 
 export const WORDS = new Map((wordsJson as unknown as Word[]).map((w) => [w.id, w]));
 export const LINES = new Map((linesJson as Line[]).map((l) => [l.id, l]));
 export const CHAPTERS = questsJson as Chapter[];
 export const CODE: Record<Lang, string> = { vi: "vi-VN", pt: "pt-BR", zh: "zh-CN" };
+
+/* ---------- tiếng Bồ: Brazil hay Bồ Đào Nha ---------- */
+
+type Pairs = [string, string][];
+const EU = europe as unknown as { words: Record<string, Word["pt"] & { example: Pairs }>; lines: Record<string, { pt: string; accept?: string[] }> };
+const BR = {
+  words: new Map([...WORDS].map(([id, w]) => [id, { pt: w.pt, example: w.example.pt }])),
+  lines: new Map([...LINES].map(([id, x]) => [id, { pt: x.pt, accept: x.accept }])),
+};
+/** vài chữ nằm ngoài words.json và lines.json: màu son, bông tai */
+const EU_MORE: Record<string, string> = { rosa: "cor-de-rosa", laranja: "cor de laranja", "o par menor": "o par mais pequeno" };
+let kind: PtKind = "br";
+export const ptKind = () => kind;
+export const ptMore = (s: string) => (kind === "pt" ? EU_MORE[s] ?? s : s);
+
+/** Đổi cả kho từ, câu thoại, giọng đọc và mic sang tiếng Bồ của nước đã chọn. Mã từ giữ nguyên nên tiến độ ôn không đổi. */
+export function setPtKind(k: PtKind) {
+  kind = k;
+  CODE.pt = k === "pt" ? "pt-PT" : "pt-BR";
+  for (const [id, w] of WORDS) {
+    const { example, ...pt } = k === "pt" ? EU.words[id] : { ...BR.words.get(id)!.pt, example: BR.words.get(id)!.example };
+    w.pt = pt;
+    w.example.pt = example;
+  }
+  for (const [id, x] of LINES) {
+    const br = BR.lines.get(id)!, eu = k === "pt" ? EU.lines[id] : undefined;
+    x.pt = eu?.pt ?? br.pt;
+    x.accept = eu?.accept ? { ...br.accept, pt: eu.accept } : br.accept;
+  }
+}
 
 export const word = (id: string) => {
   const w = WORDS.get(id);

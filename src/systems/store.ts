@@ -1,4 +1,4 @@
-import type { Lang, Learn } from "./types";
+import type { Lang, Learn, PtKind } from "./types";
 
 export const KEY = "conpho.save";
 export const MAX_KHO = 10;
@@ -19,6 +19,9 @@ export interface Save {
   learning: Learn | null;
   /** ask: chưa hỏi ý kiến về việc gửi giọng nói; on: đã đồng ý; off: người chơi tắt */
   mic: "ask" | "on" | "off";
+  /** giọng đọc tự chọn (voiceURI); bỏ trống là để game chọn. Máy khác không có giọng này thì game tự chọn lại */
+  voices: Partial<Record<Learn, string>>;
+  ptKind: PtKind;
   story: { chapter: number; step: number; colored: string[] };
   learn: Record<Learn, LearnState>;
   room: { item: string; x: number; z: number; ry: number }[];
@@ -35,6 +38,8 @@ export const fresh = (): Save => ({
   ui: "vi",
   learning: null,
   mic: "ask",
+  voices: {},
+  ptKind: "br",
   story: { chapter: 1, step: 0, colored: [] },
   learn: { pt: emptyLearn(), zh: emptyLearn() },
   room: [],
@@ -62,6 +67,8 @@ export function parse(text: string, knownWord: (id: string) => boolean): Save {
   s.ui = o.ui === "pt" || o.ui === "zh" ? o.ui : "vi";
   s.learning = o.learning === "pt" || o.learning === "zh" ? o.learning : null;
   s.mic = o.mic === true || o.mic === "on" ? "on" : o.mic === "off" ? "off" : "ask"; // bản đầu lưu true/false
+  s.ptKind = o.ptKind === "pt" ? "pt" : "br";
+  if (isObj(o.voices)) for (const l of ["pt", "zh"] as const) if (typeof o.voices[l] === "string") s.voices[l] = (o.voices[l] as string).slice(0, 200);
   s.story = { chapter: int(o.story.chapter, 1, 9, 1), step: int(o.story.step, 0, 99, 0), colored: strings(o.story.colored) };
   if (Array.isArray(o.room)) {
     s.room = o.room.filter(

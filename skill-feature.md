@@ -122,6 +122,10 @@ Nơi giữ những từ đang học. **Tối đa 10 từ cho mỗi ngôn ngữ**
 
 Thử lần lượt: file mp3 → `speechSynthesis` của trình duyệt → báo "Máy này chưa có giọng...". Đọc thường ở tốc độ 0,9, đọc chậm 0,7. Chỉ phát sau khi người chơi đã chạm hoặc bấm phím.
 
+Chọn giọng (`rankVoices` trong `voice.ts`): đúng vùng trước (pt-BR hoặc pt-PT theo kiểu đang học, zh-CN), rồi ưu tiên Premium, Neural, Enhanced, Google, Luciana, Tingting; đẩy eSpeak và giọng Eloquence (Eddy, Flo, Reed...) xuống cuối; mất mạng thì tránh giọng cần mạng. Người chơi đổi giọng trong Cài đặt, lưu ở `voices` theo `voiceURI`; máy khác không có giọng đó thì game tự chọn lại.
+
+**Kiểu tiếng Bồ** (Cài đặt, lưu ở `ptKind`: `br` mặc định, `pt`): bản Brazil nằm trong `words.json` và `lines.json`; bản Bồ Đào Nha nằm trong `pt-pt.json` (đủ mọi từ kèm cách đọc; câu thoại chỉ ghi câu nào khác). `setPtKind` trong `content.ts` thay chữ tại chỗ và đổi mã giọng đọc, mic. Mã từ giữ nguyên nên kho từ và lịch ôn không mất. **Thêm từ mới thì phải thêm ở cả `pt-pt.json`** (test sẽ báo nếu thiếu). Nút bấm của giao diện tiếng Bồ vẫn là kiểu Brazil.
+
 ## 5. Nói vào mic (STT)
 
 ```ts
