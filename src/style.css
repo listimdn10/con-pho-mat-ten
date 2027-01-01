@@ -185,3 +185,22 @@ body:has(#pane:not([hidden])) #hud { visibility: hidden; }
 #ask form { display: grid; gap: 10px; }
 #ask form input { width: 100%; min-height: 48px; padding: 8px 14px; font: 600 18px var(--font); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 14px; }
 .dogtag { justify-self: center; min-width: 120px; max-width: 100%; padding: 12px 26px; overflow-wrap: anywhere; text-align: center; font-size: 24px; font-weight: 700; line-height: 1.2; color: #7a3b2a; background: #ffe08a; border-radius: 999px; }
+
+/* ---------- giải thích câu thoại ---------- */
+#modal:has(.gram) { width: min(560px, calc(100vw - 20px)); padding: 0 22px 24px; }
+.gram header { position: sticky; top: 0; z-index: 1; margin: 0 -22px; padding: 12px 14px 8px 22px; background: var(--paper); }
+.gram h3, .gram dl, .gram dd, .gram ul { margin: 0; }
+.gram .said { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gram .said p { font-size: 21px; font-weight: 700; line-height: 1.3; }
+.gram small { display: block; font-size: 15px; font-weight: 500; color: var(--soft); }
+.gram h2 { margin: 20px 0 6px; font-size: 16px; font-weight: 700; color: var(--deep); }
+.gram h3 { font-size: 16px; font-weight: 700; }
+.gram dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.gram dt, .gram dd { padding: 7px 0; border-bottom: 1px solid #ead5b3; line-height: 1.35; }
+.gram dt { padding-right: 18px; font-size: 17px; font-weight: 700; }
+.gram p, .gram dd, .gram li { font-size: 16px; line-height: 1.5; }
+.gram section { padding: 12px 0; border-top: 1px solid #ead5b3; }
+.gram h2 + section { border-top: 0; padding-top: 2px; }
+.gram ul { margin-top: 6px; padding-left: 14px; border-left: 3px solid #ead5b3; list-style: none; }
+.gram li { padding: 2px 0; }
+.gram li span { display: block; font-size: 15px; color: var(--soft); }

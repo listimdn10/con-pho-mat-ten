@@ -88,6 +88,12 @@ tests/                      npm test
 3. Đúng: món lên màu trong 0,7 giây, cộng 5 xu, ghi vào lịch ôn. Ở chương 1, màu còn loang ra vùng quanh món đó.
 4. Sai: nhân vật phản ứng buồn cười, không trừ gì.
 
+### Giải thích câu thoại
+
+- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng: nghĩa từng từ, câu ghép thế nào, các điểm ngữ pháp kèm ví dụ.
+- Lời giải thích viết bằng tiếng Việt nên nút chỉ hiện khi giao diện là tiếng Việt. Lúc đang phải chọn đáp án thì không có nút, kẻo lộ câu đúng.
+- Nội dung ở `src/data/grammar.json`, chỉ tải khi bấm lần đầu. Mỗi câu có bản `br`, `zh`, và `pt` nếu khác bản Brazil. Sửa hay thêm câu thoại thì phải sửa cả ở đây, `tests/grammar.test.ts` sẽ báo nếu lệch.
+
 ### Kho từ
 
 Nơi giữ những từ đang học. **Tối đa 10 từ cho mỗi ngôn ngữ**: kho tiếng Bồ và kho tiếng Trung tách riêng.

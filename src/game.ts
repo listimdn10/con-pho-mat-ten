@@ -5,6 +5,7 @@ import map from "./data/map.json";
 import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
 import { RAIN, pickRain, review, type Store } from "./systems/store";
 import type { AreaId, Chapter, Lang, Learn, Line, Step } from "./systems/types";
+import { grammarButton } from "./ui/grammar";
 import { bell, chime, plop, song, thunder, whistle, wind } from "./systems/voice";
 import { ask, escapeAsk } from "./ui/ask";
 import { chooseOne, chooseShirt } from "./ui/choose";
@@ -686,7 +687,7 @@ export class Game {
       choices: [x, ...wrongLines(x.id, l)].map((y) => ({ text: text(y), read: read(y), meaning: fillLine(y, m, name), right: y === x })),
       wants: [text(x), ...(x[l].includes("{ten}") ? [x[l].replace("{ten}", "")] : []), ...(x.accept?.[l] ?? [])], // tên riêng máy hay nghe sai
       silly: (c) => t(this.lost ? "sillyRain" : "sillySay", { chosen: c.meaning }),
-      known, store: this.store, canClose: false, bare: x.id === "c8_01",
+      known, store: this.store, canClose: false, bare: x.id === "c8_01", explain: this.explain(x)[0],
     });
   }
 
@@ -723,7 +724,7 @@ export class Game {
     const l = this.store.lang, m = meaningLang(l), name = this.store.data.player.name, b = $("bubble");
     const who = letter ? "letter" : x.speaker === "player" ? "me" : (x.speaker as Key), text = fillLine(x, l, name);
     const row = el("div", "", "row");
-    row.append(soundButton(text, l));
+    row.append(soundButton(text, l), ...this.explain(x));
     if (next) row.append(button(t("next"), next, "big"));
     b.replaceChildren(el("b", t(who)), el("p", text, "", l), ...(l === "zh" ? [el("small", fillLine({ ...x, zh: x.py }, "zh", name))] : []),
       el("small", fillLine(x, m, name), "", m), row, Object.assign(el("p", "", "vmsg"), { ariaLive: "polite" }));
@@ -735,6 +736,12 @@ export class Game {
       void say(text, l);
       row.querySelector<HTMLElement>(".big")!.focus({ preventScroll: true });
     }
+  }
+
+  /** Nút giải thích ngữ pháp của một câu thoại; không có khi giao diện không phải tiếng Việt. */
+  private explain(x: Line) {
+    const b = grammarButton(x, this.store.lang, (s) => s.replace("{ten}", this.store.data.player.name).replace("{cun}", pet.name));
+    return b ? [b] : [];
   }
 
   private hideBubble() { $("bubble").hidden = true; this.bubbleAt = null; }
@@ -1622,7 +1629,7 @@ export class Game {
     const l = this.store.lang, m = meaningLang(l), name = this.store.data.player.name, b = $("bubble");
     const side = (title: string, id: string, next: string, cls: string, before: HTMLElement[], after: HTMLElement[]) => new Promise<void>((resolve) => {
       const x = line(id), text = fillLine(x, l, name), row = el("div", "", "row");
-      row.append(soundButton(text, l), button(next, resolve, "big"));
+      row.append(soundButton(text, l), ...this.explain(x), button(next, resolve, "big"));
       b.replaceChildren(el("b", title), ...before, el("p", text, "", l), ...(l === "zh" ? [el("small", fillLine({ ...x, zh: x.py }, "zh", name))] : []), el("small", fillLine(x, m, name), "", m), ...after, row,
         Object.assign(el("p", "", "vmsg"), { ariaLive: "polite" }));
       b.className = `card letter ${cls}`;

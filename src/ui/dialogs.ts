@@ -6,12 +6,13 @@ import { $, button, el, header, say, soundButton, t } from "./dom";
 
 const NAMES: Record<Lang, string> = { vi: "Tiếng Việt", pt: "Português", zh: "中文" };
 
-function modal(...kids: HTMLElement[]) {
+export function modal(...kids: HTMLElement[]) {
   const d = $("modal") as HTMLDialogElement;
   d.replaceChildren(...kids);
   if (!d.open) d.showModal();
   return d;
 }
+export const closeModal = () => close();
 const close = () => ($("modal") as HTMLDialogElement).close();
 
 function picker<T extends string>(items: [T, string][], on: T | null, pick: (x: T) => void) {

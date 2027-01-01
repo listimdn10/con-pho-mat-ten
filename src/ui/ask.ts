@@ -23,6 +23,8 @@ export interface AskOptions {
   known: boolean;
   store: Store;
   canClose: boolean;
+  /** nút giải thích ngữ pháp, nằm cạnh nút nghe ở bước nghe và nhớ */
+  explain?: HTMLElement | null;
   /** không đọc mẫu, không cho nghe trước: phải tự nhớ */
   bare?: boolean;
   /** chạy ngay lúc trả lời đúng, trước khi bấm Tiếp */
@@ -45,7 +47,7 @@ export function ask(o: AskOptions): Promise<number | null> {
       const status = el("p", "", "result");
       status.setAttribute("role", "status");
       const p = el("p", o.model.text, "model", l), row = el("div", "", "row");
-      row.append(soundButton(o.model.text, l, t("listen")), soundButton(o.model.text, l, t("slow"), 0.7));
+      row.append(soundButton(o.model.text, l, t("listen")), soundButton(o.model.text, l, t("slow"), 0.7), ...(o.explain ? [o.explain] : []));
       // nói ngay từ đây cũng được; đang tập nên nói sai không tính
       const speaking = micReady(o.store), go = button(t(speaking ? "pickInstead" : "readyName"), choose, speaking ? "pick" : "pick big");
       const mic = speaking ? micButton({ store: o.store, learn: l, wants: o.wants, status, good: heardRight, bad: () => void say(o.model.text, l, 0.7) }) : null;
