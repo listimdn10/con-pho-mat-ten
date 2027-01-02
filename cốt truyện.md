@@ -178,7 +178,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | c5_05 | Cô ấy (nói) | Hợp với bạn lắm! | Combina muito com você! | 很适合你!(Hěn shìhé nǐ!) |
 | c5_06 | Cô ấy (nói) | Quay lại đây! | Volta aqui! | 快回来!(Kuài huílái!) |
 | c5_07 | Linh | Mình hết run rồi! | Não estou mais nervosa! | 我不紧张了!(Wǒ bù jǐnzhāng le!) |
-| c5_08 | Lá thư | Tối nay cả phố thấy bạn tỏa sáng. | Hoje a rua toda viu você brilhar. | 今晚整条街都看见你在发光。(Jīnwǎn zhěng tiáo jiē dōu kànjiàn nǐ zài fāguāng.) |
+| c5_08 | Lá thư | Sắp đến đoạn kết rồi em nhỉ? | Estamos quase no fim da história, não é? | 故事快到结局了吧?(Gùshi kuài dào jiéjú le ba?) |
 | c5_09 | Linh | Đi chọn son với mình nhé? | Vamos escolher um batom? | 陪我去选口红,好吗?(Péi wǒ qù xuǎn kǒuhóng, hǎo ma?) |
 | c5_10 | Cô ấy (nói) | Đôi lớn đẹp hơn. | O par maior é mais bonito. | 大的那对更好看。(Dà de nà duì gèng hǎokàn.) |
 

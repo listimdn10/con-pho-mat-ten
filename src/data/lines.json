@@ -42,7 +42,7 @@
   {"id": "c5_05", "speaker": "player", "mode": "speak", "vi": "Hợp với bạn lắm!", "pt": "Combina muito com você!", "zh": "很适合你!", "py": "Hěn shìhé nǐ!"},
   {"id": "c5_06", "speaker": "player", "mode": "speak", "vi": "Quay lại đây!", "pt": "Volta aqui!", "zh": "快回来!", "py": "Kuài huílái!"},
   {"id": "c5_07", "speaker": "linh", "mode": "say", "vi": "Mình hết run rồi!", "pt": "Não estou mais nervosa!", "zh": "我不紧张了!", "py": "Wǒ bù jǐnzhāng le!"},
-  {"id": "c5_08", "speaker": "letter", "mode": "say", "vi": "Tối nay cả phố thấy bạn tỏa sáng.", "pt": "Hoje a rua toda viu você brilhar.", "zh": "今晚整条街都看见你在发光。", "py": "Jīnwǎn zhěng tiáo jiē dōu kànjiàn nǐ zài fāguāng."},
+  {"id": "c5_08", "speaker": "letter", "mode": "say", "vi": "Sắp đến đoạn kết rồi em nhỉ?", "pt": "Estamos quase no fim da história, não é?", "zh": "故事快到结局了吧?", "py": "Gùshi kuài dào jiéjú le ba?"},
   {"id": "c5_09", "speaker": "linh", "mode": "say", "vi": "Đi chọn son với mình nhé?", "pt": "Vamos escolher um batom?", "zh": "陪我去选口红,好吗?", "py": "Péi wǒ qù xuǎn kǒuhóng, hǎo ma?"},
   {"id": "c5_10", "speaker": "player", "mode": "speak", "vi": "Đôi lớn đẹp hơn.", "pt": "O par maior é mais bonito.", "zh": "大的那对更好看。", "py": "Dà de nà duì gèng hǎokàn."},
   {"id": "c6_01", "speaker": "player", "mode": "speak", "vi": "Cháu muốn mua một cái đèn.", "pt": "Quero comprar uma luminária.", "zh": "我想买一盏灯。", "py": "Wǒ xiǎng mǎi yì zhǎn dēng."},

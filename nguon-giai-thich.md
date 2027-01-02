@@ -15,7 +15,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - "Cá" chủ yếu dùng ở Bồ Đào Nha (c1_06, c4_01): <https://www.practiceportuguese.com/learning-notes/adverbs-of-place-aqui-ca-ai-la-ali-acola/>
 - "Como te chamas?" là thân mật, "Como se chama?" là lịch sự; "Chamo-me..." và "Eu sou a/o..." đều dùng; "Muito prazer!" (c1_02, c4_03, c4_05): <https://www.practiceportuguese.com/learning-notes/introduce-yourself-in-portuguese/>
 - Thêm "é que" vào câu hỏi là rất thường khi nói (c1_02, c7_01, c7_08, idle_sender, c8_04): <https://www.practiceportuguese.com/learning-notes/using-e-que-in-european-portuguese-questions/>
-- Các từ kéo đại từ lên trước: liên từ phụ, também, já, từ để hỏi, chủ ngữ có "todos", não (note:attract, c1_02, c6_06, c5_08): <https://typo.uni-konstanz.de/lfg-proceedings/LFGprocCSLI/LFG2004/pdfs/lfg04luisotoguro.pdf>
+- Các từ kéo đại từ lên trước: liên từ phụ, também, já, từ để hỏi, chủ ngữ có "todos", não (note:attract, c1_02, c6_06): <https://typo.uni-konstanz.de/lfg-proceedings/LFGprocCSLI/LFG2004/pdfs/lfg04luisotoguro.pdf>
 - "Alguém" kéo đại từ lên trước động từ (note:attract, note:nos, c8_07): <https://elon.io/grammar/portuguese-portugal/differences/pronoun-placement-differences>
 - Câu thường: đại từ đứng sau động từ là mặc định ở Bồ Đào Nha (note:clit_pt): <https://typo.uni-konstanz.de/lfg-proceedings/LFGprocCSLI/LFG2004/pdfs/lfg04luisotoguro.pdf>
 - "Si" sau giới từ dùng để nói lịch sự với người đối diện; comigo, contigo phải viết gộp (c3_02, note:por, note:comigo): <https://elon.io/grammar/portuguese-portugal/pronouns/pronoun-after-prepositions>
@@ -44,7 +44,8 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - "Mais pequeno" là mặc định khi nói ở Bồ Đào Nha, "menor" trang trọng hơn; Brazil hay coi là sai; không nói "mais grande" (c2_06, c5_03, c5_10, note:comp): <https://elon.io/grammar/portuguese-portugal/adjectives/comparative-irregular>
 - "Precisar de" + động từ gốc là chuẩn ở Bồ Đào Nha, bỏ "de" thường gặp ở Brazil (c6_08): <https://elon.io/grammar/portuguese-portugal/verb-reference/precisar>
 - Động từ gốc có đuôi người: -es (tu), -mos (nós), -em (họ), dùng được sau "por", "para" (note:infpes, c3_08, c6_07): <https://www.practiceportuguese.com/learning-notes/impersonal-vs-personal-infinitive/>
-- "Toda a gente" là "mọi người" khi nói ở Bồ Đào Nha; mạo từ đứng giữa todo và danh từ (c5_08, c7_04, note:todo): <https://elon.io/grammar/portuguese-portugal/determiners/todo-vs-tudo>
+- "Toda a gente" là "mọi người" khi nói ở Bồ Đào Nha; mạo từ đứng giữa todo và danh từ (c7_04, note:todo): <https://elon.io/grammar/portuguese-portugal/determiners/todo-vs-tudo>
+- "Não é?" là câu hỏi lại thường gặp ở Bồ Đào Nha, "né?" nghe kiểu Brazil (c5_08, đọc qua đoạn trích tìm kiếm): <https://elon.io/grammar/portuguese-portugal/questions/yes-no-with-nao-e>
 - "Se faz favor" và "por favor" dùng như nhau; nam nói obrigado, nữ nói obrigada; "Com certeza" là tất nhiên (c3_03, note:obg, c4_05): <https://www.practiceportuguese.com/learning-notes/polite-phrases/>
 - "Chover a potes" và "chover a cântaros" là mưa như trút (c7_05): <https://en.wiktionary.org/wiki/chover_a_potes>
 - Brazil hay bỏ "se" ở "sentar", Bồ Đào Nha giữ (c4_04, note:sentar): <https://elon.io/grammar/portuguese-brazil/verbs/reflexive/change-of-state-se>
@@ -115,7 +116,6 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 
 ### Câu thoại nên xem lại
 
-- c5_08: Nguồn mở được chỉ xác nhận đại từ nhảy lên trước khi "todo" đứng trước danh từ (Todas as crianças nos disseram). Với "a rua toda" đứng sau, chưa tìm được nguồn cho "te viu", nên lời giải thích "toda kéo te lên trước" chưa chắc. **Đã sửa câu thoại thành:** Hoje toda a rua te viu brilhar.
 - c6_02: "Fica" với đồ vật di chuyển được nghĩa là chỗ để quen thuộc. Nếu chỉ tả món đồ đang ở đâu thì người Bồ dùng "está". Áp dụng cả c6_03, c6_12, c6_13, c6_14, c6_15, c6_16, c6_17. Gợi ý: Giữ "fica" nếu ý là chọn chỗ để cho món đồ. Nếu tả chỗ hiện tại: O candeeiro está ao lado da cama.
 
 ## Tiếng Bồ, kiểu Brazil
@@ -146,8 +146,9 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - "Nervoso" vừa là hồi hộp vừa là hay cáu (c5_01): <https://www.dicio.com.br/nervoso/>
 - "Frio na barriga" là nôn nao, hồi hộp (c5_01): <https://macmyths.com/what-frio-na-barriga-means-in-brazilian-portuguese.md>
 - "É a sua cara" là rất hợp chất của bạn (c5_04, c5_05): <https://blogs.transparent.com/portuguese/more-idioms-with-cara/>
-- "Arrasar" là tiếng lóng khen làm quá tốt (c5_05, c5_08): <https://www.dicio.com.br/arrasar/>
-- "Viu você", "assusta ele": khi nói dùng đại từ đầy đủ thay cho o/a (c5_08, c7_10, c8_03): <https://periodicos.ufmg.br/index.php/cesp/article/download/30747/24366/90093>
+- "Arrasar" là tiếng lóng khen làm quá tốt (c5_05): <https://www.dicio.com.br/arrasar/>
+- "Né?" là dạng rút gọn của "não é?" (c5_08, đọc qua đoạn trích tìm kiếm): <https://elon.io/grammar/portuguese-brazil/questions/yes-no-with-ne>
+- "Viu você", "assusta ele": khi nói dùng đại từ đầy đủ thay cho o/a (c7_10, c8_03): <https://periodicos.ufmg.br/index.php/cesp/article/download/30747/24366/90093>
 - "Embaixo" viết liền ở Brazil, đồng nghĩa "debaixo de" (c6_03): <https://www.dicio.com.br/em-baixo-ou-embaixo/>
 - "Entalado" là kẹt trong chỗ hẹp (c6_04): <https://dicionario.priberam.org/entalado>
 - "Preso" vừa là bị giữ lại vừa là bị giam (c6_04): <https://www.dicio.com.br/preso/>
@@ -263,6 +264,8 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - 块 là khẩu ngữ, 元 là chữ viết (c3_05, note:z_kuai): <https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz>
 - 可以便宜一点吗 và 太贵了 là câu trả giá chuẩn (c3_06): <https://www.thatsmandarin.com/chinese-language/5-phrases-and-questions-to-bargain-in-chinese>
 - 好吧 là đồng ý mà không hào hứng (c3_11, note:z_ba): <https://www.digmandarin.com/responding-with-hao.html>
+- 吧 ở cuối câu đoán khi đã gần chắc, khác 吗 (c5_08, note:z_ba, đọc qua đoạn trích tìm kiếm): <https://www.yoyochinese.com/blog/learn-4-uses-meanings-ba-mandarin-chinese-grammar>
+- 快……了 là sắp xảy ra, không đi cùng thời gian cụ thể (c5_08, đọc qua đoạn trích tìm kiếm): <https://english.shanghai.gov.cn/en-LearnChinese/20240613/7736328c989b4b6080919d7d9c0d06e5.html>
 - 先……然后……再……最后…… là chuỗi kể bước (c3_12, c3_13, c3_14, note:z_order): <https://elon.io/grammar/chinese-mandarin/conjunctions/xian-ranhou-zai>
 - Uốn lưỡi 儿 (这儿, 哪儿) phổ biến ở miền Bắc hơn (c4_01, c7_01): <https://en.wikipedia.org/wiki/Erhua>
 - 放学 là tan trường, 下课 là hết tiết (c4_02, c4_07): <https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz>
@@ -275,7 +278,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - 更 + tính từ là "hơn nữa"; so rõ thì dùng 比 (c5_02, c5_03, note:z_geng): <https://resources.allsetlearning.com/chinese/grammar/ASG4NIPB>
 - 支 đếm thỏi son (c5_04): <https://www.dealmoon.com/guide/890908>
 - 不……了 là "không còn nữa" (c5_07, note:z_le): <https://resources.allsetlearning.com/chinese/grammar/ASGFR96B>
-- 条 đếm phố, quần và chăn (c5_08, c6_10): <https://www.zdic.net/hans/%E6%9D%A1>
+- 条 đếm phố, quần và chăn (c6_10): <https://www.zdic.net/hans/%E6%9D%A1>
 - 条 và 床 đều đếm được chăn (c6_10): <https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz>
 - 想 nhẹ hơn 要 (c6_01, note:z_want): <https://resources.allsetlearning.com/chinese/grammar/ASGD88UO>
 - 住 sau động từ: dừng lại, giữ chặt (c6_04, note:z_res): <https://resources.allsetlearning.com/chinese/grammar/ASG4OM4T>
@@ -356,7 +359,6 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - c3_12: 然后 là từ nối cửa miệng
 - c4_05: Trả lời một chữ 可以 nghe hơi khô
 - c5_05: 你穿很好看 là câu khen ngoài đời
-- c5_08: 发光 dùng khen người, 你今晚在发光
 - c5_09: 陪 thân hơn 跟
 - c6_07 c6_06: 照顾, 起来, 进去, 回来, 味道 có âm cuối đọc nhẹ
 - c6_18: 狗窝 nói đùa phòng bừa bộn

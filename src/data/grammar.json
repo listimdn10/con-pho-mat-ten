@@ -66,7 +66,7 @@
   "z_de": {"t": "的 (de): của", "x": "Người hoặc vật sở hữu đứng trước, rồi 的, rồi món đồ. Ngược với tiếng Việt. Khi đã rõ nghĩa thì có thể bỏ món đồ phía sau.", "e": [["我的狗", "chó của tôi", "wǒ de gǒu"], ["这是我的。", "Cái này của tôi.", "zhè shì wǒ de."]]},
   "z_rel": {"t": "Cụm miêu tả + 的 + danh từ", "x": "Trong tiếng Trung, phần miêu tả luôn đứng trước danh từ và thường nối bằng 的. Tiếng Việt thì để phía sau.", "e": [["我买的书", "sách tôi mua", "wǒ mǎi de shū"], ["很长的耳朵", "cái tai rất dài", "hěn cháng de ěr duo"]]},
   "z_ma": {"t": "吗 (ma): câu hỏi có hay không", "x": "Giữ nguyên câu kể rồi thêm 吗 ở cuối. Không đổi trật tự từ.", "e": [["你饿吗?", "Bạn đói không?", "nǐ è ma?"], ["这是书吗?", "Đây là sách à?", "zhè shì shū ma?"]]},
-  "z_ba": {"t": "吧 (ba): nhé, đi", "x": "吧 ở cuối câu làm lời bảo hoặc lời rủ nhẹ đi, giống \"nhé, đi, thôi\". Trong 好吧 nó mang ý \"thôi được\".", "e": [["走吧!", "Đi thôi!", "zǒu ba!"], ["吃吧。", "Ăn đi.", "chī ba."]]},
+  "z_ba": {"t": "吧 (ba): nhé, đi", "x": "吧 ở cuối câu làm lời bảo hoặc lời rủ nhẹ đi, giống \"nhé, đi, thôi\". Ở cuối câu đoán, nó là \"nhỉ, chắc là\". Trong 好吧 nó mang ý \"thôi được\".", "e": [["走吧!", "Đi thôi!", "zǒu ba!"], ["吃吧。", "Ăn đi.", "chī ba."]]},
   "z_hen": {"t": "很 (hěn) trước tính từ", "x": "Câu miêu tả không dùng 是 mà đặt 很 giữa chủ ngữ và tính từ. 很 thường đọc nhẹ, không nhất thiết là \"rất\".", "e": [["树很高。", "Cái cây cao.", "shù hěn gāo."], ["她很好。", "Cô ấy tốt.", "tā hěn hǎo."]]},
   "z_too": {"t": "好, 真, 太...了: quá!", "x": "Ba cách nhấn mạnh tính từ khi cảm thán: 好 + tính từ, 真 + tính từ, và 太 + tính từ + 了.", "e": [["好漂亮!", "Đẹp quá!", "hǎo piào liang!"], ["真冷!", "Lạnh thật!", "zhēn lěng!"], ["太大了!", "To quá!", "tài dà le!"]]},
   "z_mw": {"t": "Lượng từ: số + lượng từ + danh từ", "x": "Giữa số (hoặc 这, 那) và danh từ thường cần một lượng từ, như \"cái, con, chiếc\" trong tiếng Việt. 个 là từ chung nhất, mỗi loại đồ lại có từ riêng.", "e": [["一张照片", "một tấm ảnh", "yì zhāng zhào piàn"], ["这个汤", "món súp này", "zhè ge tāng"], ["一只猫", "một con mèo", "yì zhī māo"]]},
@@ -311,9 +311,8 @@
     "zh": {"w": [["我", "mình", "wǒ"], ["不", "không", "bù"], ["紧张", "hồi hộp", "jǐnzhāng"], ["了", "nữa rồi", "le"]], "n": ["z_bu", "z_le"], "s": "Cặp 不 ... 了 là \"không còn ... nữa\". Bỏ 了 thì chỉ còn nghĩa \"mình không hồi hộp\"."}
   },
   "c5_08": {
-    "br": {"w": [["Hoje", "hôm nay"], ["a rua toda", "cả con phố"], ["viu", "đã thấy (ver)"], ["você", "bạn"], ["brilhar", "tỏa sáng"]], "n": ["todo", "past", "voce"], "s": "Mẫu: ver + ai + động từ gốc, nghĩa là \"thấy ai làm gì\". \"a rua toda\" chỉ mọi người trong phố."},
-    "pt": {"w": [["Hoje", "hôm nay"], ["toda a rua", "cả con phố"], ["te viu", "đã thấy bạn (ver)"], ["brilhar", "tỏa sáng"]], "n": ["todo", "past", "attract"], "s": "Mẫu: ver + ai + động từ gốc, nghĩa là \"thấy ai làm gì\". \"toda\" đứng đầu cụm \"toda a rua\" nên kéo \"te\" lên trước động từ."},
-    "zh": {"w": [["今晚", "tối nay", "jīnwǎn"], ["整条街", "cả con phố", "zhěng tiáo jiē"], ["都", "đều", "dōu"], ["看见", "nhìn thấy", "kànjiàn"], ["你", "bạn", "nǐ"], ["在", "đang", "zài"], ["发光", "tỏa sáng", "fāguāng"]], "n": ["z_time", "z_mw", "z_dou", "z_res", "z_zaido"], "s": "条 là lượng từ cho đường phố và những thứ dài. 看见 + ai + 在 + động từ là \"thấy ai đang làm gì\"."}
+    "br": {"w": [["Estamos", "chúng ta đang (estar)"], ["quase", "gần, sắp"], ["no fim", "ở đoạn cuối"], ["da história", "của câu chuyện"], ["não é", "phải không, nhỉ"]], "n": ["estar", "contr", "drop"], "s": "Mẫu: estar + quase + chỗ hay lúc nào đó, nghĩa là \"sắp tới\". Thêm \"não é?\" vào cuối câu kể là thành câu hỏi để tìm sự đồng tình, như \"nhỉ?\"."},
+    "zh": {"w": [["故事", "câu chuyện", "gùshi"], ["快", "sắp", "kuài"], ["到", "tới", "dào"], ["结局", "đoạn kết", "jiéjú"], ["了", "rồi", "le"], ["吧", "nhỉ", "ba"]], "n": ["z_le", "z_ba"], "s": "Mẫu: 快 + động từ + 了 là \"sắp ... rồi\". 吧 ở cuối biến câu kể thành lời đoán chờ người kia đồng ý."}
   },
   "c5_09": {
     "br": {"w": [["Vamos", "mình cùng (ir)"], ["escolher", "chọn"], ["um batom", "một thỏi son"]], "n": ["vamos", "yesno"], "s": "Lên giọng ở cuối thì \"Vamos...?\" thành lời rủ: \"... nhé?\"."},
