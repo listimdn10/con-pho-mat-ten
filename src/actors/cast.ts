@@ -1,6 +1,6 @@
 import { HOLD, worn } from "./clothes";
 import * as THREE from "three";
-import { ball, canvasTex, cyl, fadeMat, grp, put, ring, type Part } from "../world/kit";
+import { ball, canvasTex, caps, cyl, fadeMat, grp, put, ring, type Part } from "../world/kit";
 import { oneShoe } from "../world/props";
 import { catMake, dogMake, HEAD, HIP, person, type Person, type PersonLook } from "./models";
 
@@ -192,6 +192,8 @@ export class Dog {
   yawn = 0;
   /** vểnh tai, ngẩng đầu nghe ngóng về phía một điểm */
   hear: [number, number] | null = null;
+  /** giữ nguyên hướng này, không ngoảnh theo người chơi */
+  hold: number | null = null;
   private perk = 0;
   /** kẹt mông: cả người lắc qua lắc lại tại chỗ */
   stuck = false;
@@ -246,12 +248,16 @@ export class Dog {
   }
 
   private wrapped: THREE.Mesh | null = null;
-  /** Chiếc khăn len đỏ quấn quanh người lúc còn ướt. */
+  /** Chiếc khăn len đỏ quấn quanh cổ lúc còn ướt. */
   wrap(on: boolean) {
+    // gốc của thân cún nằm ở hông, nên phải bù HIP thì khăn mới về đúng cổ
     if (on && !this.wrapped) this.wrapped = put(this.body.bd, "", [
-      [ball(0.4, 28, 20), "#d8343f", [0, 0.36, -0.08], [0, 0, 0], [1.16, 0.92, 1.12]],
-      ...[-0.16, 0, 0.16].map((z): Part => [ring(0.43, 0.022, 32), "#ef7a80", [0, 0.36, z - 0.08], [0, 0, 0], [1.06, 0.85, 1]]),
-    ]);
+      [ring(0.325, 0.085, 40), "#d8343f", [0, 0.68, 0.24], [2.07, 0, 0], [1.14, 1.05, 1]],
+      [ring(0.335, 0.07, 40), "#e2444e", [0, 0.61, 0.24], [2.07, 0, 0], [1.2, 1.1, 1]],
+      [ball(0.1, 18, 14), "#d8343f", [0.2, 0.43, 0.57], [0, 0.3, 0], [1, 0.9, 0.75]],
+      [caps(0.085, 0.2), "#d8343f", [0.23, 0.29, 0.6], [0.12, 0.3, 0.12], [1, 1, 0.45]],
+      ...[0.25, 0.2].map((y): Part => [caps(0.016, 0.13), "#ef7a80", [0.24, y, 0.635], [0, 0.3, Math.PI / 2 + 0.12]]),
+    ], [0, -HIP[0], -HIP[1]]);
     if (this.wrapped) this.wrapped.visible = on;
   }
 
@@ -298,6 +304,7 @@ export class Dog {
       while (trail.length > 90) trail.shift();
       const look = this.mode === "stay" || this.mode === "lead" ? Math.atan2(p.x - q.x, p.z - q.z) : Math.atan2(cam.x - q.x, cam.z - q.z) - 0.35;
       if (this.hear) this.heading = turn(this.heading, Math.atan2(this.hear[0] - q.x, this.hear[1] - q.z), Math.min(1, dt * 7));
+      else if (this.hold !== null) this.heading = turn(this.heading, this.hold, Math.min(1, dt * 7));
       else if (this.idle > 0.5) this.heading = turn(this.heading, look, Math.min(1, dt * 2.5));
     }
 

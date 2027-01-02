@@ -90,7 +90,7 @@ tests/                      npm test
 
 ### Giải thích câu thoại
 
-- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng. Mở ra chỉ thấy câu và ô vàng: sắc thái, giáo trình thường dạy gì, ngoài đời hay nói gì. Bên dưới là ba nút, bấm mới sổ ra, mỗi lúc chỉ mở một phần để màn hình không quá nhiều chữ: **Cách nói khác** (kèm sắc thái, ví dụ trong câu dài hơn, có nút nghe), **Từng từ và cách ghép câu**, **Điểm ngữ pháp** (kèm ví dụ).
+- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng. Mở ra chỉ thấy câu và ô vàng: sắc thái, giáo trình thường dạy gì, ngoài đời hay nói gì. Bên dưới là ba nút, bấm mới sổ ra, mỗi lúc chỉ mở một phần để màn hình không quá nhiều chữ: **Cách nói khác** (kèm sắc thái, có nút nghe), **Từng từ và cách ghép câu**, **Điểm ngữ pháp** (kèm ví dụ).
 - Lời giải thích viết bằng tiếng Việt nên nút chỉ hiện khi giao diện là tiếng Việt. Lúc đang phải chọn đáp án thì không có nút, kẻo lộ câu đúng.
 - Cách dùng thật ở `src/data/usage.json`, câu nào cũng đủ ba bản `br`, `pt`, `zh`, vì mỗi nước nói mỗi khác.
 - Nguồn đối chiếu và những chỗ chưa có nguồn ở `nguon-giai-thich.md`. Không viết "nhất", "ai cũng", "không ai" khi chưa có nguồn.
@@ -293,7 +293,7 @@ Khóa `localStorage`: `conpho.save`.
 - Đúng thì lên một hộp, ở hộp 3 thì giữ nguyên. Sai thì về hộp 1.
 - Ngày tính theo giờ trên máy, không dùng `toISOString()` vì có thể lệch một ngày.
 - Từ đến hạn được trộn vào phố: món đó phai màu nhẹ và cún kéo tới xem. Mỗi ngày tối đa 10 từ.
-- Chương 7 lấy 12 từ, ưu tiên từ sai nhiều nhất, rồi tới từ ở hộp thấp. Chọn một lần, lưu vào `rain`, nên tải lại hay đổi tiếng vẫn giữ nguyên. Tiếng nào chưa học đủ thì lấy từ đã gặp trong truyện và cho nghe trước.
+- Chương 7 lấy 12 từ: từ hay sai trước, rồi tối đa 3 từ của chương 1 đến 3, còn lại là từ học sau, ưu tiên hộp thấp và từ dài. Không đọc trước đáp án; sai hai lần mới đọc mẫu. Đáp án sai lấy từ nhóm gần nghĩa (`NEAR` trong `src/systems/content.ts`). Đèn 1–4 có 3 đáp án, đèn 5–8 có 4, đèn 9–12 chỉ nghe tiếng rồi chọn nghĩa; máy không đọc được thì hiện chữ. Chọn một lần, lưu vào `rain`, nên tải lại hay đổi tiếng vẫn giữ nguyên. Tiếng nào chưa học đủ thì lấy từ đã gặp trong truyện và cho nghe trước.
 
 ## 9. Mua sắm, phòng và khu mới
 

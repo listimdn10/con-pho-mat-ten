@@ -26,16 +26,14 @@ describe("giải thích câu thoại", () => {
       for (const n of p.n) expect(grammar.notes).toHaveProperty(n);
     }
   });
-  it("câu nào cũng có sắc thái, sách dạy, ngoài đời, cách nói khác và ví dụ, ở cả ba bản", () => {
-    const U = usage as unknown as Record<string, Record<string, { t: string; b: string; r: string; v: string[][]; e: string[][] }>>;
+  it("câu nào cũng có sắc thái, sách dạy, ngoài đời, cách nói khác, ở cả ba bản", () => {
+    const U = usage as unknown as Record<string, Record<string, { t: string; b: string; r: string; v: string[][] }>>;
     expect(Object.keys(U).sort()).toEqual(lines.map((x) => x.id).sort());
     for (const [id, o] of Object.entries(U)) for (const k of ["br", "pt", "zh"]) {
       const u = o[k], py = k === "zh" ? 1 : 0;
       for (const s of [u.t, u.b, u.r]) expect(s, `${id} ${k}`).toBeTruthy();
       expect(u.v.length, `${id} ${k}`).toBeGreaterThanOrEqual(3);
-      expect(u.e.length, `${id} ${k}`).toBeGreaterThanOrEqual(1);
       for (const a of u.v) expect(a.filter(Boolean).length, `${id} ${a[0]}`).toBe(3 + py);
-      for (const a of u.e) expect(a.filter(Boolean).length, `${id} ${a[0]}`).toBe(2 + py);
     }
   });
 });

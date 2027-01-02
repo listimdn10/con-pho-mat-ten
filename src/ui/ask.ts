@@ -3,7 +3,7 @@ import type { Lang, Learn } from "../systems/types";
 import type { Verdict } from "../systems/grade";
 import type { Store } from "../systems/store";
 import { canListen, chime } from "../systems/voice";
-import { $, button, el, header, note, say, soundButton, t } from "./dom";
+import { $, ICON, button, el, header, iconButton, note, say, soundButton, t } from "./dom";
 import { micButton, micReady } from "./mic";
 
 export interface Choice { text: string; read?: string; meaning: string; right: boolean }
@@ -27,6 +27,10 @@ export interface AskOptions {
   explain?: HTMLElement | null;
   /** không đọc mẫu, không cho nghe trước: phải tự nhớ */
   bare?: boolean;
+  /** đi cùng `bare`: sai chừng này lần thì đọc mẫu cho nghe */
+  help?: number;
+  /** chỉ nghe tiếng rồi chọn nghĩa; không đọc được hoặc sai đủ `help` lần thì hiện chữ */
+  hear?: boolean;
   /** chạy ngay lúc trả lời đúng, trước khi bấm Tiếp */
   onRight?: () => void;
 }
@@ -73,31 +77,42 @@ export function ask(o: AskOptions): Promise<number | null> {
     };
 
     const choose = () => {
-      const opts = el("div", "", "opts"), status = el("p", "", "result");
+      const opts = el("div", "", "opts"), status = el("p", "", "result"), row = el("div", "", "row");
       status.setAttribute("role", "status");
+      const shown = el("p", "", "model"); // chữ của câu đúng, chỉ dùng khi nghe rồi chọn nghĩa
+      shown.hidden = true;
+      const reveal = () => { shown.lang = CODE[l]; shown.textContent = o.model.text; if (o.model.read) shown.append(el("small", o.model.read)); shown.hidden = false; };
+      const hear = async (rate?: number) => { const r = await say(o.model.text, l, rate); if (r !== "ok" && shown.hidden) reveal(); };
+      const missed = () => {
+        wrong++;
+        const help = wrong === o.help;
+        if (o.hear) { if (help) reveal(); void hear(0.7); return; }
+        if (help) row.prepend(soundButton(o.model.text, l, t("listen")));
+        if (!o.bare || (o.help && wrong >= o.help)) void say(o.model.text, l, 0.7); // nghe lại câu đúng, chậm hơn
+      };
       for (const c of shuffle(o.choices)) {
-        const b = button(c.text, () => {
+        const b = button(o.hear ? c.meaning : c.text, () => {
           if (c.right) return success(t("right"));
-          wrong++;
           b.disabled = true;
           b.classList.add("no");
           status.textContent = o.silly(c);
-          if (!o.bare) void say(o.model.text, l, 0.7); // nghe lại câu đúng, chậm hơn
+          missed();
         });
-        b.lang = CODE[l];
-        if (c.read) b.append(el("small", c.read));
+        b.lang = CODE[o.hear ? o.meaning.lang : l];
+        if (c.read && !o.hear) b.append(el("small", c.read));
         opts.append(b);
       }
-      const row = el("div", "", "row");
-      if (!o.bare) row.append(soundButton(o.model.text, l, t("listen")));
-      if (micReady(o.store)) {
+      if (o.hear) row.append(iconButton(ICON.sound, t("listen"), () => void hear(), t("listen")), iconButton(ICON.sound, t("slow"), () => void hear(0.7), t("slow")));
+      else if (!o.bare) row.append(soundButton(o.model.text, l, t("listen")));
+      if (!o.hear && micReady(o.store)) {
         row.append(micButton({
           store: o.store, learn: l, wants: o.wants, status,
           good: heardRight,
-          bad: () => { wrong++; if (!o.bare) void say(o.model.text, l, 0.7); },
+          bad: missed,
         }));
       }
-      box.replaceChildren(head(), el("p", o.meaning.text, "mean", o.meaning.lang), opts, status, row, msg());
+      if (o.hear) { box.replaceChildren(head(), row, shown, opts, status, msg()); void hear(); }
+      else box.replaceChildren(head(), el("p", o.meaning.text, "mean", o.meaning.lang), opts, status, row, msg());
       opts.querySelector("button")!.focus({ preventScroll: true });
     };
 

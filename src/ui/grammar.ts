@@ -8,8 +8,8 @@ import { el, getUiLang, header, ICON, iconButton, note, soundButton, t } from ".
 /** `w`: từng cụm từ [chữ, nghĩa, pinyin]; `n`: mã các điểm ngữ pháp; `s`: cách ghép câu. Bản `pt` chỉ có khi khác bản `br`. */
 interface Explained { w: string[][]; n: string[]; s: string }
 interface Note { t: string; x: string; e: string[][] }
-/** Cách dùng thật: sắc thái, sách dạy, ngoài đời, `v`: cách nói khác [câu, nghĩa, sắc thái, pinyin], `e`: ví dụ [câu, nghĩa, pinyin]. */
-interface Usage { t: string; b: string; r: string; v: string[][]; e: string[][] }
+/** Cách dùng thật: sắc thái, sách dạy, ngoài đời, `v`: cách nói khác [câu, nghĩa, sắc thái, pinyin] */
+interface Usage { t: string; b: string; r: string; v: string[][] }
 
 let data: [typeof GrammarData, typeof UsageData] | null = null;
 
@@ -65,7 +65,7 @@ async function open(x: Line, l: Learn, fill: (s: string) => string) {
     });
     more.append(d);
   };
-  fold(t("otherWays"), phrases(u.v.map(([a, b, c, d]) => [a, b, d, c])), el("h2", t("inContext")), phrases(u.e));
+  fold(t("otherWays"), phrases(u.v.map(([a, b, c, d]) => [a, b, d, c])));
   fold(t("eachWord"), words, el("h2", t("howBuilt")), el("p", fill(e.s), "", "vi"));
   const points: Node[] = [];
   for (const id of e.n) {

@@ -117,7 +117,13 @@ export class Bedroom extends Room {
     }
     this.spots = editable ? this.placed.map((p) => ({ spot: true as const, item: p.item, x: p.x, z: p.z, r: p.item === "blanket" ? 1 : 0.3 })) : [];
     if (editable && stored) this.spots.push({ spot: true, item: "closet", x: this.closet.position.x, z: CLOSET.z, r: 0.8 });
+    this.restPhoto();
     this.light(this.lit);
+  }
+  /** Thảm trải đúng chỗ tấm ảnh rơi thì ảnh nằm trên mặt thảm, không bị che. */
+  private restPhoto() {
+    const rug = this.at("rug");
+    this.photo.position.y = rug && gap(rect(rug), { x: PHOTO[0], z: PHOTO[1], w: 0.36, d: 0.4 }) < 0 ? 0.085 : 0.02;
   }
   private pose(m: THREE.Object3D, p: Placed, up = 0) {
     m.position.set(p.x, up, p.z);
@@ -186,6 +192,7 @@ export class Bedroom extends Room {
   /** Tấm ảnh: chưa rơi ra, nằm trên sàn, hay đã treo trên tường. */
   showPhoto(where: "none" | "floor" | "wall") {
     this.photo.visible = where === "floor";
+    this.restPhoto();
     this.frame.visible = where === "wall";
     const th = this.things.find((t) => t.id === "photo")!;
     th.locked = where !== "floor";

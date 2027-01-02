@@ -1,7 +1,7 @@
 import { pinyin } from "pinyin-pro";
 import { describe, expect, it } from "vitest";
 import map from "../src/data/map.json";
-import { CHAPTERS, CODE, LINES, WORDS, line, setPtKind, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
+import { CHAPTERS, CODE, EARLY, LINES, WORDS, line, nearWords, setPtKind, word, wordText, wrongLines, wrongWords } from "../src/systems/content";
 import { grade } from "../src/systems/grade";
 import { MAX_KHO, RAIN, fresh, khoAdd, khoAnswer, parse, pickRain, review, today } from "../src/systems/store";
 
@@ -99,6 +99,26 @@ describe("đêm mưa", () => {
   });
   it("vừa đổi tiếng, chưa học từ nào, thì lấy từ đã gặp trong truyện", () => {
     expect(pickRain(fresh().learn.zh, ids.slice(0, 20))).toEqual(ids.slice(0, RAIN));
+  });
+  it("không sai lần nào thì vẫn hỏi chủ yếu từ của chương 4 đến 6", () => {
+    const l = fresh().learn.pt, story = CHAPTERS.filter((c) => c.chapter < 7).flatMap((c) => c.steps.flatMap((s) => (s.type === "name" ? [s.object === "shoe_left" ? "shoe" : s.object] : [])));
+    story.forEach((k) => review(l, k, true));
+    const got = pickRain(l, story, EARLY, (k) => wordText(word(k), "pt").length);
+    expect(new Set(got).size).toBe(RAIN);
+    expect(got.filter((k) => EARLY.has(k))).toHaveLength(3);
+    review(l, "tree", false);
+    expect(pickRain(l, [...story, "umbrella"], EARLY)[0]).toBe("tree");
+    expect(pickRain(l, ["umbrella"])).not.toContain("umbrella");
+  });
+  it("đáp án sai trong đêm mưa khác chữ, khác nghĩa và cùng nhóm với từ đúng", () => {
+    for (const l of ["pt", "zh"] as const) for (const k of ids) for (let i = 0; i < 20; i++) {
+      const all = [word(k), ...nearWords(k, l, 3)];
+      expect(all, k).toHaveLength(4);
+      expect(new Set(all.map((w) => wordText(w, l))).size, k).toBe(4);
+      expect(new Set(all.map((w) => w.vi)).size, k).toBe(4);
+    }
+    const home = ["lamp", "rug", "bed", "wardrobe", "photo", "dog_bed", "table", "chair", "window", "mirror"];
+    for (let i = 0; i < 30; i++) for (const w of nearWords("blanket", "pt", 3)) expect(home).toContain(w.id);
   });
   it("bản lưu cũ chưa có 12 từ vẫn đọc được", () => {
     const { rain: _, ...old } = fresh();

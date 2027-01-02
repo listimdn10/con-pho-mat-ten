@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { WEAR, noDress, putOn, shirtOnly, takeOff, wearing, worn } from "./actors/clothes";
 import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
-import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
+import { CHAPTERS, EARLY, WORDS, line, nearWords, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
 import { RAIN, pickRain, review, type Store } from "./systems/store";
 import type { AreaId, Chapter, Lang, Learn, Line, Step } from "./systems/types";
 import { grammarButton } from "./ui/grammar";
@@ -321,6 +321,7 @@ export class Game {
     } else if (n.x !== home.x || n.z !== home.z) n.place(home.x, home.z, home.ry);
 
     d.wrap(eight && !called);
+    d.hold = eight && !called ? -Math.PI / 2 : null; // nằm quay lưng vào lòng chị; ngoảnh lại thì đầu chui vào mặt chị
     d.lit(eight && !past("christen") ? 0.86 : 1);
     if (st.chapter >= 8) {
       if (eight && !past("christen")) d.coat(5);
@@ -395,7 +396,7 @@ export class Game {
     const d = this.store.data;
     if (d.rain.length < RAIN) {
       const met = d.story.colored.filter((x) => x !== "fountain").map((x) => (x === "shoe_left" ? "shoe" : x)).filter((x) => WORDS.has(x));
-      const all = [...pickRain(this.store.now, met), ...WORDS.keys()].filter((x) => x !== "umbrella");
+      const all = [...pickRain(this.store.now, met, EARLY, (id) => wordText(word(id), this.store.lang).length), ...WORDS.keys()].filter((x) => x !== "umbrella");
       d.rain = [...new Set(all)].slice(0, RAIN);
       this.store.save();
     }
@@ -1765,7 +1766,7 @@ export class Game {
     if (this.handLamps.get(n)?.parent !== n.body.b) this.handLamps.set(n, handLamp(n.body.b));
   }
 
-  /** Nhớ lại một từ đã học thì thắp được một ngọn đèn. */
+  /** Nhớ lại một từ đã học thì thắp được một ngọn đèn. Khó dần: 3 đáp án, 4 đáp án, rồi chỉ nghe tiếng và chọn nghĩa. */
   private async lampScene(n: number) {
     this.busy = true;
     this.hideBubble();
@@ -1773,10 +1774,11 @@ export class Game {
     const [x, z] = LAMPS[n], l = this.store.lang, m = meaningLang(l), w = word(this.rainWords()[n]), L = this.store.now;
     this.me.heading = Math.atan2(x - this.me.pos.x, z - this.me.pos.z);
     const read = (id: string) => (l === "zh" ? wordRead(word(id), l) : undefined);
+    const hear = n >= 8;
     const wrong = await ask({
-      learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t("whatLamp"),
-      choices: [w, ...wrongWords(w.id, l)].map((y) => ({ text: wordText(y, l), read: read(y.id), meaning: wordText(y, m), right: y === w })),
-      wants: [wordText(w, l)], silly: (c) => t("sillyLamp", { right: wordText(w, m), chosen: c.meaning }),
+      learn: l, meaning: { text: wordText(w, m), lang: m }, model: { text: wordText(w, l), read: wordRead(w, l) }, question: t(hear ? "hearLamp" : "whatLamp"), bare: true, help: 2, hear,
+      choices: [w, ...nearWords(w.id, l, n < 4 ? 2 : 3)].map((y) => ({ text: wordText(y, l), read: read(y.id), meaning: wordText(y, m), right: y === w })),
+      wants: [wordText(w, l)], silly: (c) => t(hear ? "sillyHear" : "sillyLamp", { right: wordText(w, m), chosen: c.meaning }),
       known: w.id in L.words, store: this.store, canClose: false,
       onRight: () => this.town.rain.set(n + 1),
     });
@@ -1872,7 +1874,7 @@ export class Game {
     await this.fade(false);
     this.caption("capFound");
     await wait(4000);
-    this.view.focus = { x: x - 0.6, y: 0.55, z, dist: tall ? 3.6 : 3, yaw: Math.PI + 0.25, pitch: 0.3 };
+    this.view.focus = { x: x - 0.5, y: 0.72, z, dist: tall ? 4.2 : 3.4, yaw: 2.75, pitch: 0.3 }; // chếch sau lưng: thấy cún quấn khăn, chưa lộ mặt chị
     this.caption("capWrap");
     await wait(3600);
     this.caption(null);
@@ -1888,6 +1890,7 @@ export class Game {
     await this.talk(["c8_01"], true, true);
     this.busy = true;
     d.wrap(false);
+    d.hold = null;
     this.lost = false;
     d.hear = [this.me.pos.x, this.me.pos.z];
     d.jump();

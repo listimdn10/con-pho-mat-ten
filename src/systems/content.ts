@@ -73,6 +73,36 @@ export function wrongWords(id: string, l: Learn, rand = Math.random): Word[] {
   return [first, mixed.find((x) => x.vi !== first.vi && wordText(x, l) !== wordText(first, l))!];
 }
 
+/** Nhóm từ gần nghĩa, để đáp án sai không quá xa từ đúng. Một từ có thể nằm ở nhiều nhóm. */
+const NEAR = [
+  "lamp rug blanket bed wardrobe photo dog_bed table chair window mirror",
+  "bench table chair fountain street_lamp door", "lamp lights lantern street_lamp flags", "tree palm flower pot apple cloud",
+  "book pencil backpack clock photo table", "onion carrot tomato apple salt soup egg tofu", "rice noodles sesame bread salt egg",
+  "honey yogurt tea coffee coconut_water rice_milk water", "ice_cream chocolate croissant che cheese bread", "fish cat dog ear tail",
+  "earring necklace ring bow lipstick perfume", "foundation cushion concealer blush contour eyeshadow mascara lipstick sunscreen",
+  "shampoo deodorant face_mist clay_mask sheet_mask sunscreen perfume comb", "wig fake_nails fake_lashes mascara comb hair",
+  "shoe sneakers boots high_heels mary_jane slippers house_slippers", "dress skirt office_dress floral_dress strappy_dress silk_dress nightgown apron",
+  "shirt pants shorts jeans skirt apron", "hat scarf belt tie bow", "handbag wallet card_holder knapsack backpack umbrella", "umbrella parasol hat awning",
+  "pan frying_pan air_fryer rice_cooker nut_milk_maker kettle", "induction_stove electric_stove infrared_stove charcoal_stove frying_pan",
+  "fridge washing_machine fan heater air_con vacuum robot_vacuum tv", "cup glass pan kettle", "girl seller cook student",
+  "shop building roof door window shop_window awning",
+].map((s) => s.split(" "));
+/** Gần như một nghĩa, hỏi cạnh nhau thì không công bằng; đồ ngủ chỉ để học ở kệ. */
+const TWINS = ["backpack knapsack", "slippers house_slippers", "window shop_window", "foundation cushion"].map((s) => s.split(" "));
+
+/** `n` từ sai cùng nhóm nghĩa với từ đúng; thiếu thì lấy thêm từ bất kỳ. */
+export function nearWords(id: string, l: Learn, n: number, rand = Math.random): Word[] {
+  const near = new Set(NEAR.filter((g) => g.includes(id)).flat()), got: Word[] = [word(id)];
+  const pool = [...WORDS.values()].filter((x) => x.id !== "nightgown" && !TWINS.some((p) => p.includes(id) && p.includes(x.id)));
+  for (const x of [...shuffle(pool.filter((y) => near.has(y.id)), rand), ...shuffle(pool, rand)]) {
+    if (got.length > n) break;
+    if (got.every((y) => y.vi !== x.vi && wordText(y, l) !== wordText(x, l))) got.push(x);
+  }
+  return got.slice(1);
+}
+/** Từ gọi tên ở chương 1 đến 3: dễ, đêm mưa chỉ hỏi lại vài từ. */
+export const EARLY = new Set(CHAPTERS.filter((c) => c.chapter < 4).flatMap((c) => c.steps.flatMap((s) => (s.type === "name" ? [s.object === "shoe_left" ? "shoe" : s.object] : []))));
+
 /** Hai câu sai: lấy từ `wrong` nếu có, không thì từ các câu phải nói khác, ưu tiên cùng chương. */
 export function wrongLines(id: string, l: Learn, rand = Math.random): Line[] {
   const me = line(id);

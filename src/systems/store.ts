@@ -121,12 +121,17 @@ export function review(s: LearnState, id: string, good: boolean, now = new Date(
   };
 }
 
-/** Từ ôn trong đêm mưa: hay sai nhất trước, rồi tới từ ở hộp thấp. `met` là những từ đã gặp trong truyện, dùng cả khi vừa đổi tiếng. */
-export function pickRain(s: LearnState, met: string[]): string[] {
+/**
+ * Từ ôn trong đêm mưa. Từ hay sai đứng đầu; còn lại là tối đa 3 từ của mấy chương đầu (`early`), rồi những từ học sau, khó dần.
+ * Cùng mức thuộc thì lấy từ dài hơn (`size`). `met` là những từ đã gặp trong truyện, dùng cả khi vừa đổi tiếng.
+ */
+export function pickRain(s: LearnState, met: string[], early: Set<string> = new Set(), size: (id: string) => number = () => 0): string[] {
   const at = (id: string) => s.words[id] ?? { wrong: 0, box: 0, ok: 0, next: "" };
-  return [...new Set([...Object.keys(s.words), ...met])]
-    .sort((a, b) => at(b).wrong - at(a).wrong || at(a).box - at(b).box || at(a).ok - at(b).ok)
-    .slice(0, RAIN);
+  const all = [...new Set([...Object.keys(s.words), ...met])].filter((id) => id !== "umbrella") // chiếc ô là từ mới, học sau 12 ngọn đèn
+    .sort((a, b) => at(b).wrong - at(a).wrong || at(a).box - at(b).box || at(a).ok - at(b).ok || size(b) - size(a));
+  const missed = all.filter((id) => at(id).wrong).slice(0, RAIN), rest = all.filter((id) => !at(id).wrong), left = RAIN - missed.length;
+  const easy = rest.filter((id) => early.has(id)), late = rest.filter((id) => !early.has(id)).slice(0, left - Math.min(3, easy.length, left));
+  return [...missed, ...easy.slice(0, left - late.length), ...late.sort((a, b) => size(a) - size(b))];
 }
 
 export function khoAdd(s: LearnState, k: string): "ok" | "full" | "dup" {

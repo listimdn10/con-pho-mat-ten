@@ -233,7 +233,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 
 Cún vắng mặt từ lúc bỏ chạy tới chương 8.
 
-Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơi hay sai nhất.
+Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơi hay sai, rồi tới từ của chương 4 đến 6. Càng về sau càng khó: 3 đáp án, 4 đáp án, rồi chỉ nghe tiếng.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |

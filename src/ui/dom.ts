@@ -57,6 +57,7 @@ export async function say(text: string, l: Lang, rate = 0.9) {
   const r = await speak(text, l, rate);
   if (r === "no-voice") note(t("noVoice", { l: l === "vi" ? "Tiếng Việt" : t(l) }));
   if (r === "unsupported" || r === "error") note(t("voiceError"));
+  return r;
 }
 
 export const soundButton = (text: string, l: Lang, label = "", rate = 0.9) =>
