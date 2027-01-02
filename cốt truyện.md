@@ -115,7 +115,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |
 | c3_01 | Chú Bo | Súp này không có vị gì cả. | Esta sopa não tem gosto de nada. | 这个汤没有味道。(Zhège tāng méiyǒu wèidào.) |
-| c3_02 | Cô ấy | Để cháu đi chợ giúp chú. | Eu vou à feira para o senhor. | 我帮您去市场。(Wǒ bāng nín qù shìchǎng.) |
+| c3_02 | Cô ấy | Để cháu đi chợ giúp chú. | Eu vou à feira para o senhor. | 我帮您去买菜。(Wǒ bāng nín qù mǎi cài.) |
 | c3_03 | Cô ấy (nói) | Cho cháu hai củ hành tây. | Quero duas cebolas, por favor. | 我要两个洋葱。(Wǒ yào liǎng gè yángcōng.) |
 | c3_04 | Cô ấy (nói) | Bao nhiêu tiền ạ? | Quanto custa? | 多少钱?(Duōshao qián?) |
 | c3_05 | Người bán | Mười xu. | São dez moedas. | 十块。(Shí kuài.) |
@@ -239,7 +239,7 @@ Chương này là bài ôn tổng: 12 từ, ưu tiên những từ người chơ
 | --- | --- | --- | --- | --- |
 | c7_01 | Cô ấy | Cún ơi, bạn ở đâu? | Cachorrinho, cadê você? | 小狗,你在哪儿?(Xiǎo gǒu, nǐ zài nǎr?) |
 | c7_02 | Cô ấy (nói) | Mọi người có thấy cún của cháu không? | Vocês viram o meu cachorro? | 你们看见我的狗了吗?(Nǐmen kànjiàn wǒ de gǒu le ma?) |
-| c7_03 | Cô ấy (nói) | Nó màu vàng, mập và tai dài. | Ele é caramelo, gordinho e tem orelhas compridas. | 它是黄色的,胖乎乎,耳朵很长。(Tā shì huángsè de, pànghūhū, ěrduo hěn cháng.) |
+| c7_03 | Cô ấy (nói) | Nó màu vàng, mập và tai dài. | Ele é caramelo, gordinho e tem orelhas compridas. | 它是黄色的,胖乎乎的,耳朵很长。(Tā shì huángsè de, pànghūhū de, ěrduo hěn cháng.) |
 | c7_04 | Chú Bo | Chưa thấy. Cả phố sẽ cùng đi tìm! | Não. A rua toda vai procurar! | 没看见。整条街一起找!(Méi kànjiàn. Zhěng tiáo jiē yìqǐ zhǎo!) |
 | c7_05 | Dì Hoa | Cầm ô đi, trời đang mưa. | Leve o guarda-chuva, está chovendo. | 带上雨伞,在下雨呢。(Dài shàng yǔsǎn, zài xià yǔ ne.) |
 | c7_06 | Linh | Mình thấy dấu chân! | Vi umas pegadas! | 我看见脚印了!(Wǒ kànjiàn jiǎoyìn le!) |

@@ -184,7 +184,7 @@
   "c3_02": {
     "br": {"w": [["Eu", "tôi, cháu"], ["vou", "đi, sẽ (ir)"], ["à feira", "đến chợ"], ["para o senhor", "giúp chú, cho chú"]], "n": ["ir_inf", "contr", "para", "senhor"], "s": "\"ir a\" là \"đi đến\". \"à\" có dấu huyền vì là a + a. \"feira\" là chợ phiên ngoài trời."},
     "pt": {"w": [["Vou", "(tôi) đi, sẽ (ir)"], ["ao mercado", "đến chợ"], ["por si", "thay cho chú"]], "n": ["drop", "contr", "por"], "s": "\"ir a\" là \"đi đến\", \"ao\" là a + o. Ở Bồ Đào Nha, \"si\" là cách gọi người đối diện một cách lịch sự sau giới từ."},
-    "zh": {"w": [["我", "tôi, cháu", "wǒ"], ["帮", "giúp", "bāng"], ["您", "chú (kính trọng)", "nín"], ["去", "đi", "qù"], ["市场", "chợ", "shìchǎng"]], "n": ["z_nin", "z_dir"], "s": "Mẫu: 帮 + ai + động từ, nghĩa là \"làm giúp ai\". Người được giúp đứng ngay sau 帮."}
+    "zh": {"w": [["我", "tôi, cháu", "wǒ"], ["帮", "giúp", "bāng"], ["您", "chú (kính trọng)", "nín"], ["去", "đi", "qù"], ["买菜", "đi chợ, mua đồ ăn", "mǎi cài"]], "n": ["z_nin", "z_dir"], "s": "Mẫu: 帮 + ai + động từ, nghĩa là \"làm giúp ai\". Người được giúp đứng ngay sau 帮. 去买菜 là \"đi chợ mua đồ ăn\"; 菜 là rau, cũng là thức ăn nói chung."}
   },
   "c3_03": {
     "br": {"w": [["Quero", "tôi muốn (querer)"], ["duas cebolas", "hai củ hành tây"], ["por favor", "làm ơn"]], "n": ["querer", "drop", "plural"], "s": "Số hai có hai dạng: \"dois\" cho giống đực, \"duas\" cho giống cái. \"cebola\" giống cái nên dùng \"duas\"."},
@@ -312,7 +312,7 @@
   },
   "c5_08": {
     "br": {"w": [["Hoje", "hôm nay"], ["a rua toda", "cả con phố"], ["viu", "đã thấy (ver)"], ["você", "bạn"], ["brilhar", "tỏa sáng"]], "n": ["todo", "past", "voce"], "s": "Mẫu: ver + ai + động từ gốc, nghĩa là \"thấy ai làm gì\". \"a rua toda\" chỉ mọi người trong phố."},
-    "pt": {"w": [["Hoje", "hôm nay"], ["a rua toda", "cả con phố"], ["te viu", "đã thấy bạn (ver)"], ["brilhar", "tỏa sáng"]], "n": ["todo", "past", "attract"], "s": "Mẫu: ver + ai + động từ gốc, nghĩa là \"thấy ai làm gì\". \"toda\" kéo \"te\" lên trước động từ."},
+    "pt": {"w": [["Hoje", "hôm nay"], ["toda a rua", "cả con phố"], ["te viu", "đã thấy bạn (ver)"], ["brilhar", "tỏa sáng"]], "n": ["todo", "past", "attract"], "s": "Mẫu: ver + ai + động từ gốc, nghĩa là \"thấy ai làm gì\". \"toda\" đứng đầu cụm \"toda a rua\" nên kéo \"te\" lên trước động từ."},
     "zh": {"w": [["今晚", "tối nay", "jīnwǎn"], ["整条街", "cả con phố", "zhěng tiáo jiē"], ["都", "đều", "dōu"], ["看见", "nhìn thấy", "kànjiàn"], ["你", "bạn", "nǐ"], ["在", "đang", "zài"], ["发光", "tỏa sáng", "fāguāng"]], "n": ["z_time", "z_mw", "z_dou", "z_res", "z_zaido"], "s": "条 là lượng từ cho đường phố và những thứ dài. 看见 + ai + 在 + động từ là \"thấy ai đang làm gì\"."}
   },
   "c5_09": {
@@ -372,7 +372,7 @@
   "c7_03": {
     "br": {"w": [["Ele", "nó"], ["é", "thì (ser)"], ["caramelo", "màu caramel"], ["gordinho", "mũm mĩm"], ["e", "và"], ["tem", "có (ter)"], ["orelhas", "đôi tai"], ["compridas", "dài"]], "n": ["ser", "ter", "dimin", "agree"], "s": "\"é\" cho màu sắc và dáng, \"tem\" cho bộ phận cơ thể. \"caramelo\" là cách người Brazil gọi màu chó vàng."},
     "pt": {"w": [["É", "(nó) thì (ser)"], ["dourado", "vàng óng"], ["gordinho", "mũm mĩm"], ["e", "và"], ["tem", "có (ter)"], ["orelhas", "đôi tai"], ["compridas", "dài"]], "n": ["drop", "ser", "ter", "dimin", "agree"], "s": "\"é\" cho màu sắc và dáng, \"tem\" cho bộ phận cơ thể. Nhớ: tai của chó là \"orelhas\"."},
-    "zh": {"w": [["它", "nó", "tā"], ["是黄色的", "màu vàng", "shì huángsè de"], ["胖乎乎", "mũm mĩm", "pànghūhū"], ["耳朵", "tai", "ěrduo"], ["很长", "dài", "hěn cháng"]], "n": ["z_shide", "z_hen"], "s": "乎乎 thêm sau 胖 để nghe tròn trịa, đáng yêu. 耳朵很长 là \"tai thì dài\", câu nhỏ nằm trong câu lớn."}
+    "zh": {"w": [["它", "nó", "tā"], ["是黄色的", "màu vàng", "shì huángsè de"], ["胖乎乎的", "mũm mĩm", "pànghūhū de"], ["耳朵", "tai", "ěrduo"], ["很长", "dài", "hěn cháng"]], "n": ["z_shide", "z_hen"], "s": "乎乎 thêm sau 胖 để nghe tròn trịa, đáng yêu; đứng làm phần tả trong câu thì thêm 的. 耳朵很长 là \"tai thì dài\", câu nhỏ nằm trong câu lớn."}
   },
   "c7_04": {
     "br": {"w": [["Não", "không, chưa"], ["A rua toda", "cả con phố"], ["vai", "sẽ (ir)"], ["procurar", "tìm"]], "n": ["todo", "ir_inf"], "s": "\"a rua toda\" là số ít nên động từ là \"vai\", dù ý nói rất nhiều người."},

@@ -114,7 +114,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 
 ### Câu thoại nên xem lại
 
-- c5_08: Nguồn mở được chỉ xác nhận đại từ nhảy lên trước khi "todo" đứng trước danh từ (Todas as crianças nos disseram). Với "a rua toda" đứng sau, chưa tìm được nguồn cho "te viu", nên lời giải thích "toda kéo te lên trước" chưa chắc. Gợi ý: Hoje toda a rua te viu brilhar.
+- c5_08: Nguồn mở được chỉ xác nhận đại từ nhảy lên trước khi "todo" đứng trước danh từ (Todas as crianças nos disseram). Với "a rua toda" đứng sau, chưa tìm được nguồn cho "te viu", nên lời giải thích "toda kéo te lên trước" chưa chắc. **Đã sửa câu thoại thành:** Hoje toda a rua te viu brilhar.
 - c6_02: "Fica" với đồ vật di chuyển được nghĩa là chỗ để quen thuộc. Nếu chỉ tả món đồ đang ở đâu thì người Bồ dùng "está". Áp dụng cả c6_03, c6_12, c6_13, c6_14, c6_15, c6_16, c6_17. Gợi ý: Giữ "fica" nếu ý là chọn chỗ để cho món đồ. Nếu tả chỗ hiện tại: O candeeiro está ao lado da cama.
 
 ## Tiếng Bồ, kiểu Brazil
@@ -368,5 +368,5 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 ### Câu thoại nên xem lại
 
 - c6_04: Pinyin kǎ zhù: từ điển đại lục ghi âm chuẩn của nghĩa "mắc kẹt" là qiǎ; kǎ zhù là âm rất hay nghe và là âm chính trong CC-CEDICT. Gợi ý: Giữ kǎ zhù và thêm ghi chú (đã có ở fixes), hoặc đổi cả câu, [w], [v], [e] sang qiǎ zhù. Kiểm tra giọng đọc máy phát âm nào.
-- c7_03: 胖乎乎 làm vị ngữ mà thiếu 的. Sách 现代汉语八百词 (dẫn lại) nói dạng này làm vị ngữ thường phải có 的. Gợi ý: 它是黄色的,胖乎乎的,耳朵很长。 (Tā shì huángsè de, pànghūhū de, ěrduo hěn cháng.)
-- c3_02: Chính phần giải thích nói 去市场 trống không ít dùng. Không sai ngữ pháp, chỉ kém tự nhiên. Gợi ý: 我帮您去买菜。 (Wǒ bāng nín qù mǎi cài.)
+- c7_03: 胖乎乎 làm vị ngữ mà thiếu 的. Sách 现代汉语八百词 (dẫn lại) nói dạng này làm vị ngữ thường phải có 的. **Đã sửa câu thoại thành:** 它是黄色的,胖乎乎的,耳朵很长。 (Tā shì huángsè de, pànghūhū de, ěrduo hěn cháng.)
+- c3_02: Chính phần giải thích nói 去市场 trống không ít dùng. Không sai ngữ pháp, chỉ kém tự nhiên. **Đã sửa câu thoại thành:** 我帮您去买菜。 (Wǒ bāng nín qù mǎi cài.)
