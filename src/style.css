@@ -200,12 +200,19 @@ body:has(#pane:not([hidden])) #hud { visibility: hidden; }
 .gram dt { padding-right: 18px; font-size: 17px; font-weight: 700; }
 .gram p, .gram dd, .gram li { font-size: 16px; line-height: 1.5; }
 .gram section { padding: 12px 0; border-top: 1px solid #ead5b3; }
-.gram h2 + section { border-top: 0; padding-top: 2px; }
+.gram summary + section { border-top: 0; padding-top: 2px; }
 .gram ul { margin-top: 6px; padding-left: 14px; border-left: 3px solid #ead5b3; list-style: none; }
 .gram li { padding: 2px 0; }
 .gram li span { display: block; font-size: 15px; color: var(--soft); }
 .gram .real { margin-top: 14px; padding: 2px 16px 14px; background: #fbeacb; border-radius: 14px; }
 .gram .real h2 { margin-top: 12px; }
+.gram .more { display: grid; gap: 10px; margin-top: 14px; }
+.gram details { min-width: 0; scroll-margin: 64px 0 12px; border: 2px solid #ead5b3; border-radius: 14px; padding: 0 16px; }
+.gram details[open] { padding-bottom: 12px; }
+.gram summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 0 -16px; padding: 0 18px 0 16px; border-radius: 12px; font-size: 17px; font-weight: 700; color: var(--deep); cursor: pointer; list-style: none; }
+.gram summary::-webkit-details-marker { display: none; }
+.gram summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-top: -5px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.gram details[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
 .gram .ways { margin: 0; padding: 0; border: 0; }
 .gram .ways li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ead5b3; line-height: 1.4; }
 .gram .ways b { font-size: 17px; }

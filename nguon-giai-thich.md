@@ -92,6 +92,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - c2_01: "Sumir/sumiu" nghe ra giọng Brazil, ở Bồ Đào Nha ít nói
 - c2_01: "Desapareceu-me" là cách nói tự nhiên
 - c2_03: "Cheira!", "Procura!", "Busca!" là lệnh cho chó
+- c2_07: "Fica-te mesmo bem", "fica-te a matar" và các cách khen khác (đã tìm, chưa thấy nguồn; nên hỏi người Bồ Đào Nha)
 - c3_02: Chợ gọi là "praça" cũng được
 - c3_04: Hỏi giá rau quả bằng "A quanto está?"
 - c3_05: Người bán có thể nói "É dez" (c3_10 giống vậy)
@@ -124,7 +125,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - Khi nói, người Brazil gần như chỉ dùng "esse"; "este" còn rất ít (c1_03, c6_11, note:este): <https://periodicos.unb.br/index.php/les/article/download/9747/8607/17446>
 - "Vem cá!" là câu thông dụng; dạng chuẩn là "venha" (c1_06, c8_01): <https://www.semantica-portuguese.com/vem-ca-31420>
 - "Anda cá" là cách gọi của người Bồ Đào Nha (c1_06): <https://www.practiceportuguese.com/learning-notes/how-to-use-the-verb-andar/>
-- Dùng você mà vẫn ra lệnh bằng vem, vai, fala (c1_01, c1_07, c2_07, c4_01, note:imp_casual): <https://elon.io/grammar/portuguese-brazil/verbs/imperative/overview>
+- Dùng você mà vẫn ra lệnh bằng vem, vai, fala (c1_01, c1_07, c4_01, note:imp_casual): <https://elon.io/grammar/portuguese-brazil/verbs/imperative/overview>
 - Lệnh với você và lệnh phủ định lấy dạng giả định (note:imp_voce, note:neg_imp): <https://elon.io/grammar/portuguese-brazil/verbs/imperative/overview>
 - "Não ... não" là cấu trúc có thật của tiếng Brazil (c1_04, c7_04): <https://periodicos.sbu.unicamp.br/ojs/index.php/cel/article/download/8648171/16610/30800>
 - "Sumir" là biến mất, dùng cho cả đồ vật và người lâu không thấy (c2_01, note:verb_first): <https://www.dicio.com.br/sumir/>
@@ -256,7 +257,7 @@ Danh sách đối chiếu cho `src/data/usage.json` và `src/data/grammar.json`,
 - 闻 xưa là "nghe", bộ nghĩa là 耳 (c2_03): <https://en.wiktionary.org/wiki/%E8%81%9E>
 - Lặp động từ = làm thử, một chút; âm sau đọc nhẹ (c2_03, c2_05, c4_08, c5_04, note:z_dup): <https://resources.allsetlearning.com/chinese/grammar/ASGYC77J>
 - Hỏi cỡ trong tiệm: 大一号的 (và theo mẫu đó 小一号的) (c2_06): <https://hsklord.com/topics/clothes-shopping>
-- 慢走 là câu tiễn khách (c2_07): <https://studycli.org/learn-chinese/goodbye-in-chinese/>
+- 适合 là động từ, đi thẳng với người; 合适 là tính từ (c2_07, đọc qua đoạn trích tìm kiếm): <https://www.italki.com/en/post/question-251068>
 - 买菜 là đi chợ mua đồ ăn; chợ là 菜市场 (c3_02): <https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz>
 - 来 + số lượng để mua; 怎么卖 để hỏi giá ở chợ (c3_03, c3_04, c6_10): <https://hsklord.com/topics/grocery-shopping>
 - 块 là khẩu ngữ, 元 là chữ viết (c3_05, note:z_kuai): <https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz>

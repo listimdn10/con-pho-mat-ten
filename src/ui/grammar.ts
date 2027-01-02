@@ -52,9 +52,22 @@ async function open(x: Line, l: Learn, fill: (s: string) => string) {
   const real = el("div", "", "real");
   for (const [k, v] of [["tone", u.t], ["inBooks", u.b], ["inLife", u.r]] as const) real.append(el("h2", t(k)), el("p", fill(v), "", "vi"));
   box.append(header(t("explain"), closeModal), line, real);
-  box.append(el("h2", t("otherWays")), phrases(u.v.map(([a, b, c, d]) => [a, b, d, c])), el("h2", t("inContext")), phrases(u.e));
-  box.append(el("h2", t("eachWord")), words, el("h2", t("howBuilt")), el("p", fill(e.s), "", "vi"));
-  if (e.n.length) box.append(el("h2", t("points")));
+  const more = el("div", "", "more");
+  /** Phần đóng sẵn, bấm mới sổ ra. Mở phần này thì phần kia gập lại. */
+  const fold = (name: string, ...inside: Node[]) => {
+    const d = el("details");
+    d.append(el("summary", name), ...inside);
+    d.addEventListener("toggle", () => {
+      if (!d.open) return;
+      for (const o of more.querySelectorAll("details")) if (o !== d) o.open = false;
+      d.scrollIntoView({ block: "nearest" });
+      if (d.offsetHeight > box.parentElement!.clientHeight - 80) d.scrollIntoView({ block: "start" });
+    });
+    more.append(d);
+  };
+  fold(t("otherWays"), phrases(u.v.map(([a, b, c, d]) => [a, b, d, c])), el("h2", t("inContext")), phrases(u.e));
+  fold(t("eachWord"), words, el("h2", t("howBuilt")), el("p", fill(e.s), "", "vi"));
+  const points: Node[] = [];
   for (const id of e.n) {
     const n = (grammar.notes as unknown as Record<string, Note>)[id], part = el("section"), list = el("ul");
     for (const [a, b, py] of n.e) {
@@ -63,8 +76,10 @@ async function open(x: Line, l: Learn, fill: (s: string) => string) {
       list.append(li);
     }
     part.append(el("h3", n.t), el("p", fill(n.x), "", "vi"), list);
-    box.append(part);
+    points.push(part);
   }
+  if (points.length) fold(t("points"), ...points);
+  box.append(more);
   box.append(Object.assign(el("p", "", "vmsg"), { ariaLive: "polite" }));
   modal(box).scrollTop = 0;
 }

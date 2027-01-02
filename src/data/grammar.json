@@ -172,9 +172,9 @@
     "zh": {"w": [["有", "có", "yǒu"], ["小一号", "nhỏ hơn một cỡ", "xiǎo yí hào"], ["的", "cái (loại)", "de"], ["吗", "không?", "ma"]], "n": ["z_you", "z_de", "z_ma"], "s": "号 là \"cỡ, số\". Tính từ + số lượng là \"hơn chừng đó\": 小一号, nhỏ hơn một cỡ. 的 thay cho \"cái áo\" đã biết."}
   },
   "c2_07": {
-    "br": {"w": [["Vá", "hãy đi (ir)"], ["devagar", "chậm rãi"], ["as pernas", "đôi chân"], ["dele", "của nó"], ["são", "thì (ser)"], ["curtinhas", "ngắn ngủn"]], "n": ["imp_voce", "dele", "ser", "dimin", "plural"], "s": "\"curtinhas\" là curta (ngắn) + -inha + -s: giống cái, số nhiều, theo \"as pernas\"."},
-    "pt": {"w": [["Vai", "hãy đi (ir)"], ["devagar", "chậm rãi"], ["as pernas", "đôi chân"], ["dele", "của nó"], ["são", "thì (ser)"], ["curtinhas", "ngắn ngủn"]], "n": ["imp_tu", "dele", "ser", "dimin", "plural"], "s": "\"curtinhas\" là curta (ngắn) + -inha + -s: giống cái, số nhiều, theo \"as pernas\"."},
-    "zh": {"w": [["慢慢", "từ từ", "mànmàn"], ["走", "đi", "zǒu"], ["它的", "của nó", "tā de"], ["腿", "chân", "tuǐ"], ["很短", "ngắn", "hěn duǎn"]], "n": ["z_de", "z_hen"], "s": "慢 là chậm, lặp thành 慢慢 là \"từ từ\" và đứng trước động từ. Tiếng Việt nói \"đi chậm\", tiếng Trung nói \"chậm chậm đi\"."}
+    "br": {"w": [["Esta", "này"], ["saia", "chân váy"], ["combina", "hợp (combinar)"], ["muito", "lắm, rất"], ["com você", "với em, với bạn"]], "n": ["este", "voce"], "s": "Mẫu: món đồ + combina com + ai. \"saia\" giống cái nên đi với \"esta\". \"muito\" đứng sau động từ để nhấn."},
+    "pt": {"w": [["Esta", "này"], ["saia", "chân váy"], ["fica-te", "trông ... trên em (ficar)"], ["mesmo", "thật sự"], ["bem", "đẹp, hợp"]], "n": ["este", "clit_pt"], "s": "Mẫu: món đồ + fica + -te + bem. Chủ ngữ là chiếc váy, \"te\" là người mặc. \"mesmo\" để nhấn: hợp thật đấy."},
+    "zh": {"w": [["这条", "chiếc này", "zhè tiáo"], ["裙子", "váy", "qúnzi"], ["很", "rất", "hěn"], ["适合", "hợp với", "shìhé"], ["你", "em, bạn", "nǐ"]], "n": ["z_mw", "z_hen"], "s": "条 là lượng từ cho váy và quần. 适合 là động từ nên người đứng ngay sau, không cần từ \"với\". 合适 là tính từ, không nói 合适你."}
   },
   "c3_01": {
     "br": {"w": [["Esta sopa", "món súp này"], ["não", "không"], ["tem", "có (ter)"], ["gosto", "vị"], ["de nada", "của gì cả"]], "n": ["este", "neg", "ter"], "s": "\"ter gosto de...\" là \"có vị của...\". Thêm \"não\" và \"nada\" thành \"chẳng có vị gì cả\"."},

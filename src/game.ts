@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WEAR, noDress, putOn, shirtOnly, takeOff, wearing } from "./actors/clothes";
+import { WEAR, noDress, putOn, shirtOnly, takeOff, wearing, worn } from "./actors/clothes";
 import { Cat, Dog, EARS, LIPS, LOOKS, Npc, Walker, girlLook, linhLook, turn } from "./actors/cast";
 import map from "./data/map.json";
 import { CHAPTERS, WORDS, line, shuffle, word, wordRead, wordText, wrongLines, wrongWords } from "./systems/content";
@@ -22,7 +22,7 @@ import { Bedroom, CLOSET, PHOTO, type Placed } from "./world/bedroom";
 import { ITEMS, type Item } from "./world/furniture";
 import { HomeShop } from "./world/homeshop";
 import { ball, box, canvasTex, fadeMat, MAT, WAVE, grp, put, rbox, type Part } from "./world/kit";
-import { backpack, basket, bowParts, food, oneShoe, type Food } from "./world/props";
+import { backpack, basket, bowParts, food, oneShoe, pocketLetter, type Food } from "./world/props";
 import { Classroom, SEAT } from "./world/classroom";
 import { LINH, SonShop } from "./world/cosmetics";
 import { HoaShop } from "./world/shop";
@@ -1447,16 +1447,42 @@ export class Game {
     this.busy = true;
     this.lock(true);
     this.faceCamera();
-    const s = this.store.data.player, others = noDress(s.outfit).filter((x) => !x.startsWith("shirt_"));
+    const s = this.store.data.player, others = noDress(s.outfit).filter((x) => !x.startsWith("shirt_") && x !== `wear_${worn(s.outfit, "bottom")}`); // lá thư khen chân váy nên không mặc quần
     const pick = await chooseShirt(this.store.lang, (color, size) => this.me.wear(girlLook([`shirt_${color}_${size}`, ...others])));
     s.outfit = [`shirt_${pick.color}_${pick.size}`, ...others];
     this.me.wear(girlLook(s.outfit));
     this.dog.jump();
+    await wait(700);
+    await this.pocketScene();
+    this.busy = false;
+  }
+
+  /** Phong thư thò ra khỏi túi áo và sáng nhẹ, rồi bay lên trước mặt và mở ra. */
+  private async pocketScene() {
+    const look = girlLook(this.store.data.player.outfit), p = pocketLetter(this.me.body.b, look.top, look.fit ?? 1), f = this.view.focus!;
+    const ease = (k: number) => { const x = Math.max(0, Math.min(1, k)); return x * x * (3 - 2 * x); }, from = p.note.position.clone();
+    this.view.focus = { ...f, y: 0.74, dist: 1.6 };
     this.caption("capLetter");
-    await wait(1800);
+    chime();
+    let at = 0;
+    await this.animate((dt) => {
+      at += dt;
+      const up = ease((at - 2.6) / 0.9), open = ease((at - 3.4) / 0.5), out = ease((at - 3.8) / 0.6), move = this.still ? 0 : 1;
+      const peek = ease(at / 0.6) * 0.022; // lúc đầu nhô dần lên khỏi miệng túi
+      p.note.position.set(from.x - 0.07 * up, from.y + peek + 0.07 * up, from.z + 0.3 * up);
+      p.note.rotation.set(0.2 * up, -0.3 * up, Math.sin(at * 5) * 0.05 * (1 - up) * move);
+      p.note.scale.setScalar(1 + up * 0.9);
+      p.flap.rotation.x = -Math.PI * 0.95 * open;
+      p.paper.position.y = 0.055 * out;
+      p.halo.opacity = 0.62 + Math.sin(at * 3.6) * 0.22 * move;
+      return at > 5;
+    });
+    p.g.removeFromParent();
+    p.g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
+    p.halo.map?.dispose();
+    p.halo.dispose();
     this.caption(null);
     this.view.focus = null;
-    this.busy = false;
   }
 
   /* ---------- chương 6 ---------- */

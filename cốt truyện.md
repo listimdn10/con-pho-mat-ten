@@ -88,7 +88,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 5. Mang giày về, dì tặng một chiếc áo. Cô ấy chọn size, màu và mặc luôn từ đó.
 
 **Khoảnh khắc chính:** cuộc rượt đuổi quanh đài phun nước, cún chạy sau cùng, tai bay phấp phới.\
-**Bóng người gửi thư:** lá thư nằm sẵn trong túi áo mới.
+**Bóng người gửi thư:** lá thư nằm sẵn trong túi áo mới, thò ra một góc và sáng nhẹ. Mở ra thì thấy lời khen chiếc váy cô ấy đang mặc.
 
 | Mã | Ai nói | Việt | Bồ (Brazil) | Trung |
 | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Mã câu dùng luôn làm tên file âm thanh, ví dụ `c1_01`. Câu ghi (nói)
 | c2_04 | Cô ấy (nói) | Có cá cho em này! | Tem peixe para você! | 有鱼给你吃!(Yǒu yú gěi nǐ chī!) |
 | c2_05 | Dì Hoa | Cảm ơn cháu! Thử chiếc áo này đi. | Obrigada! Experimente esta camisa. | 谢谢你!试试这件衬衫吧。(Xièxie nǐ! Shìshi zhè jiàn chènshān ba.) |
 | c2_06 | Cô ấy (nói) | Có size nhỏ hơn không ạ? | Tem um tamanho menor? | 有小一号的吗?(Yǒu xiǎo yí hào de ma?) |
-| c2_07 | Lá thư | Đi chậm thôi, chân cún ngắn lắm. | Vá devagar, as pernas dele são curtinhas. | 慢慢走,它的腿很短。(Mànmàn zǒu, tā de tuǐ hěn duǎn.) |
+| c2_07 | Lá thư | Chiếc váy này hợp với em lắm. | Esta saia combina muito com você. | 这条裙子很适合你。(Zhè tiáo qúnzi hěn shìhé nǐ.) |
 
 ### Chương 3. Nồi súp vô vị
 

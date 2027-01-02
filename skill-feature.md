@@ -90,7 +90,7 @@ tests/                      npm test
 
 ### Giải thích câu thoại
 
-- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng. Phần đầu là cách dùng thật: sắc thái, giáo trình thường dạy gì, ngoài đời hay nói gì, các cách nói khác kèm sắc thái, ví dụ trong câu dài hơn (có nút nghe). Phần sau là ngữ pháp: nghĩa từng từ, câu ghép thế nào, các điểm ngữ pháp kèm ví dụ.
+- Mỗi câu thoại, lá thư và bước "Nghe và nhớ" có nút chấm than cạnh nút nghe. Bấm vào thì mở bảng. Mở ra chỉ thấy câu và ô vàng: sắc thái, giáo trình thường dạy gì, ngoài đời hay nói gì. Bên dưới là ba nút, bấm mới sổ ra, mỗi lúc chỉ mở một phần để màn hình không quá nhiều chữ: **Cách nói khác** (kèm sắc thái, ví dụ trong câu dài hơn, có nút nghe), **Từng từ và cách ghép câu**, **Điểm ngữ pháp** (kèm ví dụ).
 - Lời giải thích viết bằng tiếng Việt nên nút chỉ hiện khi giao diện là tiếng Việt. Lúc đang phải chọn đáp án thì không có nút, kẻo lộ câu đúng.
 - Cách dùng thật ở `src/data/usage.json`, câu nào cũng đủ ba bản `br`, `pt`, `zh`, vì mỗi nước nói mỗi khác.
 - Nguồn đối chiếu và những chỗ chưa có nguồn ở `nguon-giai-thich.md`. Không viết "nhất", "ai cũng", "không ai" khi chưa có nguồn.

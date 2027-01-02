@@ -12,7 +12,7 @@
   {"id": "c2_04", "speaker": "player", "mode": "speak", "vi": "Có cá cho em này!", "pt": "Tem peixe para você!", "zh": "有鱼给你吃!", "py": "Yǒu yú gěi nǐ chī!"},
   {"id": "c2_05", "speaker": "hoa", "mode": "say", "vi": "Cảm ơn cháu! Thử chiếc áo này đi.", "pt": "Obrigada! Experimente esta camisa.", "zh": "谢谢你!试试这件衬衫吧。", "py": "Xièxie nǐ! Shìshi zhè jiàn chènshān ba."},
   {"id": "c2_06", "speaker": "player", "mode": "speak", "vi": "Có size nhỏ hơn không ạ?", "pt": "Tem um tamanho menor?", "zh": "有小一号的吗?", "py": "Yǒu xiǎo yí hào de ma?"},
-  {"id": "c2_07", "speaker": "letter", "mode": "say", "vi": "Đi chậm thôi, chân cún ngắn lắm.", "pt": "Vá devagar, as pernas dele são curtinhas.", "zh": "慢慢走,它的腿很短。", "py": "Mànmàn zǒu, tā de tuǐ hěn duǎn."},
+  {"id": "c2_07", "speaker": "letter", "mode": "say", "vi": "Chiếc váy này hợp với em lắm.", "pt": "Esta saia combina muito com você.", "zh": "这条裙子很适合你。", "py": "Zhè tiáo qúnzi hěn shìhé nǐ."},
   {"id": "c3_01", "speaker": "bo", "mode": "say", "vi": "Súp này không có vị gì cả.", "pt": "Esta sopa não tem gosto de nada.", "zh": "这个汤没有味道。", "py": "Zhège tāng méiyǒu wèidào."},
   {"id": "c3_02", "speaker": "player", "mode": "say", "vi": "Để cháu đi chợ giúp chú.", "pt": "Eu vou à feira para o senhor.", "zh": "我帮您去买菜。", "py": "Wǒ bāng nín qù mǎi cài."},
   {"id": "c3_03", "speaker": "player", "mode": "speak", "vi": "Cho cháu hai củ hành tây.", "pt": "Quero duas cebolas, por favor.", "zh": "我要两个洋葱。", "py": "Wǒ yào liǎng gè yángcōng."},

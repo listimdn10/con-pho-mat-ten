@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ball, box, caps, cyl, grp, lathe, mix, put, rbox, ring, rnd, type Part, type V3 } from "./kit";
+import { ball, box, canvasTex, caps, cyl, grp, lathe, mix, put, rbox, ring, rnd, type Part, type V3 } from "./kit";
 
 type O = THREE.Object3D;
 
@@ -718,6 +718,32 @@ export const bigBook = (parent: O, pos: V3, mat?: THREE.Material) => {
   ], pos, 3, mat);
   return m;
 };
+
+/** Túi áo ngực với phong thư thò ra một góc. `fit` là độ rộng của áo. */
+export function pocketLetter(parent: O, shirt: string, fit: number) {
+  const g = grp(parent, 0.07, 0.645, 0.172 * fit), w = 0.13, h = 0.09, edge = mix(shirt, "#7a4a3a", 0.5);
+  g.rotation.set(-0.24, 0.36, 0);
+  put(g, "", [[rbox(0.125, 0.085, 0.022, 0.01), mix(shirt, "#7a4a3a", 0.24), [0, -0.035, 0.014]], [box(0.125, 0.01, 0.026), edge, [0, 0.005, 0.014]]], [0, 0, 0], 2);
+  const note = grp(g, 0, -0.008, 0.012);
+  put(note, "", [[rbox(w, h, 0.006, 0.003), "#ee6f80"], [ball(0.0115, 12, 8), "#d8343f", [0, 0.006, 0.006], [0, 0, 0], [1, 1, 0.35]]], [0, 0, 0], 0);
+  const paper = put(note, "", [[box(w * 0.88, h * 0.86, 0.002), "#fffaf0"], ...[0.02, 0.005, -0.01].map((y): Part => [box(w * 0.6, 0.004, 0.003), "#d9a7a0", [0, y, 0]])], [0, 0, -0.005], 0);
+  const flap = grp(note, 0, h / 2, 0.0035), tri = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, -h * 0.55)]);
+  flap.add(new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ color: "#d9566a", roughness: 0.8, side: THREE.DoubleSide })));
+  const halo = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c) => {
+    const r = c.createRadialGradient(64, 64, 4, 64, 64, 64);
+    r.addColorStop(0, "#fff3c400"); // giữa trong suốt để vẫn thấy rõ phong thư
+    r.addColorStop(0.22, "#fff3c420");
+    r.addColorStop(0.42, "#fff3c4ee");
+    r.addColorStop(1, "#ffd98a00");
+    c.fillStyle = r;
+    c.fillRect(0, 0, 128, 128);
+  }), transparent: true, depthWrite: false, fog: false });
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.32), halo);
+  glow.position.z = 0.03;
+  glow.renderOrder = 2;
+  note.add(glow);
+  return { g, note, paper, flap, halo };
+}
 
 /** Đồng hồ đứng ngoài phố, chỉ tám giờ kém năm. */
 export const streetClock = (parent: O, pos: V3, mat?: THREE.Material) =>
