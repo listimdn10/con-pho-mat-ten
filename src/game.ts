@@ -1092,7 +1092,7 @@ export class Game {
     this.me.pos.set(x + 0.1, 0, z + 1.15); // cún luôn nhìn về phía cô ấy, nên tạm đứng vào chỗ người gửi thư
     s.pos.set(x + 0.1, 0, z + 1.15);
     s.heading = 2.3; // quay lưng về phía trường
-    const water = food(this.scene, "water", [x - 0.25, 0.17, z + 0.62]);
+    const water = food(this.scene, "water", [x - 0.25, this.town.floor(x, z), z + 0.62]);
     this.view.focus = { x: x + 0.3, y: 0.7, z: z + 0.6, dist: 5.4, yaw: -Math.PI / 2, pitch: 0.66 };
     this.view.cut(0);
     $("pane").hidden = false;
@@ -2592,7 +2592,8 @@ export class Game {
     this.lead();
     this.area.update(dt, t);
     this.town.rain.update(dt, p);
-    if (this.area === this.town) for (const o of [this.me.pos, this.dog.pos, this.sender.pos, ...this.town.npcs.map((n) => n.body.g.position)])
+    // cảnh nhìn ra sân từ trong lớp cũng phải đứng trên mặt cỏ
+    if (this.town.root.visible) for (const o of [this.me.pos, this.dog.pos, this.cat.pos, this.sender.pos, ...this.town.npcs.map((n) => n.body.g.position)])
       if (o.y < 0.21) o.y = this.town.floor(o.x, o.z); // cao hơn là đang ở trên sân khấu hay trên cây
     if (!this.busy && !this.view.locked) this.findNear();
     for (const c of [...this.checks]) if (c.test()) { this.checks.splice(this.checks.indexOf(c), 1); c.done(); }

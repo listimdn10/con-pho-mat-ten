@@ -236,8 +236,8 @@ export class Town implements Area {
   private street() {
     const root = grp(this.root);
     put(root, "", [
-      [ring(4.3, 0.22, 56), "#f6b8a8", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
-      [ring(5.1, 0.14, 56), "#fff1df", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.3]],
+      [ring(4.3, 0.22, 56), "#f6b8a8", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.1]],
+      [ring(5.1, 0.14, 56), "#fff1df", [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.1]],
       [rbox(3, 0.1, 1.3, 0.05), "#f2b7a6", [0, 0.03, 18.3]],
     ], [0, 0, 0], 2);
     for (const [x, z] of map.lamps) { P.streetLamp(root, x, z); this.solids.push([x, z, 0.25]); }
